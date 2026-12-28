@@ -1,0 +1,565 @@
+{
+  "program": "DR-WEB-NEXT-001",
+  "extension": "DR-WEB-COMMERCE-001",
+  "checkpoint": "DR-WEB-CP-003",
+  "status": "specification-only",
+  "builds": [
+    {
+      "id": "W01",
+      "title": "Recover foundation and production config",
+      "status": "pending"
+    },
+    {
+      "id": "W02",
+      "title": "Dependency and route inventory",
+      "status": "pending"
+    },
+    {
+      "id": "W03",
+      "title": "PRD/TRD/decisions/ledger",
+      "status": "pending"
+    },
+    {
+      "id": "W04",
+      "title": "Astro monorepo and CI",
+      "status": "pending"
+    },
+    {
+      "id": "W05",
+      "title": "Design system/navigation",
+      "status": "pending"
+    },
+    {
+      "id": "W06",
+      "title": "Homepage",
+      "status": "pending"
+    },
+    {
+      "id": "W07",
+      "title": "Services/solutions/pricing",
+      "status": "pending"
+    },
+    {
+      "id": "W08",
+      "title": "Portfolio/cases/markets",
+      "status": "pending"
+    },
+    {
+      "id": "W09",
+      "title": "Blog/resources/legal/contact",
+      "status": "pending"
+    },
+    {
+      "id": "W10",
+      "title": "Hono API/security",
+      "status": "pending"
+    },
+    {
+      "id": "W11",
+      "title": "PostgreSQL migrations",
+      "status": "pending"
+    },
+    {
+      "id": "W12",
+      "title": "Real enquiry/audit/partner forms",
+      "status": "pending"
+    },
+    {
+      "id": "W13",
+      "title": "Notifications/retries",
+      "status": "pending"
+    },
+    {
+      "id": "W14",
+      "title": "Founder lead workspace (no separate admin)",
+      "status": "pending"
+    },
+    {
+      "id": "W15",
+      "title": "Tools migration",
+      "status": "pending"
+    },
+    {
+      "id": "W16",
+      "title": "SEO/redirects",
+      "status": "pending"
+    },
+    {
+      "id": "W17",
+      "title": "Analytics",
+      "status": "pending"
+    },
+    {
+      "id": "W18",
+      "title": "Performance/accessibility/security",
+      "status": "pending"
+    },
+    {
+      "id": "W19",
+      "title": "E2E acceptance/rollback",
+      "status": "pending"
+    },
+    {
+      "id": "W20",
+      "title": "Approved cutover/live verification",
+      "status": "pending"
+    },
+    {
+      "id": "C01",
+      "title": "Customer identity",
+      "status": "pending"
+    },
+    {
+      "id": "C02",
+      "title": "Service Store",
+      "status": "pending"
+    },
+    {
+      "id": "C03",
+      "title": "Wishlist/cart/quotes",
+      "status": "pending"
+    },
+    {
+      "id": "C04",
+      "title": "Checkout/payment verification",
+      "status": "pending"
+    },
+    {
+      "id": "C05",
+      "title": "Orders/activation",
+      "status": "pending"
+    },
+    {
+      "id": "C06",
+      "title": "Project timeline/delivery",
+      "status": "pending"
+    },
+    {
+      "id": "C07",
+      "title": "Founder Command Centre",
+      "status": "pending"
+    },
+    {
+      "id": "C08",
+      "title": "No-code Website Studio",
+      "status": "pending"
+    },
+    {
+      "id": "C09",
+      "title": "Media/publishing",
+      "status": "pending"
+    },
+    {
+      "id": "C10",
+      "title": "Engineering/infrastructure health",
+      "status": "pending"
+    },
+    {
+      "id": "C11",
+      "title": "Realtime events",
+      "status": "pending"
+    },
+    {
+      "id": "C12",
+      "title": "Nexus telemetry integration",
+      "status": "pending"
+    },
+    {
+      "id": "C13",
+      "title": "Finance/approvals",
+      "status": "pending"
+    },
+    {
+      "id": "C14",
+      "title": "Supplemental security/acceptance",
+      "status": "pending"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "G01",
+      "title": "All 38 routes accounted for",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G02",
+      "title": "Responsive mobile/desktop",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G03",
+      "title": "Navigation links",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G04",
+      "title": "Public CTAs",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G05",
+      "title": "Approved service catalog",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G06",
+      "title": "Consistent pricing",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G07",
+      "title": "Evidence-backed portfolio",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G08",
+      "title": "Accessible forms",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G09",
+      "title": "Lead stored",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G10",
+      "title": "Failed DB write never success",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G11",
+      "title": "Duplicate prevention",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G12",
+      "title": "Audit workflow",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G13",
+      "title": "Partner application",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G14",
+      "title": "Notification delivery",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G15",
+      "title": "Notification retry",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G16",
+      "title": "Protected founder dashboard",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G17",
+      "title": "Founder authentication/MFA",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G18",
+      "title": "Unauthenticated private API denied",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G19",
+      "title": "Authorization bypass tests",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G20",
+      "title": "Bot/rate-limit tests",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G21",
+      "title": "Injection/XSS tests",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G22",
+      "title": "Secrets absent from public output",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G23",
+      "title": "Privacy/retention approved",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G24",
+      "title": "Backup/restore",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G25",
+      "title": "Canonical/redirects",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G26",
+      "title": "Sitemap/robots",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G27",
+      "title": "Metadata/schema",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G28",
+      "title": "Lighthouse comparison",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G29",
+      "title": "JS budget",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G30",
+      "title": "Image/CSS budgets",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G31",
+      "title": "Accessibility automated/manual",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G32",
+      "title": "Eight tools reconciled/tested",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G33",
+      "title": "Reproducible install",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G34",
+      "title": "Type checks/build",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G35",
+      "title": "Unit/integration",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G36",
+      "title": "Browser E2E",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G37",
+      "title": "Environment isolation",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G38",
+      "title": "PWA migration",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G39",
+      "title": "Rollback rehearsal",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "G40",
+      "title": "Production live smoke",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG01",
+      "title": "Cross-customer data and event isolation",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG02",
+      "title": "No founder public registration or escalation",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG03",
+      "title": "New customer store without active project",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG04",
+      "title": "Cart price revision and dependencies",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG05",
+      "title": "Approved custom quote",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG06",
+      "title": "Payment signature/order/amount/currency",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG07",
+      "title": "Webhook deduplication and reordering",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG08",
+      "title": "Unpaid/failed payment cannot activate",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG09",
+      "title": "Refund/dispute reconciliation",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG10",
+      "title": "Evidence-based milestones and dates",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG11",
+      "title": "Scoped customer approvals and deliverables",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG12",
+      "title": "CMS draft isolated",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG13",
+      "title": "CMS blocks scripts/unsafe URLs",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG14",
+      "title": "Exact-version publication approval",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG15",
+      "title": "CMS rollback",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG16",
+      "title": "Media validation/private downloads",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG17",
+      "title": "Health data source/timestamp",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG18",
+      "title": "Unknown/stale not healthy",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG19",
+      "title": "Independent outage alert",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG20",
+      "title": "Authorized WebSocket/replay",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG21",
+      "title": "Actual Nexus event graph",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG22",
+      "title": "Unconnected roles not shown running",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG23",
+      "title": "Financial reconciliation",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "CG24",
+      "title": "Budget limits/emergency pause",
+      "status": "pending",
+      "evidence": []
+    }
+  ],
+  "releaseRule": "W20 requires verified mandatory launch gates; full autonomous runtime later; no production authorization."
+}
