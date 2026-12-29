@@ -1,5 +1,6 @@
 import { DM_Sans } from "next/font/google";
 import type {Metadata} from "next";
+import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import "@/components/templates/nexto/globals.css";
 
 const dmSans = DM_Sans({
@@ -23,7 +24,7 @@ export default function NextoLayout({
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0"
         />
       </head>
-      <body className={`${dmSans.variable} min-h-screen`}>{children}</body>
+      <body className={`${dmSans.variable} min-h-screen`}>{children}<ServiceWorkerRegistration/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"Organization",name:"DigiRise India",url:"https://digiriseindia.tech/",email:"digiriseindia@gmail.com",sameAs:["https://www.instagram.com/digiriseindia/"]})}} /></body>
     </html>
   );
 }
