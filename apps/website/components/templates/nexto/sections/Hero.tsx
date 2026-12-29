@@ -15,17 +15,17 @@ function ChevronArrow() {
 
 export default function Hero() {
   return (
-    <section className="flex flex-col items-center justify-center text-center relative min-h-[calc(100vh-84px)] px-5 pt-10 pb-[60px]">
+    <section className="aurora-glow flex flex-col items-center justify-center text-center relative min-h-[calc(100vh-84px)] px-5 pt-10 pb-[60px]">
       <div className="max-w-[700px] w-full flex flex-col items-center">
         <p className="text-[15px] text-[#646464] font-normal mb-[14px]">
           DigiRise India · Digital growth & creative technology
         </p>
 
         <div className="relative inline-block mb-[18px]">
-          <span className="nexto-gradient-text nexto-icon nexto-float-cloud absolute">
+          <span aria-hidden="true" className="nexto-gradient-text nexto-icon nexto-float-cloud absolute">
             cloud
           </span>
-          <span className="nexto-gradient-text nexto-icon nexto-float-star absolute">
+          <span aria-hidden="true" className="nexto-gradient-text nexto-icon nexto-float-star absolute">
             favorite
           </span>
           <h1 className="text-[clamp(34px,5vw,52px)] font-medium tracking-[-1.5px] leading-[1.08] text-[#0f0f0f]">
@@ -57,7 +57,7 @@ export default function Hero() {
             href="#solutions"
             className="inline-flex items-center gap-[10px] text-[14px] font-medium text-[#1a1a1a] hover:opacity-70 transition-opacity"
           >
-            <span className="nexto-icon w-[30px] h-[30px] rounded-full bg-white border border-black/8 inline-flex items-center justify-center text-[18px] text-[#111] shadow-[0_2px_10px_rgba(0,0,0,0.05)]">
+            <span aria-hidden="true" className="nexto-icon w-[30px] h-[30px] rounded-full bg-white border border-black/8 inline-flex items-center justify-center text-[18px] text-[#111] shadow-[0_2px_10px_rgba(0,0,0,0.05)]">
               arrow_downward
             </span>
             Explore services

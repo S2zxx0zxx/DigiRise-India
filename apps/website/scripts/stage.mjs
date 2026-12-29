@@ -11,5 +11,29 @@ const csp=["default-src 'self'","script-src 'self' "+hashes.join(" "),"style-src
 if(!home.includes("<head>"))throw Error("Cannot insert CSP into static head");
 home=home.replace("<head>",'<head><meta http-equiv="Content-Security-Policy" content="'+csp+'">');
 await writeFile(index,home);
-const sw=resolve(target,"sw.js");const original=await readFile(sw,"utf8");if(!original.includes("const CACHE_VERSION = 21;"))throw Error("Reconcile PWA cache version");await writeFile(sw,original.replace("const CACHE_VERSION = 21;","const CACHE_VERSION = 22;"));
+// A static export cannot confirm that the legacy audit endpoint is deployed.
+const leadPath=resolve(target,"leads/index.html");
+let lead=await readFile(leadPath,"utf8");
+const start=lead.indexOf("document.getElementById('auditForm').addEventListener");
+const end=lead.indexOf("</script>",start);
+if(start<0||end<0||!lead.slice(start,end).includes("Simulated POST response"))throw Error("Reconcile legacy lead handler");
+lead=lead.slice(0,start)+`document.getElementById('auditForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const fields = new FormData(this);
+  const subject = "DigiRise audit inquiry";
+  const body = Array.from(fields.entries()).map(([name,value]) => name+": "+String(value)).join("\\n");
+  const message = document.getElementById('formMsg');
+  message.textContent = "Your request has not been submitted. Review and send the email in your mail app.";
+  message.className = "form-msg";
+  window.location.href = "mailto:digiriseindia@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+});`+lead.slice(end);
+lead=lead.replace('id="auditForm" class="semantic-form"','id="auditForm" class="semantic-form"').replace('<form id="auditForm"', '<p role="note">This form prepares an email in your mail app; it does not submit data to a server.</p><form id="auditForm"');
+await writeFile(leadPath,lead);
+// Preserve the existing PWA route tree; cache the exported hashed resources for offline first return.
+const sw=resolve(target,"sw.js");const original=await readFile(sw,"utf8");if(!original.includes("const CACHE_VERSION = 21;"))throw Error("Reconcile PWA cache version");async function paths(dir){const result=[];for(const entry of await readdir(dir,{withFileTypes:true})){const full=resolve(dir,entry.name);if(entry.isDirectory())result.push(...await paths(full));else result.push(full);}return result;}
+const nextAssets=(await paths(resolve(target,"_next/static"))).filter(p=>/\.(js|css|woff2?)$/.test(p)).map(p=>p.slice(target.length));
+const cacheVersion="22-"+createHash("sha256").update(home).digest("hex").slice(0,12);
+let worker=original.replace("const CACHE_VERSION = 21;","const CACHE_VERSION = "+JSON.stringify(cacheVersion)+";").replace("const STATIC_ASSETS = [","const STATIC_ASSETS = ["+nextAssets.map(a=>JSON.stringify(a)).join(",")+",");
+worker=worker.replace("if (event.request.method !== 'GET') return;","if (event.request.method !== 'GET') return;").replace("const url = new URL(event.request.url);","const url = new URL(event.request.url);\n  if (url.origin === self.location.origin && (url.pathname.startsWith('/api/') || url.pathname.startsWith('/leads/'))) return;").replace(/return cached \|\| networkFetch;/,"return cached || networkFetch.then(res => res || new Response('Unavailable offline', {status:503}));");
+await writeFile(sw,worker);
 console.log("Staged static Nexto homepage with preserved legacy route tree in apps/website/release; no deployment.");

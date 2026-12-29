@@ -67,18 +67,20 @@ export default function Process() {
 
               {/* Card */}
               <div className="nexto-card nexto-process-card">
-                <span className="nexto-icon nexto-gradient-text text-[34px] leading-none">
+                <span aria-hidden="true" className="nexto-icon nexto-gradient-text text-[34px] leading-none">
                   {s.icon}
                 </span>
-                <h4 className="text-[17px] font-semibold tracking-[-0.3px] text-[#0f0f0f] mt-3">
+                <h3 className="text-[17px] font-semibold tracking-[-0.3px] text-[#0f0f0f] mt-3">
                   {s.title}
-                </h4>
+                </h3>
                 <p className="text-[13px] text-[#646464] leading-[1.55] mt-2">{s.body}</p>
                 <span className="nexto-process-meta">{s.meta}</span>
               </div>
             </div>
           ))}
-        </div><div className="nexto-card p-6 mt-6"><h3 className="text-[20px] font-semibold">AI-assisted workflow</h3><p className="text-[14px] text-[#646464] mt-2">Where included in the agreed scope, AI tools can support research, drafting and review. Outputs require human verification; this is not a live autonomous execution dashboard.</p><a className="nexto-pill-light mt-4" href="#wing-automation">Discuss automation ↗</a></div>
+        </div><div className="nexto-card p-6 mt-6"><h3 className="text-[20px] font-semibold">AI-assisted workflow</h3><p className="text-[14px] text-[#646464] mt-2">Where included in the agreed scope, AI tools can support research, drafting and review. Outputs require human verification; this is not a live autonomous execution dashboard.</p><ol aria-label="Illustrative AI-assisted workflow, subject to agreed scope" className="lumina-workflow mt-5">
+          {["Agree on the task","Prepare inputs","Assist with drafting","Human verification"].map((label,i)=><li key={label}><span className="lumina-node" aria-hidden="true">{i+1}</span><span>{label}</span></li>)}
+        </ol><a className="nexto-pill-light mt-4" href="#wing-automation">Discuss automation ↗</a></div>
       </div>
     </section>
   );
