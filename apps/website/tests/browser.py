@@ -1,0 +1,117 @@
+import asyncio, pathlib, json, base64, re
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlsplit
+from playwright.async_api import async_playwright
+ROOT = "http://127.0.0.1:8765"
+DIR = pathlib.Path("evidence")
+DIR.mkdir(exist_ok=True)
+async def main():
+    reports = []
+    reference_reports = []
+    async with async_playwright() as p:
+        browser = await p.chromium.launch()
+        for width in [360, 390, 768, 1024, 1440]:
+            context = await browser.new_context(viewport={"width":width,"height":900}, reduced_motion="reduce", service_workers="block", has_touch=width<768, is_mobile=width<768)
+            page = await context.new_page()
+            errors, failures = [], []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.on("console", lambda msg: errors.append(msg.text) if msg.type=="error" else None)
+            page.on("response", lambda response: failures.append(f"{response.status} {response.url}") if response.status>=400 and response.url.startswith(ROOT) else None)
+            await page.goto(ROOT, wait_until="domcontentloaded")
+            assert await page.locator("h1").is_visible(), "Initial content missing"
+            await page.wait_for_load_state("networkidle")
+            await page.evaluate("document.fonts.ready")
+            await page.get_by_role("heading",level=1).wait_for()
+            assert await page.evaluate("getComputedStyle(document.querySelector('h1')).opacity") == "1"
+            assert await page.locator("h1").count() == 1
+            headings = await page.locator("h1,h2,h3,h4,h5,h6").evaluate_all("(els)=>els.map(e=>Number(e.tagName.slice(1)))")
+            assert all(y<=x+1 for x,y in zip(headings,headings[1:])), headings
+            assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+            assert await page.get_by_role("link",name="Start a project",exact=True).is_visible()
+            if width<768:
+                await page.get_by_role("button",name="Open menu").click()
+                assert await page.get_by_role("button",name="Close menu").get_attribute("aria-expanded")=="true"
+                await page.keyboard.press("Escape")
+                assert await page.get_by_role("button",name="Open menu").evaluate("(el)=>document.activeElement===el")
+                assert await page.get_by_role("button",name="Open menu").get_attribute("aria-expanded")=="false"
+            await page.get_by_text("How do I start?",exact=True).click()
+            assert await page.get_by_text("Use the project inquiry email and describe your requirements.").is_visible()
+            await page.get_by_text("How do I start?",exact=True).click()
+            anchors = await page.locator('a[href^="#"]').evaluate_all("(links)=>links.map(a=>a.getAttribute('href'))")
+            for anchor in set(anchors):
+                assert anchor != "#" and await page.locator('[id="'+anchor[1:]+'"]').count() == 1, anchor
+            local = await page.locator('a[href^="/"]').evaluate_all("(links)=>links.map(a=>a.getAttribute('href'))")
+            for href in set(local):
+                response = await context.request.get(ROOT+href)
+                assert response.ok, href
+            assert not errors, errors
+            assert await page.locator("script[src*='ios26'],link[href*='redesign.css']").count()==0
+            assert await page.locator("a[href^='mailto:']").count()>0
+            assert not failures, failures
+            await page.evaluate("window.scrollTo(0,0)")
+            await page.screenshot(path=str(DIR/f"digirise-{width}.png"),full_page=True,animations="disabled")
+            reports.append({"width":width,"anchors":len(set(anchors)),"local_links":len(set(local)),"errors":errors,"failures":failures})
+            await context.close()
+        # Local, non-submitting test of the explicit mailto fallback.
+        context = await browser.new_context(service_workers="block")
+        page = await context.new_page()
+        await page.goto(ROOT+"/leads/")
+        await page.locator("#leadName").fill("Preview test")
+        await page.locator("#leadBiz").fill("Local acceptance test")
+        await page.locator("#leadEmail").fill("test@example.invalid")
+        await page.evaluate("document.querySelector('#auditForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))")
+        assert "has not been submitted" in await page.locator("#formMsg").inner_text()
+        await context.close()
+        # Fresh PWA registration and offline return, with no actual form submission.
+        context = await browser.new_context()
+        page = await context.new_page()
+        await page.goto(ROOT,wait_until="networkidle")
+        await page.evaluate("navigator.serviceWorker.ready")
+        await page.wait_for_function("navigator.serviceWorker.controller !== null",timeout=15000)
+        await context.set_offline(True)
+        await page.reload(wait_until="domcontentloaded")
+        assert await page.get_by_role("heading",level=1).is_visible()
+        await context.close()
+        # All original 38 HTML paths must remain servable; inspect cross-page homepage anchors.
+        class Links(HTMLParser):
+            def __init__(self):
+                super().__init__(); self.links=[]
+            def handle_starttag(self,tag,attrs):
+                if tag=="a":
+                    href=dict(attrs).get("href")
+                    if href: self.links.append(href)
+        context=await browser.new_context(service_workers="block")
+        page=await context.new_page()
+        await page.goto(ROOT)
+        ids=set(await page.locator("[id]").evaluate_all("(els)=>els.map(e=>e.id)"))
+        checked=0
+        for file in sorted(pathlib.Path("../../public").rglob("*.html")):
+            route="/"+str(file.relative_to("../../public"))
+            response=await context.request.get(ROOT+route)
+            assert response.ok, route
+            parser=Links();parser.feed(await response.text())
+            for href in parser.links:
+                if not href or href.startswith(("#","mailto:","tel:","javascript:")): continue
+                url=urlsplit(urljoin(ROOT+route,href))
+                if url.netloc in ("127.0.0.1:8765","digiriseindia.tech","www.digiriseindia.tech") and url.path in ("/","/index.html") and url.fragment:
+                    assert url.fragment in ids, (route,href)
+            checked+=1
+        await context.close()
+        print("LEGACY_ROUTE_COUNT",checked)
+        # Reference capture is independent of the candidate. A live-site failure is not a passed visual comparison.
+        try:
+            for width in [360,390,768,1024,1440]:
+                page=await browser.new_page(viewport={"width":width,"height":900},reduced_motion="reduce")
+                await page.goto("https://www.kairoui.online/templates/nexto",wait_until="networkidle",timeout=45000)
+                await page.get_by_role("heading",level=1).wait_for()
+                await page.screenshot(path=str(DIR/f"nexto-reference-{width}.png"),full_page=True,animations="disabled")
+                reference_reports.append({"width":width,"url":page.url,"captured":True})
+                await page.close()
+        except Exception as exc:
+            (DIR/"reference-capture-blocker.txt").write_text(str(exc))
+            print("REFERENCE_CAPTURE_BLOCKER",str(exc))
+        await browser.close()
+    (DIR/"browser-results.json").write_text(json.dumps(reports,indent=2))
+    print("BROWSER_RESULTS",json.dumps(reports))
+    print("REFERENCE_RESULTS",json.dumps(reference_reports))
+asyncio.run(main())
