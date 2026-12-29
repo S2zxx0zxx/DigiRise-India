@@ -1,0 +1,1 @@
+export default function Logo(){return <a href="/" className="flex items-center gap-[9px]" aria-label="DigiRise India home"><img src="/icon-192.png" width={28} height={28} alt="" className="h-7 w-7 rounded-[6px]"/><span className="text-[20px] font-bold tracking-[-0.3px] text-[#111]">DigiRise.</span></a>}
