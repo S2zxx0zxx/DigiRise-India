@@ -14,35 +14,68 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Verify required files exist
+      - name: Verify canonical document root
         run: |
           set -e
+          test ! -f index.html
           required_files=(
-            "index.html"
-            "404.html"
-            "robots.txt"
-            "manifest.json"
-            "favicon.ico"
-            "og-image.png"
-            "llms.txt"
-            ".well-known/security.txt"
-            "humans.txt"
+            "public/index.html"
+            "public/404.html"
+            "public/robots.txt"
+            "public/manifest.json"
+            "public/favicon.ico"
+            "public/og-image.png"
+            "public/llms.txt"
+            "public/.well-known/security.txt"
+            "public/humans.txt"
+            "public/blog/blogs.json"
+            "public/sw.js"
+            "public/sitemap.xml"
             "README.md"
             ".gitignore"
+            ".ai-brain.md"
             ".github/workflows/validate.yml"
             ".github/CODEOWNERS"
-            "blog/blogs.json"
           )
           for f in "${required_files[@]}"; do
             test -f "$f" || { echo "Missing required file: $f"; exit 1; }
           done
-
-      - name: Validate JSON files
+      - name: Validate JSON and XML
         run: |
-          python -m json.tool manifest.json > /dev/null
-          python -m json.tool blog/blogs.json > /dev/null
-
-      - name: Check required URLs in robots.txt
+          python - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          root = Path("public")
+          for path in sorted(root.rglob("*.json")):
+              json.loads(path.read_text(encoding="utf-8-sig"))
+          for path in sorted(root.rglob("*.xml")):
+              ET.parse(path)
+          PY
+      - name: Verify sitemap routes and PWA assets
         run: |
-          grep -q "Sitemap:" robots.txt
+          python - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          from urllib.parse import urlsplit, unquote
+          root = Path("public")
+          def check(url):
+              path = unquote(urlsplit(url).path).lstrip("/")
+              candidate = root / path
+              if not path or path.endswith("/") or candidate.is_dir():
+                  candidate = candidate / "index.html"
+              assert candidate.is_file(), f"Missing public route or asset: {url}"
+          for loc in ET.parse(root / "sitemap.xml").iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc"):
+              check(loc.text)
+          manifest = json.loads((root / "manifest.json").read_text())
+          check(manifest["start_url"])
+          check(manifest["share_target"]["action"])
+          for asset in manifest.get("icons", []) + manifest.get("screenshots", []):
+              check(asset["src"])
+          for shortcut in manifest.get("shortcuts", []):
+              check(shortcut["url"])
+              for asset in shortcut.get("icons", []):
+                  check(asset["src"])
+          PY
+          grep -q "Sitemap:" public/robots.txt

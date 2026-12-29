@@ -1,3 +1,12 @@
+# Repository foundation — 2026-12-29
+
+- Moved existing static website into `public/` with unchanged URL-relative paths and blob contents.
+- Organised historical audit, repair notes and legacy maintenance script outside the public document root.
+- Preserved alternate rebuild in `digirise-india/`; updated README and validation workflow.
+- No feature, UI, pricing, runtime logic, dependency or production deployment change. Hosting output root and runtime checks required before release.
+
+---
+
 # Changelog
 
 All notable changes to the DigiRise India website are documented here.
