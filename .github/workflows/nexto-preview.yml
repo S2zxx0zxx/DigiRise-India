@@ -26,8 +26,9 @@ jobs:
       - name: Record dependency audit
         run: |
           mkdir -p evidence
-          npm audit --json > evidence/npm-audit.json || true
-          cat evidence/npm-audit.json
+          npm audit --json > evidence/npm-audit.json
+          npm audit --omit=dev --json > evidence/npm-audit-production.json
+          node -e "const a=require('./evidence/npm-audit.json'),p=require('./evidence/npm-audit-production.json');console.log('FINAL_AUDIT '+JSON.stringify({all:a.metadata.vulnerabilities,production:p.metadata.vulnerabilities}));"
       - run: npm run build
       - run: npm run typecheck
       - run: npm test
@@ -41,6 +42,16 @@ jobs:
           python -m http.server 8765 --bind 127.0.0.1 --directory release > /tmp/digirise-nexto-server.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           python tests/browser.py
+      - name: Lighthouse desktop and mobile
+        if: success()
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROME_PATH"
+          for profile in mobile desktop; do
+            if [ "$profile" = desktop ]; then preset="--preset=desktop"; else preset=""; fi
+            npx --yes lighthouse@13.9.1 http://127.0.0.1:8765/ $preset --chrome-flags="--headless --no-sandbox --disable-gpu" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="evidence/lighthouse-$profile.json" --quiet
+          done
+          node -e "for(const p of ['mobile','desktop']){const a=require('./evidence/lighthouse-'+p+'.json');console.log('LIGHTHOUSE '+p+' '+JSON.stringify({scores:Object.fromEntries(Object.entries(a.categories).map(([k,v])=>[k,v.score])),lcp:a.audits['largest-contentful-paint'].numericValue,cls:a.audits['cumulative-layout-shift'].numericValue,failures:Object.values(a.audits).filter(x=>x.score!==null&&x.score<1&&x.scoreDisplayMode==='binary').map(x=>x.id)}));}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -51,4 +62,5 @@ jobs:
         with:
           name: digirise-nexto-static-preview
           path: apps/website/release
+          include-hidden-files: true
           if-no-files-found: error

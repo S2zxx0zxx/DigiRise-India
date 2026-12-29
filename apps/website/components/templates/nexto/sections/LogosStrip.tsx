@@ -37,7 +37,7 @@ export default function LogosStrip() {
             key={l.name}
             className="font-bold text-[18px] tracking-[-0.3px] opacity-80 inline-flex items-center gap-2"
           >
-            <span className="nexto-icon text-[22px]">{l.icon}</span>
+            <span aria-hidden="true" className="nexto-icon text-[22px]">{l.icon}</span>
             {l.name}
           </span>
         ))}

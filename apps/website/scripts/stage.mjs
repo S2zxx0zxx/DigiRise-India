@@ -27,7 +27,7 @@ lead=lead.slice(0,start)+`document.getElementById('auditForm').addEventListener(
   message.className = "form-msg";
   window.location.href = "mailto:digiriseindia@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
 });`+lead.slice(end);
-lead=lead.replace('id="auditForm" class="semantic-form"','id="auditForm" class="semantic-form"').replace('<form id="auditForm"', '<p role="note">This form prepares an email in your mail app; it does not submit data to a server.</p><form id="auditForm"');
+lead=lead.replace("100% Privacy Guaranteed. No spam, ever.","Review your inquiry before sending it.").replace("Get My Free Audit →","Prepare email inquiry →").replace('<form id="auditForm"', '<p role="note">This form prepares an email in your mail app; it does not submit data to a server.</p><form id="auditForm"');
 await writeFile(leadPath,lead);
 // Preserve the existing PWA route tree; cache the exported hashed resources for offline first return.
 const sw=resolve(target,"sw.js");const original=await readFile(sw,"utf8");if(!original.includes("const CACHE_VERSION = 21;"))throw Error("Reconcile PWA cache version");async function paths(dir){const result=[];for(const entry of await readdir(dir,{withFileTypes:true})){const full=resolve(dir,entry.name);if(entry.isDirectory())result.push(...await paths(full));else result.push(full);}return result;}

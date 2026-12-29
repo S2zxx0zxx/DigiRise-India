@@ -56,7 +56,7 @@ export default function Services() {
           <a key={s.title} href={s.href} className={`nexto-scroll-tile nexto-card ${s.accent}`}>
             {/* Top accent area */}
             <div className="nexto-tile-top">
-              <span className="nexto-icon nexto-gradient-text text-[38px] leading-none">
+              <span aria-hidden="true" className="nexto-icon nexto-gradient-text text-[38px] leading-none">
                 {s.icon}
               </span>
               <span className="nexto-tile-num text-[12px] font-semibold text-[#aaa] tabular-nums">

@@ -60,11 +60,6 @@ export default function CTA() {
               >
                 digiriseindia@gmail.com
                 <ChevronArrow />
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+              </a><a href="/leads/" className="text-white underline underline-offset-4 text-[14px]">Prepare an audit inquiry</a></div></div></div></div></section>
   );
 }
