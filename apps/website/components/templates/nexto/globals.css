@@ -512,3 +512,6 @@ body{font-family:var(--font-dm-sans),system-ui,sans-serif;}html{scroll-padding-t
 @media(max-width:520px){.lumina-workflow{grid-template-columns:1fr;}.lumina-workflow::before{top:16px;bottom:16px;left:16px;right:auto;border-top:0;border-left:1px dashed #aaa;}.lumina-workflow li{flex-direction:row;text-align:left;}.nexto-market-symbol{font-size:56px;opacity:.3;}}
 /* Preserve readable text despite the original decorative gradient. */
 .nexto-process-meta{color:#646464;}.nexto-scroll-progress-bar{min-width:0;}.nexto-pill-dark,.nexto-pill-light{min-height:44px;}.nexto-tile-footer>span:last-child{flex-shrink:0;}
+
+/* Keep the reference look while avoiding costly mobile blur layers and repeated first-paint animation. */
+@media(max-width:767px){.nexto-float-cloud,.nexto-float-star{animation:none;}.nexto-gradient-text{filter:none;}.nexto-glow-purple,.nexto-glow-pink{filter:none;}.aurora-glow::before{background:radial-gradient(60% 50% at 50% 0%,rgba(124,58,237,.06),transparent 70%);}.nexto-contact-card{isolation:isolate;}}

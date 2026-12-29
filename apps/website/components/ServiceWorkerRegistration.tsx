@@ -1,3 +1,3 @@
 "use client";
 import {useEffect} from "react";
-export default function ServiceWorkerRegistration(){useEffect(()=>{if(process.env.NODE_ENV==="production"&&window.isSecureContext&&"serviceWorker" in navigator){void navigator.serviceWorker.register("/sw.js").catch(()=>{/* Offline support is optional; do not disrupt the page. */});}},[]);return null;}
+export default function ServiceWorkerRegistration(){useEffect(()=>{if(process.env.NODE_ENV!=="production"||!window.isSecureContext||!("serviceWorker" in navigator))return;let timer:number|undefined;const register=()=>{timer=window.setTimeout(()=>{void navigator.serviceWorker.register("/sw.js").catch(()=>{/* Offline support must not interrupt rendering. */});},1500);};if(document.readyState==="complete")register();else window.addEventListener("load",register,{once:true});return()=>{window.removeEventListener("load",register);if(timer!==undefined)window.clearTimeout(timer);};},[]);return null;}

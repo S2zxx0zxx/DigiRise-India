@@ -51,7 +51,7 @@ jobs:
             if [ "$profile" = desktop ]; then preset="--preset=desktop"; else preset=""; fi
             npx --yes lighthouse@13.9.1 http://127.0.0.1:8765/ $preset --chrome-flags="--headless --no-sandbox --disable-gpu" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="evidence/lighthouse-$profile.json" --quiet
           done
-          node -e "for(const p of ['mobile','desktop']){const a=require('./evidence/lighthouse-'+p+'.json');console.log('LIGHTHOUSE '+p+' '+JSON.stringify({scores:Object.fromEntries(Object.entries(a.categories).map(([k,v])=>[k,v.score])),lcp:a.audits['largest-contentful-paint'].numericValue,cls:a.audits['cumulative-layout-shift'].numericValue,failures:Object.values(a.audits).filter(x=>x.score!==null&&x.score<1&&x.scoreDisplayMode==='binary').map(x=>x.id)}));}"
+          node -e "for(const p of ['mobile','desktop']){const a=require('./evidence/lighthouse-'+p+'.json');console.log('LIGHTHOUSE '+p+' '+JSON.stringify({scores:Object.fromEntries(Object.entries(a.categories).map(([k,v])=>[k,v.score])),fcp:a.audits['first-contentful-paint'].numericValue,tbt:a.audits['total-blocking-time'].numericValue,speedIndex:a.audits['speed-index'].numericValue,lcp:a.audits['largest-contentful-paint'].numericValue,cls:a.audits['cumulative-layout-shift'].numericValue,failures:Object.values(a.audits).filter(x=>x.score!==null&&x.score<1&&x.scoreDisplayMode==='binary').map(x=>x.id)}));}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

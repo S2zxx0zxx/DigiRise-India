@@ -23,9 +23,9 @@ export default function Footer() {
 {title:"Contact",links:[{label:"digiriseindia@gmail.com",href:"mailto:digiriseindia@gmail.com"},{label:"Instagram",href:"https://www.instagram.com/digiriseindia/"},{label:"Security contact",href:"/.well-known/security.txt"}]}
 ].map((col) => (
             <div key={col.title}>
-              <h5 className="text-[12px] font-semibold text-[#0f0f0f] uppercase tracking-[0.1em] mb-[14px]">
+              <h2 className="text-[12px] font-semibold text-[#0f0f0f] uppercase tracking-[0.1em] mb-[14px]">
                 {col.title}
-              </h5>
+              </h2>
               {col.links.map((link) => (
                 <a
                   key={link.href}

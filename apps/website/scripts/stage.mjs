@@ -9,7 +9,11 @@ if(!home.includes("DigiRise")||!home.includes("nexto-section")||home.includes("c
 const hashes=[...new Set([...home.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/(?:^|\s)src\s*=/.test(m[1])&&m[2].length).map(m=>"'sha256-"+createHash("sha256").update(m[2],"utf8").digest("base64")+"'"))];
 const csp=["default-src 'self'","script-src 'self' "+hashes.join(" "),"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' https://fonts.gstatic.com","img-src 'self' data:","connect-src 'self'","object-src 'none'","base-uri 'self'","form-action 'self'"].join("; ");
 if(!home.includes("<head>"))throw Error("Cannot insert CSP into static head");
-home=home.replace("<head>",'<head><meta http-equiv="Content-Security-Policy" content="'+csp+'">');
+// Keep the character encoding within the first 1024 bytes, before the CSP hash list.
+const charset=home.match(/<meta\s+charset=["'][^"']+["']\s*\/?\s*>/i);
+if(!charset)throw Error("Missing charset");
+home=home.replace(charset[0],"").replace("<head>",'<head>'+charset[0]+'<meta http-equiv="Content-Security-Policy" content="'+csp+'">');
+if(home.indexOf(charset[0])>1024)throw Error("Charset must precede CSP");
 await writeFile(index,home);
 // A static export cannot confirm that the legacy audit endpoint is deployed.
 const leadPath=resolve(target,"leads/index.html");
