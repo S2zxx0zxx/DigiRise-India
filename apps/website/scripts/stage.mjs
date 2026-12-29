@@ -1,0 +1,15 @@
+import {cp,rm,readdir,readFile,writeFile} from "node:fs/promises";
+import {resolve} from "node:path";
+import {createHash} from "node:crypto";
+const source=resolve("../../public"),target=resolve("release");
+await rm(target,{recursive:true,force:true});await cp(source,target,{recursive:true});
+for(const name of await readdir("out"))if(name==="index.html"||name==="index.txt"||name==="_next"||name.startsWith("__next"))await cp(resolve("out",name),resolve(target,name),{recursive:true,force:true});
+const index=resolve(target,"index.html");let home=await readFile(index,"utf8");
+if(!home.includes("DigiRise")||!home.includes("nexto-section")||home.includes("css/redesign.css"))throw Error("Nexto cutover missing");
+const hashes=[...new Set([...home.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/(?:^|\s)src\s*=/.test(m[1])&&m[2].length).map(m=>"'sha256-"+createHash("sha256").update(m[2],"utf8").digest("base64")+"'"))];
+const csp=["default-src 'self'","script-src 'self' "+hashes.join(" "),"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' https://fonts.gstatic.com","img-src 'self' data:","connect-src 'self'","object-src 'none'","base-uri 'self'","form-action 'self'"].join("; ");
+if(!home.includes("<head>"))throw Error("Cannot insert CSP into static head");
+home=home.replace("<head>",'<head><meta http-equiv="Content-Security-Policy" content="'+csp+'">');
+await writeFile(index,home);
+const sw=resolve(target,"sw.js");const original=await readFile(sw,"utf8");if(!original.includes("const CACHE_VERSION = 21;"))throw Error("Reconcile PWA cache version");await writeFile(sw,original.replace("const CACHE_VERSION = 21;","const CACHE_VERSION = 22;"));
+console.log("Staged static Nexto homepage with preserved legacy route tree in apps/website/release; no deployment.");

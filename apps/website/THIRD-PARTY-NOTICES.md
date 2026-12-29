@@ -1,0 +1,16 @@
+# Nexto source and license
+Source: https://github.com/abdulrahman-sde/kairo-ui/tree/78d5d624f3997e5feaa6c7cc6dc93b3622b63c2e/components/templates/nexto
+Template: https://www.kairoui.online/template/nexto
+The upstream README and official Nexto page explicitly identify the template as MIT licensed. The website footer displays © 2026 kairoui.online. The pinned tree contains no standalone LICENSE file. The following standard MIT text is retained with the upstream attribution. No demonstration logos, portraits, claims or third-party photographs are included.
+
+MIT License
+
+Copyright (c) 2026 kairoui.online (upstream website attribution)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Fonts: DM Sans and Material Symbols Rounded via upstream font mechanisms. Font/asset licensing review and production CSP acceptance remain release gates.

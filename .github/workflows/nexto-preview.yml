@@ -1,0 +1,46 @@
+name: Nexto public frontend candidate
+on:
+  pull_request:
+    paths:
+      - 'apps/website/**'
+      - 'public/**'
+      - '.github/workflows/nexto-preview.yml'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/website/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.57.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Browser verification and screenshots
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory release > /tmp/digirise-nexto-server.log 2>&1 &
+          python tests/browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: digirise-nexto-evidence
+          path: apps/website/evidence
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digirise-nexto-static-preview
+          path: apps/website/release
+          if-no-files-found: error
