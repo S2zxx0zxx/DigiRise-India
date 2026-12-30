@@ -100,9 +100,25 @@ async def main():
             await page.locator("#allocation-plan").select_option("essentials")
             assert "₹8,999" in await page.locator(".drp-invest-price").inner_text()
             assert "Growth" in await page.locator("#selection-heading").inner_text()
-            if width<=700:
-                await page.locator("#mobile-plan").select_option("foundation")
+            if width<=1150:
+                tabs=page.get_by_role("tablist",name="Choose a pricing plan")
+                assert await tabs.is_visible()
+                assert await tabs.get_by_role("tab").count()==4
+                assert await page.locator(".drp-plan:visible").count()==1
+                for name,price in [("Max","₹1,10,000"),("Scale","₹75,000"),("Growth","₹50,000"),("Foundation","₹25,000")]:
+                    tab=tabs.get_by_role("tab",name=name,exact=True)
+                    await tab.click()
+                    assert await tab.get_attribute("aria-selected")=="true"
+                    assert await page.locator(".drp-plan:visible").count()==1
+                    assert price in await page.locator(".drp-plan:visible .drp-price").inner_text()
+                    assert name in await page.locator("#selection-heading").inner_text()
+                    assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                await tabs.get_by_role("tab",name="Foundation",exact=True).press("ArrowRight")
+                assert await tabs.get_by_role("tab",name="Growth",exact=True).get_attribute("aria-selected")=="true"
+                await tabs.get_by_role("tab",name="Growth",exact=True).press("Home")
+                assert await tabs.get_by_role("tab",name="Foundation",exact=True).get_attribute("aria-selected")=="true"
             else:
+                assert await page.locator(".drp-plan:visible").count()==4
                 await page.get_by_role("button",name="Select Foundation",exact=True).click()
             await page.locator(".drp-essentials summary").click()
             assert await page.locator(".drp-essentials").get_by_text("₹8,999 / month",exact=True).is_visible()

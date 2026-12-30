@@ -2,7 +2,7 @@
 "use client";
 // Pricing composition adapted from MIT Velora UI pricing page; mobile selection inspired by FinCoPilot.
 // Source/license provenance: THIRD-PARTY-NOTICES.md. No paid components or FinCo billing code.
-import {useState} from "react";
+import {useState,type KeyboardEvent} from "react";
 import Logo from "@/components/Logo";
 import {pricing,money,planInquiry,proposalHref} from "@/lib/pricing";
 const allPlans=[...pricing.plans,pricing.essentials];
@@ -10,14 +10,30 @@ const palette=["#819b7e","#8ba6cf","#a08bc9","#c4a56b","#cb91ad","#72a8a5"];
 type Plan=typeof allPlans[number];
 function Arrow(){return <span aria-hidden="true">↗</span>}
 function Check(){return <span className="drp-check" aria-hidden="true">✓</span>}
+// SpaceUI-style segmented plan picker, adapted from the inspected FinCoPilot UX.
+// Native buttons and CSS avoid importing FinCoPilot billing or additional UI dependencies.
+function PlanTabs({selectedId,onSelect}:{selectedId:string;onSelect:(id:string)=>void}){
+ function keyNavigation(event:KeyboardEvent<HTMLButtonElement>,i:number){
+  const count=pricing.plans.length;
+  const next=event.key==="ArrowRight"?(i+1)%count:event.key==="ArrowLeft"?(i+count-1)%count:event.key==="Home"?0:event.key==="End"?count-1:-1;
+  if(next<0)return;
+  event.preventDefault();
+  onSelect(pricing.plans[next].id);
+  event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+ }
+ return <div className="drp-mobile-choice"><div className="drp-plan-tabs" role="tablist" aria-label="Choose a pricing plan">{pricing.plans.map((p,i)=><button key={p.id} id={"tab-"+p.id} type="button" role="tab" aria-selected={p.id===selectedId} aria-controls={"panel-"+p.id} tabIndex={p.id===selectedId?0:-1} onClick={()=>onSelect(p.id)} onKeyDown={e=>keyNavigation(e,i)}>{p.name}</button>)}</div></div>
+}
+function CardTick(){return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>}
 function PlanCard({plan,selected,onSelect,months}:{plan:Plan;selected:boolean;onSelect:()=>void;months:number}){
-return <article className={"drp-plan drp-"+plan.id} data-selected={selected} aria-labelledby={"plan-"+plan.id}>
-<div className="drp-plan-top"><span className="drp-plan-symbol" aria-hidden="true">{plan.id==="foundation"?"◉":plan.id==="growth"?"✳":plan.id==="scale"?"◈":"✦"}</span>{plan.id==="growth"&&<span className="drp-recommended">Recommended</span>}</div>
-<h2 id={"plan-"+plan.id}>{plan.name}</h2><p className="drp-tag">{plan.tag}</p>
-<p className="drp-price">{money(plan.price)}<small>/ month</small></p><p className="drp-fine">{months===1?"Monthly advance billing":money(plan.price*months)+" over "+months+" months · billed monthly"}</p>
+return <article id={"panel-"+plan.id} className={"drp-plan drp-"+plan.id} data-selected={selected} aria-labelledby={"plan-"+plan.id}>
+<div className="drp-plan-top"><span className="drp-plan-eyebrow">{plan.tag}</span>{plan.id==="growth"&&<span className="drp-recommended">Recommended</span>}</div>
+<h2 id={"plan-"+plan.id}>{plan.name}</h2>
+<p className="drp-price"><strong>{money(plan.price)}</strong><small>/ month</small></p>
 <p className="drp-plan-desc">{plan.desc}</p>
-<button className="drp-button drp-select" type="button" aria-pressed={selected} onClick={onSelect}>{selected?"Selected":("Select "+plan.name)} <Arrow/></button><noscript><a className="drp-button drp-secondary" href={planInquiry(plan,months)}>Request {plan.name} <Arrow/></a></noscript>
-<ul>{plan.features.map(f=><li key={f}><Check/>{f}</li>)}</ul>
+<button className="drp-button drp-select" type="button" aria-pressed={selected} onClick={onSelect}>{selected?("Selected: "+plan.name):("Select "+plan.name)} <Arrow/></button><noscript><a className="drp-button drp-secondary" href={planInquiry(plan,months)}>Request {plan.name} <Arrow/></a></noscript>
+<hr className="drp-plan-separator"/>
+<ul>{plan.features.map(f=><li key={f}><CardTick/><span>{f}</span></li>)}</ul>
+<p className="drp-fine">{months===1?"Monthly advance billing":money(plan.price*months)+" over "+months+" months · billed monthly"}. Taxes and external costs extra.</p>
 {plan.id==="foundation"&&<details className="drp-essentials"><summary>Need something smaller? <span aria-hidden="true">+</span></summary><h3>{pricing.essentials.name}</h3><strong>{money(pricing.essentials.price)} / month</strong><p>{pricing.essentials.desc}</p><a className="drp-button drp-secondary" href={planInquiry(pricing.essentials,months)}>Request Essentials <Arrow/></a></details>}
 </article>}
 export default function PricingExperience(){
@@ -47,7 +63,7 @@ return <div className="drp">
 <section className="drp-hero"><span className="drp-eyebrow"><span aria-hidden="true">✦</span> INVEST IN GROWTH</span><h1>Premium expertise.<br/><em>Clear commitments.</em></h1><p>One creative and technology partner, built around your next stage of growth. Choose the right engagement — not a discounted version of your ambitions.</p>
 <fieldset className="drp-tenure"><legend>Engagement duration</legend><div>{pricing.tenures.map(n=><label key={n}><input type="radio" name="tenure" value={n} checked={months===n} onChange={()=>setMonths(n)}/><span>{n} {n===1?"month":"months"}</span></label>)}</div></fieldset>
 <p className="drp-fine">Same monthly fee at every tenure · Monthly advance billing · Applicable taxes and external expenses extra</p></section>
-<div className="drp-mobile-choice"><label htmlFor="mobile-plan">Choose a plan</label><select id="mobile-plan" value={selectedId} onChange={e=>setSelectedId(e.target.value)}>{pricing.plans.map(p=><option key={p.id} value={p.id}>{p.name} · {money(p.price)}</option>)}</select></div>
+<PlanTabs selectedId={selectedId} onSelect={setSelectedId}/>
 <section className="drp-grid" aria-label="Four monthly plans">{pricing.plans.map(p=><PlanCard key={p.id} plan={p} selected={p.id===selectedId} onSelect={()=>setSelectedId(p.id)} months={months}/>)}</section>
 <section className="drp-summary" aria-labelledby="selection-heading"><div><span className="drp-eyebrow">YOUR SELECTED PLAN</span><h2 id="selection-heading">{plan.name} <span>{money(plan.price)} / mo</span></h2><p>{months} {months===1?"month":"months"} · {money(plan.price*months)} total before taxes and external costs.</p></div><div><a className="drp-button" href={planInquiry(plan,months)}>Request a proposal <Arrow/></a><p className="drp-fine">Opens an email draft. No payment or automatic submission.</p></div></section>
 <section id="compare" className="drp-section"><div className="drp-heading"><span className="drp-eyebrow">THE DETAILS</span><h2>Compare every allowance.</h2><p>Monthly scope by business wing. Choose a plan, then confirm the delivery scope in your proposal.</p></div>
