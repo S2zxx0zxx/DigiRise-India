@@ -1,6 +1,6 @@
 import asyncio, pathlib, json, base64, re
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, parse_qs
 from playwright.async_api import async_playwright
 ROOT = "http://127.0.0.1:8765"
 DIR = pathlib.Path("evidence")
@@ -44,6 +44,23 @@ async def main():
             for href in set(local):
                 response = await context.request.get(ROOT+href)
                 assert response.ok, href
+            assert await page.locator(".premium-wing").count() == 6
+            assert await page.locator(".premium-service-list").count() == 6
+            assert await page.locator("#packages").count() == 1
+            assert await page.locator(".premium-wing").evaluate_all("(cards)=>cards.every(c=>c.querySelector('.premium-wing-art').getBoundingClientRect().bottom<=c.querySelector('.premium-wing-copy h3').getBoundingClientRect().top+1)")
+            assert await page.locator(".premium-case-art").count() == 4
+            assert await page.locator(".premium-process-list li").count() == 5
+            assert await page.locator(".premium-world").count() == 1
+            for art in await page.locator("img[src^=\'/assets/premium/\']").all():
+                await art.scroll_into_view_if_needed()
+                await art.evaluate("(img)=>img.decode()")
+                assert await art.evaluate("(img)=>img.complete && img.naturalWidth>0")
+            await page.get_by_role("button",name="Technology",exact=True).click()
+            assert await page.get_by_role("button",name="Technology",exact=True).get_attribute("aria-pressed") == "true"
+            await page.get_by_role("button",name="Technology",exact=True).click()
+            assert await page.get_by_role("button",name="Technology",exact=True).get_attribute("aria-pressed") == "false"
+            assert await page.locator(".premium-inquiry-form input[type=email]").count()==1
+            assert "Nothing is sent or stored" in await page.locator(".premium-form-note").inner_text()
             assert not errors, errors
             assert await page.locator("script[src*='ios26'],link[href*='redesign.css']").count()==0
             assert await page.locator("a[href^='mailto:']").count()>0
@@ -52,6 +69,34 @@ async def main():
             await page.screenshot(path=str(DIR/f"digirise-{width}.png"),full_page=True,animations="disabled")
             reports.append({"width":width,"anchors":len(set(anchors)),"local_links":len(set(local)),"errors":errors,"failures":failures})
             await context.close()
+        # The new inquiry form prepares a local draft; it never sends a network request.
+        context=await browser.new_context(service_workers="block")
+        page=await context.new_page()
+        await page.goto(ROOT,wait_until="networkidle")
+        form=page.locator(".premium-inquiry-form")
+        await form.locator('[name="name"]').fill("Preview test")
+        await form.locator('[name="email"]').fill("test@example.invalid")
+        await form.get_by_role("button",name="Technology",exact=True).click()
+        await form.locator('[name="budget"]').fill("Undecided")
+        await form.locator('[name="message"]').fill("A local preview only.")
+        await form.get_by_role("button",name="Prepare project email").click()
+        assert "has not been submitted" in await form.locator("[role=status]").inner_text()
+        draft=await form.get_by_role("link",name="Open email draft").get_attribute("href")
+        assert draft.startswith("mailto:digiriseindia@gmail.com?")
+        payload=parse_qs(urlsplit(draft).query)
+        assert "Technology" in payload["body"][0] and "test@example.invalid" in payload["body"][0]
+        await form.locator('[name="message"]').fill("Edited requirements")
+        assert await form.get_by_role("link",name="Open email draft").count()==0
+        assert page.url==ROOT+"/"
+        await context.close()
+        # Without JS, the new form cannot submit contact data accidentally.
+        context=await browser.new_context(java_script_enabled=False,service_workers="block")
+        page=await context.new_page()
+        await page.goto(ROOT)
+        assert await page.locator(".premium-inquiry-form input").first.is_disabled()
+        assert await page.locator(".premium-inquiry-form button[type=submit]").is_disabled()
+        assert await page.get_by_role("link",name="Start a project by email").is_visible()
+        await context.close()
         # Local, non-submitting test of the explicit mailto fallback.
         context = await browser.new_context(service_workers="block")
         page = await context.new_page()
