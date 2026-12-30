@@ -3,3 +3,6 @@ Dedicated /pricing/ static route; four retainers and nested Essentials. Velora M
 
 ## Owner price revision
 Foundation ₹24,999; Growth ₹49,999; Scale ₹74,999; Max ₹1,60,000; nested Essentials ₹8,999/month unchanged. Existing delivery scope and individual service prices unchanged. Indicative Max allocations adjusted to sum exactly to the revised amount; first three plans reduce Intelligence allocation by ₹1. Rate changes are not a promise of more deliverables. Actual proposal and signed contracts govern. Exact MIT SpaceUI primitives now reused with pinned dependencies, replacing the earlier native imitation.
+
+## Value communication refresh
+Each plan now presents professional service titles followed by plain-language deliverables, with progressively differentiated coverage across the six business wings. No change to pricing, allocations, comparison matrix, individual catalog rates, service limits, tenure, payment logic or SpaceUI primitive source. Motion, 3D, technical work, paid ad budgets and existing automation scope retain their prior restrictions. The copy describes service activities, not promised commercial outcomes.

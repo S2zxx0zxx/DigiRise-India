@@ -86,3 +86,13 @@
 /* Hide outgoing panels immediately; Base UI may retain them during exit lifecycle. */
 .drp .drp-space-tabs .drp-plan-panel[data-current=false]{display:none!important}
 .drp .drp-space-tabs .drp-plan-panel[data-current=true]:not([hidden]){display:block}
+
+/* Value-led content within existing SpaceUI cards; no extra dependencies. */
+.drp .drp-included-heading{font-size:12px;font-weight:650;color:var(--muted);margin:19px 0 0;letter-spacing:.01em}
+.drp .drp-plan ul.drp-value-list{gap:17px;padding:14px 0 18px}
+.drp .drp-value-list li>span{min-width:0;display:block;line-height:1.5}
+.drp .drp-value-list strong{display:block;font-size:13px;font-weight:650;color:var(--ink);line-height:1.45}
+.drp .drp-feature-detail{display:block;color:var(--muted);font-size:12px;line-height:1.55;margin-top:4px}
+.drp .drp-value-list li svg{margin-top:2px}
+.drp .drp-essentials ul.drp-value-list{padding-top:6px;gap:13px}
+@media(max-width:1150px),(pointer:coarse) and (max-width:1200px){.drp .drp-value-list strong{font-size:15px}.drp .drp-feature-detail{font-size:13px;line-height:1.6}.drp .drp-plan ul.drp-value-list{gap:18px}.drp .drp-included-heading{font-size:13px}}

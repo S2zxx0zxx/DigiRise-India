@@ -14,14 +14,15 @@
       "id": "foundation",
       "name": "Foundation",
       "price": 24999,
-      "tag": "Build your presence",
-      "desc": "For local brands and businesses establishing a consistent digital presence.",
+      "tag": "Establish your brand",
+      "desc": "Build a professional, consistent online presence with managed content, targeted advertising and ongoing website care.",
       "features": [
-        "1 social platform · 8 static creatives",
-        "2 short video edits · 4 story adaptations",
-        "1 paid ad platform · up to ₹25,000 ad spend",
-        "Local SEO · 1 existing website",
-        "Monthly reporting and strategy call"
+        "Social Media Management — Planning, captions and publishing for one social platform.",
+        "Branded Content & Creative Design — 8 original static designs, 2 short video edits and 4 story adaptations each month.",
+        "Performance Advertising — Manage one active campaign on Meta or Google, with up to ₹25,000 in client-funded ad spend.",
+        "Local Search Visibility — Manage one Google Business Profile, track 5 search keywords and optimize 1 website page.",
+        "Website Care & Improvements — Maintain one existing website, monitor performance and provide 2 hours of technical improvements.",
+        "Performance Insights & Strategy — Monthly performance report, tracking of 2 competitors and one strategy meeting."
       ],
       "allocation": [
         9000,
@@ -36,14 +37,16 @@
       "id": "growth",
       "name": "Growth",
       "price": 49999,
-      "tag": "Recommended for growing brands",
-      "desc": "For established businesses ready for connected marketing, technology and automation.",
+      "tag": "Accelerate your growth",
+      "desc": "Connect your marketing, content, search visibility and existing business systems through one coordinated growth plan.",
       "features": [
-        "2 social platforms · 10 static creatives",
-        "4 short video edits · 8 story adaptations",
-        "3 active campaigns · up to ₹75,000 ad spend",
-        "SEO content · website improvements",
-        "1 existing automation workflow · 2 strategy calls"
+        "Multi-Channel Social Management — Content planning, publishing and management across 2 social platforms.",
+        "Brand Content & Video Production — 10 static designs, 4 short video edits and 8 story adaptations each month.",
+        "Performance Marketing — Manage up to 3 active campaigns on one ad platform, with up to ₹75,000 in client-funded ad spend.",
+        "Search & Content Marketing — Track 15 keywords, optimize 2 website pages and publish 1 SEO article monthly.",
+        "Website & Lead Journey Optimization — 4 hours of technical improvements, conversion tracking and landing page optimization.",
+        "AI & Workflow Support — Monitor one existing automation workflow, with one basic improvement and CRM support.",
+        "Growth Intelligence & Strategy — Track 3 competitors, receive monthly reporting and meet twice monthly to review strategy."
       ],
       "allocation": [
         18000,
@@ -58,14 +61,16 @@
       "id": "scale",
       "name": "Scale",
       "price": 74999,
-      "tag": "Expand across channels",
-      "desc": "For e-commerce and high-growth businesses requiring coordinated execution.",
+      "tag": "Expand your market reach",
+      "desc": "Coordinate multi-channel marketing, e-commerce improvements and automation for a business ready to scale.",
       "features": [
-        "3 social platforms · 14 static creatives",
-        "6 short video edits · 12 story adaptations",
-        "Meta + Google · up to ₹2,00,000 ad spend",
-        "E-commerce care · conversion optimization",
-        "2 existing workflows · fortnightly reporting"
+        "Multi-Platform Brand Management — Plan and manage content across 3 social platforms.",
+        "Advanced Creative & Motion Design — 14 static designs, 6 short video edits, 12 story adaptations and 1 motion graphic within agreed creative capacity.",
+        "Multi-Channel Performance Marketing — Manage up to 5 active Meta and Google campaigns, with up to ₹2,00,000 in client-funded ad spend.",
+        "Advanced Search & Content Strategy — Track 30 keywords, optimize 4 website pages and publish 2 SEO articles monthly.",
+        "E-commerce & Conversion Optimization — 6 hours of technical improvements, including store maintenance and 1 conversion experiment within scope.",
+        "AI & Business Workflow Optimization — Monitor 2 existing workflows and make up to 2 basic improvements, with CRM and WhatsApp support.",
+        "Growth Intelligence & Coordination — Track 5 competitors, review performance fortnightly and hold 2 strategy meetings, with limited partner coordination."
       ],
       "allocation": [
         25000,
@@ -80,14 +85,17 @@
       "id": "max",
       "name": "Max",
       "price": 160000,
-      "tag": "Integrated growth partnership",
-      "desc": "For premium brands needing an integrated digital, technical and AI strategy.",
+      "tag": "Strategic growth partnership",
+      "desc": "Bring marketing, creative production, digital infrastructure and AI workflow support together under one strategic engagement.",
       "features": [
-        "4 social platforms · 18 static creatives",
-        "8 short video edits · 16 story adaptations",
-        "8 active campaigns · up to ₹4,00,000 ad spend",
-        "Advanced technology and creative capacity",
-        "4 existing workflows · weekly strategic review"
+        "Integrated Brand & Channel Management — Coordinate content planning and publishing across 4 social platforms.",
+        "Premium Creative Production — 18 static designs, 8 short video edits and 16 story adaptations, plus 2 motion graphics and 1 basic 3D product visual within agreed creative capacity.",
+        "Advanced Performance Marketing — Manage up to 8 active Meta and Google campaigns, with up to ₹4,00,000 in client-funded ad spend and advanced retargeting.",
+        "Search Visibility & Content Strategy — Track 50 keywords, optimize 6 website pages and publish 3 SEO articles monthly.",
+        "Technology & Conversion Strategy — 8 hours of technical improvements, including e-commerce care and up to 2 conversion experiments within scope.",
+        "AI & Operational Intelligence — Monitor 4 existing workflows, make up to 3 basic improvements and support existing CRM, WhatsApp and chatbot systems.",
+        "Business Intelligence & Strategic Reviews — Track 8 competitors, review performance weekly and hold 4 strategy meetings monthly.",
+        "Priority Partner & Client Support — Priority partner coordination and an initial response target of 2 business hours."
       ],
       "allocation": [
         50000,
@@ -103,14 +111,13 @@
     "id": "essentials",
     "name": "Foundation Essentials",
     "price": 8999,
-    "tag": "A focused starting point",
-    "desc": "One brand, one social platform. Four static creatives, two short reel edits from supplied footage, captions, scheduling and a monthly activity summary. No paid ads management, web builds or custom automation.",
+    "tag": "Focused social presence",
+    "desc": "A focused social media service for businesses that want a consistent, professionally managed online presence.",
     "features": [
-      "1 social platform",
-      "4 static creatives",
-      "2 short reel edits",
-      "Captions and scheduling",
-      "Monthly activity summary"
+      "Social Media Management — Content planning, captions and scheduling for one brand on one platform.",
+      "Branded Creative Design — 4 static designs each month.",
+      "Short-Form Video Editing — 2 reel edits using your supplied footage.",
+      "Monthly Activity Summary — A clear overview of the work delivered."
     ],
     "allocation": [
       3000,
