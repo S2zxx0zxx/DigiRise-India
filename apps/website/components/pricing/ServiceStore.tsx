@@ -9,7 +9,9 @@ const categories=["All",...pricing.wings];
 const ordered=pricing.wings.flatMap(w=>pricing.catalog.filter(s=>s.wing===w));
 const featured=Array.from({length:14},(_,i)=>pricing.wings.map(w=>ordered.filter(s=>s.wing===w)[i]).filter(Boolean)).flat();
 function Bag(){return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>}
+const photoServiceIds=new Set<string>(["s1-1","s1-2","s2-1","s2-2","s3-1","s3-2","s4-1","s4-2","s5-1","s5-2","s6-1","s6-2"]);
 function Visual({service}:{service:Service}){
+ if(photoServiceIds.has(service.id))return <div className="store-art store-art--photo" data-wing={service.wing} aria-hidden="true"><img src={`/assets/service-store/${service.id}.webp`} width={528} height={240} alt="" loading="eager" decoding="async"/></div>;
  const n=pricing.wings.indexOf(service.wing);
  const variants=["#7563ba","#4377ad","#7854b4","#927137","#b06388","#448a85"];
  const color=variants[n]||variants[0];
