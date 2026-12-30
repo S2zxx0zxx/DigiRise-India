@@ -8,6 +8,7 @@ from playwright.async_api import async_playwright, expect
 
 ROOT="http://127.0.0.1:8765"
 CHAT="https://tawk.to/chat/0123456789abcdef01234567/default?layout=modern"
+KB="https://synthetic-help.tawk.help/"
 BOOKING="https://calendly.com/synthetic-owner/discovery"
 WA="https://wa.me/12025550123"
 
@@ -22,6 +23,11 @@ async def main():
                 requested.append(route.request.url)
                 await route.fulfill(body="<html><body>Synthetic provider chat fixture</body></html>",content_type="text/html")
             await context.route("https://tawk.to/**",mock_chat)
+            async def mock_kb(route):
+                assert route.request.url==KB,"Unexpected help center URL"
+                requested.append(route.request.url)
+                await route.fulfill(body="<html><body>Synthetic help center</body></html>",content_type="text/html")
+            await context.route("https://synthetic-help.tawk.help/**",mock_kb)
             await context.route("https://wa.me/**",lambda route:route.abort())
             await context.route("https://calendly.com/**",lambda route:route.abort())
             page=await context.new_page()
@@ -30,6 +36,11 @@ async def main():
                 group=page.get_by_role("group",name="Ways to connect")
                 await expect(group).to_be_visible()
                 count=len(requested)
+                support=page.get_by_role("complementary",name="DigiRise support")
+                await expect(support.get_by_role("link",name="Help center")).to_have_attribute("href",KB)
+                await expect(support.get_by_role("link",name="Open live chat")).to_have_attribute("href",CHAT)
+                await expect(support.locator("iframe")).to_have_count(0)
+                assert len(requested)==count
                 await expect(group.locator("iframe")).to_have_count(0)
                 await expect(group.get_by_role("link",name="Message on WhatsApp")).to_have_attribute("href",__import__('re').compile("^"+WA+r"\?text="))
                 await expect(group.get_by_role("link",name="Check consultation availability")).to_have_attribute("href",BOOKING)
@@ -45,6 +56,23 @@ async def main():
                 await expect(group.get_by_text("does not reserve a time",exact=False)).to_be_visible()
                 await expect(group.get_by_role("button",name="Send request")).to_be_visible()
                 assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            for surface in ["/blog/","/tools/","/leads/"]:
+                count=len(requested)
+                await page.goto(ROOT+surface,wait_until="domcontentloaded")
+                support=page.get_by_role("complementary",name="DigiRise support")
+                await expect(support.get_by_role("link",name="Help center")).to_have_attribute("href",KB)
+                await expect(support.get_by_role("link",name="Open live chat")).to_have_attribute("href",CHAT)
+                await expect(support.locator("iframe")).to_have_count(0)
+                assert len(requested)==count
+                assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            async with context.expect_page() as popup_info:
+                await support.get_by_role("link",name="Help center").click()
+            popup=await popup_info.value
+            await expect(popup.get_by_text("Synthetic help center")).to_be_visible()
+            assert requested[-1]==KB
+            await popup.close()
+            await page.goto(ROOT+"/share.html",wait_until="domcontentloaded")
+            await expect(page.get_by_role("complementary",name="DigiRise support")).to_have_count(0)
             print(f"PASS local synthetic contact interactions {width}px (no real provider traffic)",flush=True)
             await context.close()
         await browser.close()
