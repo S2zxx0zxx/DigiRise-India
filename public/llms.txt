@@ -6,10 +6,10 @@ Current commercial source: https://digiriseindia.tech/pricing/
 Registry: DR-PRICING-MASTER-001. Prices in INR; applicable taxes, advertising spend and third-party costs excluded. All engagements require scope, capacity and proposal confirmation. No automatic checkout, discounts, guaranteed sales, rankings or ROI.
 
 ## Monthly retainers
-- Foundation: ₹25,000/month
-- Growth: ₹50,000/month
-- Scale: ₹75,000/month
-- Max: ₹1,10,000/month
+- Foundation: ₹24,999/month
+- Growth: ₹49,999/month
+- Scale: ₹74,999/month
+- Max: ₹1,60,000/month
 - Foundation Essentials: ₹8,999/month (nested focused option)
 
 ## Business wings

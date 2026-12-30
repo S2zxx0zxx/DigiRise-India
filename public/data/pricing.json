@@ -2,7 +2,7 @@
   {
     "id": "foundation",
     "name": "Foundation",
-    "price": 25000,
+    "price": 24999,
     "currency": "INR",
     "billingModel": "retainer",
     "includedFeatures": [
@@ -17,7 +17,7 @@
   {
     "id": "growth",
     "name": "Growth",
-    "price": 50000,
+    "price": 49999,
     "currency": "INR",
     "billingModel": "retainer",
     "includedFeatures": [
@@ -32,7 +32,7 @@
   {
     "id": "scale",
     "name": "Scale",
-    "price": 75000,
+    "price": 74999,
     "currency": "INR",
     "billingModel": "retainer",
     "includedFeatures": [
@@ -47,7 +47,7 @@
   {
     "id": "max",
     "name": "Max",
-    "price": 110000,
+    "price": 160000,
     "currency": "INR",
     "billingModel": "retainer",
     "includedFeatures": [

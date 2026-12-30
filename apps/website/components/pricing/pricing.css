@@ -14,3 +14,75 @@
 
 /* Contain intrinsic table widths in the no-script comparison fallback. */
 .drp-compare{grid-template-columns:minmax(0,1fr)}.drp-compare details,.drp-table-wrap{min-width:0;max-width:100%}.drp-table-wrap{width:100%;overflow-x:auto}.drp-grid{min-width:0}.drp-tenure>div{flex-wrap:wrap;justify-content:center}.drp-nav-inner>*{min-width:0}
+
+/* SpaceUI card and segmented-selector adaptation. Scoped to the four pricing cards. */
+.drp .drp-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.drp .drp-plan{padding:25px;gap:0;border:1px solid #dedbe3;border-radius:20px;box-shadow:none;background:#fff;color:var(--ink);transition:border-color .18s ease}
+.drp .drp-growth{border-color:#8972bd}.drp .drp-max{border-color:#82709e}
+.drp .drp-plan[data-selected=true]{outline:2px solid #8465ce;outline-offset:3px}
+.drp .drp-plan-top{min-height:24px;margin:0;gap:6px;align-items:center;flex-wrap:wrap}
+.drp .drp-plan-eyebrow{font-size:10px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);line-height:1.5}
+.drp .drp-growth .drp-plan-eyebrow,.drp .drp-max .drp-plan-eyebrow{color:#65518c}
+.drp .drp-recommended{border:1px solid #dcd3ea;background:transparent;border-radius:6px;padding:3px 7px}
+.drp .drp-plan h2{font-size:27px;letter-spacing:-.04em;font-weight:600;margin:14px 0 18px}
+.drp .drp-price{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:7px;row-gap:4px;white-space:normal;margin:0!important;font-size:inherit;letter-spacing:normal}
+.drp .drp-price strong{font-size:clamp(29px,2.8vw,40px);letter-spacing:-.05em;font-weight:600;line-height:1.2;white-space:nowrap}
+.drp .drp-price small{display:inline;margin:0;font-size:12px;color:var(--muted)}
+.drp .drp-plan-desc{font-size:13px;line-height:1.7;color:var(--muted);min-height:88px;margin:20px 0!important}
+.drp .drp-plan .drp-select,.drp .drp-plan:not(.drp-max):not([data-selected=true]) .drp-select{width:100%;min-height:46px;border:1px solid #d6d1df;background:transparent;color:var(--ink)!important;border-radius:10px;margin:0 0 23px;justify-content:space-between}
+.drp .drp-plan .drp-select[aria-pressed=true]{background:#eeebf5;border-color:#bfb0da}
+.drp .drp-plan .drp-select:hover{background:#f0edf5}
+.drp .drp-plan-separator{border:0;border-top:1px solid #e3dfe8;margin:0}
+.drp .drp-plan ul{padding:22px 0 16px;display:grid;gap:16px;align-content:start;flex:1}
+.drp .drp-plan li{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.6}
+.drp .drp-plan li svg{flex-shrink:0;margin-top:2px;color:#554276}
+.drp .drp-plan .drp-fine{min-height:0;margin:0;font-size:11px!important;line-height:1.7!important;color:var(--muted)}
+.drp .drp-essentials{margin-top:18px;padding-top:12px}.drp .drp-essentials .drp-button{border-radius:10px}
+.drp .drp-plan-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;background:#eae7ee;border-radius:10px;width:100%;align-items:stretch}
+.drp .drp-plan-tabs button{min-width:0;min-height:46px;border:1px solid transparent;border-radius:8px;padding:6px 3px;background:transparent;color:#625d6d;font-size:clamp(12px,3.3vw,14px);font-weight:550;line-height:1.2;transition:background-color .18s ease,color .18s ease}
+.drp .drp-plan-tabs button[aria-selected=true]{background:#fff;color:#201b2c;border-color:#d9d3e2;font-weight:650;box-shadow:0 1px 3px #201b2c0c}
+.drp .drp-plan-tabs button:focus-visible{outline-offset:-2px}
+@media(max-width:1150px),(pointer:coarse) and (max-width:1200px){
+.drp .drp-mobile-choice{display:block;max-width:620px;margin:0 auto 16px}
+.drp .drp-grid{grid-template-columns:minmax(0,1fr);max-width:620px;margin:0 auto}
+.drp .drp-grid .drp-plan[data-selected=false]{display:none}
+.drp .drp-grid .drp-plan[data-selected=true]{display:flex}
+.drp .drp-plan{padding:28px}
+.drp .drp-plan-desc{min-height:0}
+.drp .drp-price strong{font-size:40px}
+.drp .drp-plan ul{gap:18px}
+.drp .drp-plan li{font-size:14px}
+.drp .drp-summary{max-width:620px;margin:28px auto}
+}
+@media(max-width:620px){.drp .drp-plan{padding:23px}.drp .drp-price strong{font-size:40px}.drp .drp-summary{padding:23px;gap:20px}.drp .drp-plan-top{min-height:22px}}
+@media(prefers-reduced-motion:reduce){.drp .drp-plan,.drp .drp-plan-tabs button{transition:none!important}}
+
+/* Exact SpaceUI primitives are used in the card area. Local tokens retain DigiRise identity. */
+.drp{--background:#f7f6f8;--foreground:var(--ink);--muted-foreground:#5d5969;--selection:#fff;--active-nav:#201b2c;--card:#fff;--card-foreground:var(--ink);--border:#dedbe3;--ring:#8465ce;--premium:#82709e;--primary:#8972bd}
+.drp .drp-space-tabs{display:none}
+.drp [data-slot=card].drp-plan{position:relative;display:flex;flex-direction:column;gap:0}
+.drp .drp-plan-separator{width:100%;height:1px;background:var(--line);border:0}
+.drp .drp-plan-tabs[data-slot=tabs-list]{position:relative;isolation:isolate;display:flex;gap:2px;padding:3px;background:#eae7ee;align-items:center;border-radius:10px}
+.drp .drp-plan-tabs [data-slot=tabs-tab]{position:relative;flex:1 1 0;min-width:0;min-height:46px;white-space:nowrap;border:1px solid transparent;z-index:1}
+.drp .drp-plan-tabs [data-slot=tabs-tab][data-active]{background:transparent;color:#201b2c;border-color:transparent;box-shadow:none;font-weight:650}
+.drp .drp-plan-tabs [data-slot=tab-indicator]{position:absolute;z-index:0;bottom:0;left:0;width:var(--active-tab-width);height:var(--active-tab-height);translate:var(--active-tab-left) calc(-1 * var(--active-tab-bottom));background:var(--selection);border-radius:8px;box-shadow:0 1px 3px #201b2c0c;transition:width .2s ease-in-out,translate .2s ease-in-out;pointer-events:none}
+.drp .drp-summary[data-slot=card]{padding:25px 28px;gap:24px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:none}
+.drp .drp-summary .drp-button{border-radius:10px}
+@media(max-width:1150px),(pointer:coarse) and (max-width:1200px){
+.drp .drp-grid{display:none}
+.drp .drp-space-tabs{display:flex;flex-direction:column;gap:12px;max-width:620px;margin:auto;min-width:0}
+.drp .drp-space-tabs [data-slot=tabs-content]{min-width:0}
+.drp .drp-space-tabs [data-slot=tabs-content][hidden]{display:none!important}
+.drp .drp-space-tabs .drp-plan{margin:3px}
+.drp .drp-compare-control{display:block;margin-bottom:14px}
+.drp .drp-table-wrap{display:none}
+.drp .drp-mobile-detail{display:block;padding:0 18px}
+.drp .drp-mobile-detail>div{display:grid;grid-template-columns:1fr .7fr;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #eeeaf1;font-size:13px}
+.drp .drp-mobile-detail dd{text-align:right;font-weight:650}
+}
+@media(max-width:620px){.drp .drp-summary[data-slot=card]{padding:23px;gap:20px}.drp .drp-plan-tabs [data-slot=tabs-tab]{font-size:clamp(11px,3.3vw,14px)}}
+@media(prefers-reduced-motion:reduce){.drp .drp-plan-tabs [data-slot=tab-indicator]{transition:none!important}}
+
+/* Hide outgoing panels immediately; Base UI may retain them during exit lifecycle. */
+.drp .drp-space-tabs .drp-plan-panel[data-current=false]{display:none!important}
+.drp .drp-space-tabs .drp-plan-panel[data-current=true]:not([hidden]){display:block}
