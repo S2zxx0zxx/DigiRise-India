@@ -223,8 +223,8 @@
 .drp .drp-plan .drp-odyssey-header .drp-select,.drp .drp-plan:not(.drp-max):not([data-selected=true]) .drp-odyssey-header .drp-select{border-radius:999px;background:#ffffffa6;color:#171521!important;border:1px solid #ffffffb3;margin:0;box-shadow:0 1px 2px #1715210a;min-width:0}
 .drp .drp-plan .drp-odyssey-header .drp-select:hover{background:#fff}
 .drp .drp-plan .drp-odyssey-header .drp-select[aria-pressed=true]{background:#ffffffd9;border-color:#ffffff}
-.drp .drp-plan.drp-max .drp-odyssey-header[data-palette=max] .drp-select{background-color:#211b2c!important;background-image:none!important;color:#fff!important;border-color:#211b2c}
-.drp .drp-plan.drp-max .drp-odyssey-header[data-palette=max] .drp-select:hover{background-color:#393145!important}
+.drp .drp-plan.drp-max .drp-odyssey-header[data-palette=max] .drp-select{background-color:#fff6de!important;background-image:none!important;color:#211b2c!important;border-color:#211b2c}
+.drp .drp-plan.drp-max .drp-odyssey-header[data-palette=max] .drp-select:hover{background-color:#ffebaf!important}
 @media(max-width:360px){.drp .drp-odyssey-header{margin-inline:-12px;padding:12px}}
 @media(prefers-reduced-motion:reduce){.drp .drp-odyssey-header .drp-select{transition:none}}
 

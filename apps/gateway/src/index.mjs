@@ -5,6 +5,7 @@ import {createProviderAdapters} from './providers.mjs';
 import {CALENDAR_PATH,TALLY_PATH,handleWebhook} from './webhooks.mjs';
 import {INTERNAL_STOP_PATH,BREVO_STOP_PATH,BREVO_REPLY_PATH,handleFollowupStop} from './followup-stop.mjs';
 import {planFollowups,expireFollowups} from './followup.mjs';
+import {PRIVACY_PATH,handlePrivacy} from './privacy.mjs';
 
 const LEADS='/api/v1/leads';
 const HEALTH='/api/v1/health';
@@ -44,6 +45,10 @@ export async function handle(request,env,{fetcher=fetch,logger=console}={}) {
   try {
     if(url.protocol!=='https:')return error('origin_denied');
     if(url.search||url.hash)return error('invalid_input');
+    if(url.pathname===PRIVACY_PATH){
+      const result=await handlePrivacy(request,env);
+      return result.error?error(result.error,result.headers):response(requestId,result.body,result.status);
+    }
     if([INTERNAL_STOP_PATH,BREVO_STOP_PATH,BREVO_REPLY_PATH].includes(url.pathname)){
       const result=await handleFollowupStop(request,env,url.pathname);
       return result.error?error(result.error,result.headers):response(requestId,result.body,result.status);

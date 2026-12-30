@@ -10,7 +10,7 @@ test('actual workerd D1 binding accepts an atomic lead, deduplicates retries and
   const {outputFiles}=await build({entryPoints:['src/index.mjs'],bundle:true,platform:'browser',format:'esm',write:false});
   let captchaCalls=0;
   const origin='https://www.digiriseindia.tech';
-  const mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:outputFiles[0].text,compatibilityDate:'2026-12-17',d1Databases:{DB:'gateway-runtime-test'},bindings:{INTAKE_ENABLED:'true',TURNSTILE_SECRET:'local-synthetic-only',INTAKE_HMAC_KEY:'local-synthetic-only-never-prod-000000',ALLOWED_ORIGINS:origin,CALENDLY_WEBHOOK_ENABLED:'true',CALENDLY_WEBHOOK_SECRET:'synthetic-calendly-signing-key-12345678',CALENDLY_CREATOR_URI:'https://api.calendly.com/users/synthetic_owner_001',CALENDLY_HOST_USER_URI:'https://api.calendly.com/users/synthetic_owner_001',CALENDLY_EVENT_TYPE_URI:'https://api.calendly.com/event_types/synthetic_consult_001',TALLY_WEBHOOK_ENABLED:'true',TALLY_WEBHOOK_SECRET:'synthetic-tally-signing-key-only-12345678',TALLY_FORM_ID:'synthetic_form_001',TALLY_INQUIRY_KIND:'feedback',TALLY_NAME_FIELD:'question_nameField',TALLY_EMAIL_FIELD:'question_emailField',TALLY_MESSAGE_FIELD:'question_messageField',TALLY_NOTICE_FIELD:'question_noticeField',TALLY_NOTICE_OPTION_ID:'synthetic_notice_001',TALLY_NOTICE_VERSION:'DR-LEADS-001',TALLY_DAILY_ATTEMPTS:'2',FOLLOWUP_STOP_RELAY_ENABLED:'true',DR_FOLLOWUP_STOP_RELAY_SECRET:'synthetic-followup-stop-relay-key-12345678'},outboundService:async(request)=>{
+  const mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:outputFiles[0].text,compatibilityDate:'2026-12-17',d1Databases:{DB:'gateway-runtime-test'},bindings:{INTAKE_ENABLED:'true',TURNSTILE_SECRET:'local-synthetic-only',INTAKE_HMAC_KEY:'local-synthetic-only-never-prod-000000',ALLOWED_ORIGINS:origin,CALENDLY_WEBHOOK_ENABLED:'true',CALENDLY_WEBHOOK_SECRET:'synthetic-calendly-signing-key-12345678',CALENDLY_CREATOR_URI:'https://api.calendly.com/users/synthetic_owner_001',CALENDLY_HOST_USER_URI:'https://api.calendly.com/users/synthetic_owner_001',CALENDLY_EVENT_TYPE_URI:'https://api.calendly.com/event_types/synthetic_consult_001',TALLY_WEBHOOK_ENABLED:'true',TALLY_WEBHOOK_SECRET:'synthetic-tally-signing-key-only-12345678',TALLY_FORM_ID:'synthetic_form_001',TALLY_INQUIRY_KIND:'feedback',TALLY_NAME_FIELD:'question_nameField',TALLY_EMAIL_FIELD:'question_emailField',TALLY_MESSAGE_FIELD:'question_messageField',TALLY_NOTICE_FIELD:'question_noticeField',TALLY_NOTICE_OPTION_ID:'synthetic_notice_001',TALLY_NOTICE_VERSION:'DR-LEADS-001',TALLY_DAILY_ATTEMPTS:'2',FOLLOWUP_STOP_RELAY_ENABLED:'true',DR_FOLLOWUP_STOP_RELAY_SECRET:'synthetic-followup-stop-relay-key-12345678',PRIVACY_REVIEW_ENABLED:'true',DR_PRIVACY_REVIEW_SECRET:'synthetic-privacy-review-secret-12345678'},outboundService:async(request)=>{
     assert.equal(request.url,'https://challenges.cloudflare.com/turnstile/v0/siteverify');captchaCalls++;
     const payload=await request.json();
     if(payload.response==='reject-token')return Response.json({success:false,'error-codes':['timeout-or-duplicate']});
@@ -74,6 +74,30 @@ test('actual workerd D1 binding accepts an atomic lead, deduplicates retries and
   assert.equal((await stopReq()).status,200);assert.equal((await stopReq()).status,200);
   assert.equal(await db.prepare("SELECT COUNT(*) n FROM followup_jobs WHERE status='stopped'").first('n'),3);
   assert.equal(await db.prepare('SELECT COUNT(*) n FROM followup_stop_events').first('n'),1);
+  const prior=(await db.prepare('SELECT * FROM leads ORDER BY id').all()).results;
+  const privacySql=await readFile(new URL('../migrations/0006_privacy_review.sql',import.meta.url),'utf8');
+  await db.batch(privacySql.split(/^-- step \d+\s*$/gm).slice(1).map(stmt=>db.prepare(stmt.trim())));
+  assert.deepEqual((await db.prepare('SELECT * FROM leads ORDER BY id').all()).results,prior);
+  const privacyId=crypto.randomUUID();
+  const review=async(p,key='synthetic-privacy-review-secret-12345678')=>{
+    const timestamp=Math.floor(Date.now()/1000),payload=Buffer.from(JSON.stringify(p)).toString('base64url'),signature=createHmac('sha256',key).update('DR-PRIVACY-V1\n'+timestamp+'\n'+payload).digest('hex');
+    return mf.dispatchFetch('https://api.digiriseindia.tech/api/v1/internal/privacy/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:1,timestamp,payload,signature})});
+  };
+  const register={action:'register',requestId:privacyId,reference:optedRef,kind:'erasure',verificationId:'synthetic-verified-owner-001',policyId:'synthetic-policy-001'};
+  assert.equal((await review(register,'wrong-secret')).status,401);
+  const responses=await Promise.all([review(register),review(register)]);
+  assert.deepEqual(responses.map(x=>x.status).sort(),[200,201]);
+  assert.equal((await review({...register,kind:'access'})).status,409);
+  assert.equal((await review({action:'record',requestId:privacyId,eventId:'synthetic-evidence-event-001',target:'backups',disposition:'lawful_hold',evidenceId:'synthetic-hold-proof-001'})).status,200);
+  const reviewStatus=await (await review({action:'status',requestId:privacyId})).json();
+  assert.equal(reviewStatus.status,'review_ledger');assert.equal(reviewStatus.targets.length,8);
+  assert.equal(reviewStatus.targets.find(x=>x.target==='backups').status,'lawful_hold');
+  assert.equal(reviewStatus.targets.find(x=>x.target==='canonical').status,'review_required');
+  const suppression={...register,requestId:crypto.randomUUID(),kind:'suppression',reference:accepted.reference};
+  assert.equal((await review(suppression)).status,201);assert.equal(await db.prepare('SELECT COUNT(*) n FROM followup_suppressions').first('n'),2);
+  assert.deepEqual((await db.prepare('SELECT * FROM leads ORDER BY id').all()).results,prior);
+  assert.ok(!JSON.stringify(reviewStatus).includes('opted@example.invalid'));
+
   assert.equal((await mf.dispatchFetch('https://api.digiriseindia.tech/api/v1/health')).status,200);
 
 });

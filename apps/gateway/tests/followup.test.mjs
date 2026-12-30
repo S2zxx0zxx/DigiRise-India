@@ -18,13 +18,13 @@ const replyTo='reply@example.invalid';
 const providerRef='brevo:sha256:'+'a'.repeat(64);
 const origin='https://api.example.invalid';
 function createFixture(){
-  const sqlite=new DatabaseSync(':memory:');for(const name of ['0001_intake.sql','0002_provider_attempt.sql','0003_portal_projection.sql','0004_signed_webhooks.sql','0005_followup_queue.sql'])sqlite.exec(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
+  const sqlite=new DatabaseSync(':memory:');for(const name of ['0001_intake.sql','0002_provider_attempt.sql','0003_portal_projection.sql','0004_signed_webhooks.sql','0005_followup_queue.sql','0006_privacy_review.sql'])sqlite.exec(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
   const DB={
     prepare(sql){
       const build=args=>{
         const stmt=sqlite.prepare(sql);
         const exec=()=>/^\s*SELECT\b/i.test(sql)||/\bRETURNING\b/i.test(sql)?{success:true,results:stmt.all(...args),meta:{changes:0}}:{success:true,results:[],meta:{changes:Number(stmt.run(...args).changes)}};
-        return {bind:(...x)=>build(x),exec,first:async()=>stmt.get(...args)??null,run:async()=>exec()}
+        return {bind:(...x)=>build(x),exec,first:async()=>stmt.get(...args)??null,run:async()=>exec(),all:async()=>({results:stmt.all(...args)})}
       };return build([])
     },
     async batch(stmts){sqlite.exec('BEGIN');try{const result=stmts.map(x=>x.exec());sqlite.exec('COMMIT');return result}catch(e){sqlite.exec('ROLLBACK');throw e}}
@@ -172,4 +172,31 @@ test('initial transactional acknowledgement must be observed before a known opt-
   assert.equal(await leaseFollowup(f.DB,now+DAY),null);assert.deepEqual(jobStates(f,lead),['pending','pending','pending']);
   f.sqlite.prepare("UPDATE integration_outbox SET status='done',completed_at=?,provider_reference=? WHERE lead_id=? AND destination='customer_ack'").run(now,providerRef,lead.id);
   assert.equal((await leaseFollowup(f.DB,now+DAY)).step,1);
+});
+
+test('privacy review signed ledger preserves existing rows, limits disclosure and requires owner evidence',async()=>{
+  const f=createFixture(),lead=await f.addLead();await enroll(f);const prior=f.sqlite.prepare('SELECT * FROM leads').all(),id=crypto.randomUUID();
+  const privacySecret='synthetic-privacy-owner-secret-0123456789';
+  const send=(p,{key=privacySecret,stamp=Math.floor(Date.now()/1000),enabled='true'}={})=>{
+    const payload=Buffer.from(JSON.stringify(p)).toString('base64url'),signature=createHmac('sha256',key).update('DR-PRIVACY-V1\n'+stamp+'\n'+payload).digest('hex');
+    return handle(new Request(origin+'/api/v1/internal/privacy/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:1,timestamp:stamp,payload,signature})}),{...f.env,PRIVACY_REVIEW_ENABLED:enabled,DR_PRIVACY_REVIEW_SECRET:privacySecret},{logger:{warn(){}}});
+  };
+  const create={action:'register',requestId:id,reference:lead.reference,kind:'suppression',verificationId:'synthetic-owner-verified-001',policyId:'synthetic-policy-approved-001'};
+  assert.equal((await send(create,{enabled:'false'})).status,503);
+  assert.equal((await send(create,{key:'different-secret'})).status,401);
+  assert.equal((await send(create,{stamp:Math.floor(Date.now()/1000)-301})).status,401);
+  assert.equal((await send({...create,email:lead.email})).status,400);
+  assert.deepEqual((await Promise.all([send(create),send(create)])).map(x=>x.status).sort(),[200,201]);
+  assert.equal((await send({...create,kind:'erasure'})).status,409);
+  assert.equal(f.count('privacy_requests'),1);assert.equal(f.count('privacy_review_targets'),8);assert.equal(f.count('followup_suppressions'),1);
+  assert.deepEqual(jobStates(f,lead),['stopped','stopped','stopped']);
+  const event={action:'record',requestId:id,eventId:'synthetic-review-event-001',target:'hubspot',disposition:'lawful_hold',evidenceId:'synthetic-manual-hold-001'};
+  assert.equal((await send(event)).status,200);assert.equal((await send(event)).status,200);assert.equal((await send({...event,disposition:'owner_attested'})).status,409);
+  assert.equal((await send({...event,eventId:'synthetic-review-event-002',disposition:'owner_attested'})).status,200);
+  const result=await (await send({action:'status',requestId:id})).json();
+  assert.equal(result.targets.find(x=>x.target==='hubspot').status,'lawful_hold');
+  assert.equal(result.targets.find(x=>x.target==='canonical').status,'review_required');
+  assert.ok(!JSON.stringify(result).includes(lead.email));assert.ok(!JSON.stringify(result).includes(create.verificationId));
+  assert.deepEqual(f.sqlite.prepare('SELECT * FROM leads').all(),prior);
+  assert.equal(f.count('integration_outbox'),5);
 });

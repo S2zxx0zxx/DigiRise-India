@@ -40,3 +40,7 @@ enabled = true
 invocation_logs = false
 [observability.traces]
 enabled = false
+
+# Privacy review relay, never a public DSAR portal. Explicit legal/policy approval required.
+# PRIVACY_REVIEW_ENABLED = "false"
+# Secret binding DR_PRIVACY_REVIEW_SECRET must be distinct; do not configure until owner verification.
