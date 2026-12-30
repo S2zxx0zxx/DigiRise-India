@@ -181,3 +181,16 @@
 @media(max-width:900px){.drp .store-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.drp .store-heading{display:block}.drp .store-cart-button{margin-top:16px}.drp .store-steps{gap:9px;padding:12px}.drp .store-steps span{font-size:11px}.drp .store-controls{grid-template-columns:1fr}.drp .store-select-label{display:none!important}.drp .store-categories{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 8px;max-width:100%}.drp .store-categories button{flex-shrink:0}.drp .store-grid{gap:9px}.drp .store-card-body{padding:12px;gap:6px}.drp .store-card h3{font-size:15px}.drp .store-card .store-description{font-size:12px}.drp .store-art-index,.drp .store-art-label{font-size:7px;letter-spacing:0}.drp .store-art-index{top:6px;left:7px}.drp .store-art-label{bottom:6px;right:7px}.drp .store-art{min-height:90px}.drp .store-add{font-size:12px;padding:7px 4px}.drp .store-add svg{width:14px}.drp .store-price strong{font-size:20px}.drp .store-drawer-footer>p:not(.drp-fine){font-size:12px}.drp .store-steps b{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.drp .store-drawer[open]{animation:none}.drp .store-card{transition:none}}
+
+/* Dark intro only: catalog, filters and cart retain their light surfaces. */
+.drp .store-hero-dark{background:#09090b;color:#fff;border-radius:22px;padding:clamp(20px,3vw,38px);margin-bottom:24px;min-width:0}
+.drp .store-hero-dark .drp-eyebrow{color:#e0d9ed}
+.drp .store-hero-dark .store-heading h2{color:#fff}
+.drp .store-hero-dark .store-heading p{color:#dedee4}
+.drp .store-hero-dark .store-cart-button{background:#24212b;color:#fff;border:1px solid #55515f}
+.drp .store-hero-dark .store-cart-button:hover{background:#34303d}
+.drp .store-hero-dark .store-cart-button span{background:#fff;color:#171522}
+.drp .store-hero-dark .store-steps{background:#19191d;border-color:#39393f;margin-bottom:0}
+.drp .store-hero-dark .store-steps span{color:#f3f3f5}
+.drp .store-hero-dark .store-steps b{color:#d5c6ff}
+@media(max-width:600px){.drp .store-hero-dark{padding:18px;border-radius:18px}.drp .store-hero-dark .store-cart-button{width:100%;justify-content:center}.drp .store-hero-dark .store-heading h2{font-size:clamp(28px,8vw,38px);overflow-wrap:anywhere}}

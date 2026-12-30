@@ -32,8 +32,10 @@ export default function ServiceStore(){
  function toggle(id:string){setItems(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id])}
  function closeCart(){drawer.current?.close()}
  return <section id="services-catalog" className="drp-section drp-store" aria-labelledby="store-title">
+ <div className="store-hero-dark">
  <div className="store-heading"><div><span className="drp-eyebrow">INDIVIDUAL SERVICES · SERVICE STORE</span><h2 id="store-title">Build your own service stack.</h2><p>Pick the expertise your business needs. Add services to your cart and request a personalized proposal.</p></div><button ref={cartButton} type="button" className="store-cart-button" onClick={openCart}><Bag/> View cart <span>{items.length}</span></button></div>
  <div className="store-steps"><span><b>01</b> Discover services</span><span><b>02</b> Add to your cart</span><span><b>03</b> Request a proposal</span></div>
+ </div>
  <div className="store-controls"><label htmlFor="service-search">Find your next service<input id="service-search" type="search" placeholder="Search websites, marketing, AI…" value={query} onChange={e=>{setQuery(e.target.value);setLimit(12)}}/></label><label htmlFor="service-wing" className="store-select-label">Business wing<select id="service-wing" value={wing} onChange={e=>choose(e.target.value)}>{categories.map(w=><option key={w}>{w}</option>)}</select></label></div>
  <div className="store-categories" role="group" aria-label="Browse service categories">{categories.map(w=><button key={w} type="button" aria-pressed={wing===w} onClick={()=>choose(w)}>{w==="All"?"All services":w}<span>{w==="All"?pricing.catalog.length:pricing.catalog.filter(s=>s.wing===w).length}</span></button>)}</div>
  <p className="store-count" role="status">{visible.length} services available to explore · {items.length} in your cart</p>

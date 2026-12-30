@@ -80,6 +80,12 @@ async def main():
             reports.append({"width":width,"anchors":len(set(anchors)),"local_links":len(set(local)),"errors":errors,"failures":failures})
             await page.goto(ROOT+"/pricing/",wait_until="networkidle")
             assert await page.locator(".drp-grid .drp-plan").count()==4
+            assert await page.locator(".store-hero-dark > .store-heading").count()==1
+            assert await page.locator(".store-hero-dark > .store-steps").count()==1
+            assert await page.locator(".store-hero-dark .store-controls, .store-hero-dark .store-card, .store-hero-dark .store-drawer").count()==0
+            assert await page.locator(".store-hero-dark").evaluate("(e)=>getComputedStyle(e).backgroundColor")=="rgb(9, 9, 11)"
+            assert await page.locator("#store-title").evaluate("(e)=>getComputedStyle(e).color")=="rgb(255, 255, 255)"
+            assert await page.locator(".store-card").first.evaluate("(e)=>getComputedStyle(e).backgroundColor")=="rgb(255, 255, 255)"
             assert await page.locator(".drp-service").count()==12
             await page.get_by_role("button",name="Show more services").click()
             assert await page.locator(".drp-service").count()==24
