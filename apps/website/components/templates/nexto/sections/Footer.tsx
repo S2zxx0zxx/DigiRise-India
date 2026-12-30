@@ -41,7 +41,7 @@ export default function Footer() {
 
         <div className="nexto-dashed" />
 
-        <div className="flex items-center justify-between pt-6 text-[12.5px] text-[#646464] gap-4 flex-wrap">
+        <div className="flex items-center justify-between pt-6 text-[12.5px] premium-footer-copyright gap-4 flex-wrap">
           <span>© 2026 DigiRise India</span>
           <div className="flex gap-2">
             {socials.map((s) => (

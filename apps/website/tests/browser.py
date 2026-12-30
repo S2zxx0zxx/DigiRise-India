@@ -45,6 +45,9 @@ async def main():
                 response = await context.request.get(ROOT+href)
                 assert response.ok, href
             assert await page.locator(".premium-wing").count() == 6
+            assert await page.locator(".premium-service-list").count() == 6
+            assert await page.locator("#packages").count() == 1
+            assert await page.locator(".premium-wing").evaluate_all("(cards)=>cards.every(c=>c.querySelector('.premium-wing-art').getBoundingClientRect().bottom<=c.querySelector('.premium-wing-copy h3').getBoundingClientRect().top+1)")
             assert await page.locator(".premium-case-art").count() == 4
             assert await page.locator(".premium-process-list li").count() == 5
             assert await page.locator(".premium-world").count() == 1
