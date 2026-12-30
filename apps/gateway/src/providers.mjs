@@ -146,11 +146,14 @@ async function jobUuid(value){
 // reconciliation once the provider-defined idempotency window cannot safely cover it.
 export function brevoAdapter(config,{fetcher=fetch,fence,clock=Date.now}={}){
   return async job=>{
-    if(!goodJob(job)||job.jobId!==job.reference.slice(3)+':1:'+config.destination||typeof fence!=='function')return failed('permanent');
+    const followup=config.destination==='followup';
+    if(!goodJob(job))return failed('permanent');
+    const expected=job.reference.slice(3)+':1:'+config.destination+(followup?':'+job.step:'');
+    if(job.jobId!==expected||typeof fence!=='function'||(followup&&(![1,2,3].includes(job.step)||!emailRx.test(config.replyTo||''))))return failed('permanent');
     const recipient=config.destination==='founder_alert'?config.ownerEmail:job.data.email;
     if(!emailRx.test(recipient||''))return failed('permanent');
     const key=await jobUuid('DR-BREVO:'+job.jobId);
-    const payload={to:[{email:recipient}],templateId:config.templateId,params:{reference:job.reference,kind:job.data.kind},headers:{idempotencyKey:key}};
+    const payload={to:[{email:recipient}],templateId:config.templateId,params:{reference:job.reference,kind:job.data.kind,...(followup?{step:job.step}:{})},...(followup?{replyTo:{email:config.replyTo}}:{}),headers:{idempotencyKey:key}};
     const first=await fence(job,payload);
     if(!Number.isFinite(first)||first<=0||clock()-first>=25*60_000||first>clock()+1000)return failed('manual_review');
     const r=await request(fetcher,BREVO,{method:'POST',headers:{'api-key':config.token},body:payload});
@@ -164,7 +167,7 @@ export function brevoAdapter(config,{fetcher=fetch,fence,clock=Date.now}={}){
     return {ok:true,reference:'brevo:sha256:'+hex(await sha256(messageId))};
   };
 }
-async function reserveDaily(db,provider,cap,now){
+export async function reserveDaily(db,provider,cap,now){
   const day=86_400_000,window=Math.floor(now/day),expires=(window+1)*day;
   const result=await db.prepare('INSERT INTO provider_daily_quota(bucket,attempts,expires_at) VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET attempts=attempts+1 WHERE provider_daily_quota.attempts<? RETURNING attempts').bind(provider+':'+window,expires,cap).first();
   return result?null:failed('quota',expires-now);

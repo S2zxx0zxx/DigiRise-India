@@ -68,7 +68,7 @@ async def main(configured):
             assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             await page.goto(ROOT+"/pricing/",wait_until="domcontentloaded")
             await page.locator("#service-search").fill("Website AI Chatbot")
-            await page.get_by_role("button",name="Add Website AI Chatbot",exact=True).click()
+            await page.get_by_role("button",name="Add to cart: Website AI Chatbot",exact=True).click()
             await page.get_by_role("button",name="View cart 1",exact=True).click()
             quote=page.get_by_role("link",name="Request custom quote")
             if configured:

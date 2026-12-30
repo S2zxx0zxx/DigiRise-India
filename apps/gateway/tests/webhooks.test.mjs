@@ -13,7 +13,7 @@ const eventType='https://api.calendly.com/event_types/synthetic_consult_001';
 const HmacKey='synthetic-hmac-key-for-intake-only-1234567890';
 function fixture(){
   const sqlite=new DatabaseSync(':memory:');
-  for(const migration of ['0001_intake.sql','0002_provider_attempt.sql','0003_portal_projection.sql','0004_signed_webhooks.sql'])sqlite.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8'));
+  for(const migration of ['0001_intake.sql','0002_provider_attempt.sql','0003_portal_projection.sql','0004_signed_webhooks.sql','0005_followup_queue.sql'])sqlite.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8'));
   const DB={
     prepare(sql){
       const make=args=>{

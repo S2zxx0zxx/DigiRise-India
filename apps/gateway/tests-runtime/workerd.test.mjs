@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 import {build} from 'esbuild';
 import {createHmac} from 'node:crypto';
+import {planFollowups} from '../src/followup.mjs';
 
 test('actual workerd D1 binding accepts an atomic lead, deduplicates retries and protects rejected records',async(t)=>{
   const {outputFiles}=await build({entryPoints:['src/index.mjs'],bundle:true,platform:'browser',format:'esm',write:false});
   let captchaCalls=0;
   const origin='https://www.digiriseindia.tech';
-  const mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:outputFiles[0].text,compatibilityDate:'2026-12-17',d1Databases:{DB:'gateway-runtime-test'},bindings:{INTAKE_ENABLED:'true',TURNSTILE_SECRET:'local-synthetic-only',INTAKE_HMAC_KEY:'local-synthetic-only-never-prod-000000',ALLOWED_ORIGINS:origin,CALENDLY_WEBHOOK_ENABLED:'true',CALENDLY_WEBHOOK_SECRET:'synthetic-calendly-signing-key-12345678',CALENDLY_CREATOR_URI:'https://api.calendly.com/users/synthetic_owner_001',CALENDLY_HOST_USER_URI:'https://api.calendly.com/users/synthetic_owner_001',CALENDLY_EVENT_TYPE_URI:'https://api.calendly.com/event_types/synthetic_consult_001',TALLY_WEBHOOK_ENABLED:'true',TALLY_WEBHOOK_SECRET:'synthetic-tally-signing-key-only-12345678',TALLY_FORM_ID:'synthetic_form_001',TALLY_INQUIRY_KIND:'feedback',TALLY_NAME_FIELD:'question_nameField',TALLY_EMAIL_FIELD:'question_emailField',TALLY_MESSAGE_FIELD:'question_messageField',TALLY_NOTICE_FIELD:'question_noticeField',TALLY_NOTICE_OPTION_ID:'synthetic_notice_001',TALLY_NOTICE_VERSION:'DR-LEADS-001',TALLY_DAILY_ATTEMPTS:'2'},outboundService:async(request)=>{
+  const mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:outputFiles[0].text,compatibilityDate:'2026-12-17',d1Databases:{DB:'gateway-runtime-test'},bindings:{INTAKE_ENABLED:'true',TURNSTILE_SECRET:'local-synthetic-only',INTAKE_HMAC_KEY:'local-synthetic-only-never-prod-000000',ALLOWED_ORIGINS:origin,CALENDLY_WEBHOOK_ENABLED:'true',CALENDLY_WEBHOOK_SECRET:'synthetic-calendly-signing-key-12345678',CALENDLY_CREATOR_URI:'https://api.calendly.com/users/synthetic_owner_001',CALENDLY_HOST_USER_URI:'https://api.calendly.com/users/synthetic_owner_001',CALENDLY_EVENT_TYPE_URI:'https://api.calendly.com/event_types/synthetic_consult_001',TALLY_WEBHOOK_ENABLED:'true',TALLY_WEBHOOK_SECRET:'synthetic-tally-signing-key-only-12345678',TALLY_FORM_ID:'synthetic_form_001',TALLY_INQUIRY_KIND:'feedback',TALLY_NAME_FIELD:'question_nameField',TALLY_EMAIL_FIELD:'question_emailField',TALLY_MESSAGE_FIELD:'question_messageField',TALLY_NOTICE_FIELD:'question_noticeField',TALLY_NOTICE_OPTION_ID:'synthetic_notice_001',TALLY_NOTICE_VERSION:'DR-LEADS-001',TALLY_DAILY_ATTEMPTS:'2',FOLLOWUP_STOP_RELAY_ENABLED:'true',DR_FOLLOWUP_STOP_RELAY_SECRET:'synthetic-followup-stop-relay-key-12345678'},outboundService:async(request)=>{
     assert.equal(request.url,'https://challenges.cloudflare.com/turnstile/v0/siteverify');captchaCalls++;
     const payload=await request.json();
     if(payload.response==='reject-token')return Response.json({success:false,'error-codes':['timeout-or-duplicate']});
@@ -41,6 +42,8 @@ test('actual workerd D1 binding accepts an atomic lead, deduplicates retries and
   assert.equal(await db.prepare("SELECT COUNT(*) AS n FROM integration_outbox WHERE destination='portal' AND status='pending'").first('n'),1);
   const webhookSql=await readFile(new URL('../migrations/0004_signed_webhooks.sql',import.meta.url),'utf8');
   await db.batch(webhookSql.split(/^-- step \d+\s*$/gm).slice(1).map(stmt=>db.prepare(stmt.trim())));
+  const followupSql=await readFile(new URL('../migrations/0005_followup_queue.sql',import.meta.url),'utf8');
+  await db.batch(followupSql.split(/^-- step \d+\s*$/gm).slice(1).map(stmt=>db.prepare(stmt.trim())));
   assert.equal(await db.prepare('SELECT intake_source FROM leads WHERE id=?').bind(old).first('intake_source'),'native');
   const a=await submit();assert.equal(a.status,201,await a.clone().text());const accepted=await a.json();
   const b=await submit({...base,turnstileToken:'another-token'});assert.equal(b.status,200);assert.equal((await b.json()).reference,accepted.reference);
@@ -60,6 +63,17 @@ test('actual workerd D1 binding accepts an atomic lead, deduplicates retries and
   const dispatchTally=()=>mf.dispatchFetch('https://api.digiriseindia.tech/api/v1/tally/webhook',{method:'POST',headers:{'Content-Type':'application/json','Tally-Signature':tallySignature},body:tallyBody});
   assert.equal((await dispatchTally()).status,200);assert.equal((await dispatchTally()).status,200);
   assert.equal(await db.prepare("SELECT COUNT(*) n FROM leads WHERE intake_source='tally'").first('n'),1);assert.equal(await db.prepare('SELECT COUNT(*) n FROM integration_outbox').first('n'),20);
+  const opted=await submit({...base,email:'opted@example.invalid',marketingConsent:true,turnstileToken:'opt-in-synthetic-token'},crypto.randomUUID());
+  assert.equal(opted.status,201);
+  const optedRef=(await opted.json()).reference;
+  const tnow=Date.now();await planFollowups(db,tnow,new Date(tnow-60_000).toISOString());
+  assert.equal(await db.prepare('SELECT COUNT(*) n FROM followup_jobs').first('n'),3);
+  const stopData={eventId:'synthetic_followup_stop_event_001',reference:optedRef,reason:'optout',occurredAt:new Date().toISOString()},stamp=Math.floor(Date.now()/1000),encoded=Buffer.from(JSON.stringify(stopData)).toString('base64url');
+  const stopEnvelope=JSON.stringify({version:1,timestamp:stamp,payload:encoded,signature:createHmac('sha256','synthetic-followup-stop-relay-key-12345678').update(stamp+'\n'+encoded).digest('hex')});
+  const stopReq=()=>mf.dispatchFetch('https://api.digiriseindia.tech/api/v1/internal/followups/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:stopEnvelope});
+  assert.equal((await stopReq()).status,200);assert.equal((await stopReq()).status,200);
+  assert.equal(await db.prepare("SELECT COUNT(*) n FROM followup_jobs WHERE status='stopped'").first('n'),3);
+  assert.equal(await db.prepare('SELECT COUNT(*) n FROM followup_stop_events').first('n'),1);
   assert.equal((await mf.dispatchFetch('https://api.digiriseindia.tech/api/v1/health')).status,200);
 
 });

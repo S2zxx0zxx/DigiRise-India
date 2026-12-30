@@ -110,7 +110,7 @@ async def main():
             assert await page.locator(".drp-service").count()==10
             await page.locator("#service-search").fill("chatbot")
             assert await page.locator(".drp-service").count()==1
-            await page.get_by_role("button",name="Add Website AI Chatbot",exact=True).click()
+            await page.get_by_role("button",name="Add to cart: Website AI Chatbot",exact=True).click()
             assert "₹25,000" in await page.locator(".drp-quote").inner_text()
             await page.get_by_role("button",name="View cart 1",exact=True).click()
             assert await page.get_by_role("dialog",name="Service cart (1)").is_visible()

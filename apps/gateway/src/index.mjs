@@ -3,6 +3,8 @@ import {keyedHash, findAccepted, claimRate, persistLead} from './store.mjs';
 import {sweepOutbox} from './outbox.mjs';
 import {createProviderAdapters} from './providers.mjs';
 import {CALENDAR_PATH,TALLY_PATH,handleWebhook} from './webhooks.mjs';
+import {INTERNAL_STOP_PATH,BREVO_STOP_PATH,BREVO_REPLY_PATH,handleFollowupStop} from './followup-stop.mjs';
+import {planFollowups,expireFollowups} from './followup.mjs';
 
 const LEADS='/api/v1/leads';
 const HEALTH='/api/v1/health';
@@ -42,6 +44,10 @@ export async function handle(request,env,{fetcher=fetch,logger=console}={}) {
   try {
     if(url.protocol!=='https:')return error('origin_denied');
     if(url.search||url.hash)return error('invalid_input');
+    if([INTERNAL_STOP_PATH,BREVO_STOP_PATH,BREVO_REPLY_PATH].includes(url.pathname)){
+      const result=await handleFollowupStop(request,env,url.pathname);
+      return result.error?error(result.error,result.headers):response(requestId,result.body,result.status);
+    }
     if(url.pathname===CALENDAR_PATH||url.pathname===TALLY_PATH){
       const result=await handleWebhook(request,env,url.pathname);
       return result.error?error(result.error,result.headers):response(requestId,result.body,result.status);
@@ -49,8 +55,8 @@ export async function handle(request,env,{fetcher=fetch,logger=console}={}) {
     if(url.pathname===HEALTH&&request.method==='GET') {
       // Minimal health probe: no identifiers, configuration fields or records. DB readiness is part of health, no secret values returned.
       if(!usable(env))return error('unavailable');
-      const row=await env.DB.prepare("SELECT COUNT(*) AS ready FROM sqlite_master WHERE type='table' AND name IN ('leads','calendar_webhook_events','calendar_reschedule_links','integration_outbox','provider_daily_quota')").first();
-      return row?.ready===5?response(requestId,{status:'ready'},200):error('unavailable');
+      const row=await env.DB.prepare("SELECT COUNT(*) AS ready FROM sqlite_master WHERE type='table' AND name IN ('leads','calendar_webhook_events','calendar_reschedule_links','integration_outbox','provider_daily_quota','followup_jobs','followup_suppressions')").first();
+      return row?.ready===7?response(requestId,{status:'ready'},200):error('unavailable');
     }
     if(url.pathname!==LEADS)return error('not_found');
     const suppliedOrigin=request.headers.get('Origin');
@@ -96,6 +102,8 @@ export default {
     // No verified provider bindings means jobs stay pending, never fabricate sync.
     if(env.INTAKE_ENABLED!=='true'||!env.DB)return;
     await env.DB.prepare('DELETE FROM intake_rate WHERE bucket IN (SELECT bucket FROM intake_rate WHERE expires_at < ? LIMIT 200)').bind(Date.now()-86_400_000).run();
+    // Planning/expiry only. Deliberately not invoking any follow-up provider egress.
+    if(env.FOLLOWUP_PLAN_ENABLED==='true'){await planFollowups(env.DB,Date.now(),env.FOLLOWUP_ELIGIBLE_FROM);await expireFollowups(env.DB);}
     if(env.OUTBOX_ENABLED==='true'){
       await env.DB.prepare('DELETE FROM provider_daily_quota WHERE bucket IN (SELECT bucket FROM provider_daily_quota WHERE expires_at < ? LIMIT 100)').bind(Date.now()-86_400_000).run();
       await sweepOutbox(env.DB,createProviderAdapters(env));

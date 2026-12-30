@@ -22,7 +22,7 @@ function iso(value){
   if(date.toISOString().slice(0,19)!==value.slice(0,19))invalid();
   return date.toISOString();
 }
-async function rawJSON(request){
+export async function rawJSON(request){
   const contentType=request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
   if(contentType!=='application/json'||!request.body)invalid();
   const length=request.headers.get('Content-Length');
@@ -32,7 +32,7 @@ async function rawJSON(request){
   const bytes=new Uint8Array(size);let index=0;for(const chunk of chunks){bytes.set(chunk,index);index+=chunk.byteLength}
   return bytes;
 }
-function parseJSON(bytes){try {return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))}catch{invalid()}}
+export function parseJSON(bytes){try {return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))}catch{invalid()}}
 async function verifyHmac(key,bytes,digest){
   const cryptoKey=await crypto.subtle.importKey('raw',text.encode(key),{name:'HMAC',hash:'SHA-256'},false,['verify']);
   return crypto.subtle.verify('HMAC',cryptoKey,digest,bytes);
