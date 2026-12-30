@@ -114,6 +114,29 @@ export function sheetsAdapter(config,{fetcher=fetch,clock=Date.now}={}){
     return {ok:true,reference:'sheets:'+job.reference};
   };
 }
+function validPortalURL(endpoint,origin){
+  try{
+    const url=new URL(endpoint),base=new URL(origin);
+    const hostRx=/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,63}$/;
+    return base.origin===origin&&base.protocol==='https:'&&hostRx.test(base.hostname)&&!base.port&&!base.username&&!base.password&&url.origin===origin&&url.pathname==='/api/intake-projection'&&!url.search&&!url.hash&&!url.username&&!url.password?url.href:null;
+  }catch{return null}
+}
+export function portalAdapter(config,{fetcher=fetch,clock=Date.now}={}){
+  const endpoint=validPortalURL(config.endpoint,config.origin);
+  return async job=>{
+    if(!endpoint||!goodJob(job))return failed('permanent');
+    const parts=job.jobId.split(':');
+    if(parts.length!==3||parts[0]!==job.reference.slice(3)||!/^[1-9][0-9]{0,5}$/.test(parts[1])||parts[2]!=='portal')return failed('permanent');
+    const payload=b64url(encoder.encode(JSON.stringify({jobId:job.jobId,reference:job.reference,contactId:job.contactId,kind:job.data.kind,data:job.data,estimate:job.estimate??null,status:job.status,createdAt:job.createdAt})));
+    const timestamp=Math.floor(clock()/1000);
+    const signature=await hmac(config.secret,String(timestamp)+'\n'+payload);
+    const r=await request(fetcher,endpoint,{method:'POST',body:{version:1,timestamp,payload,signature}});
+    if(r.status===409)return failed('manual_review');
+    if(r.status!==200)return httpError(r);
+    if(r.value?.ok!==true||r.value.reference!==job.reference||r.value.jobId!==job.jobId)return failed('invalid_response');
+    return {ok:true,reference:'portal:'+job.reference+':'+parts[1]};
+  };
+}
 async function sha256(value){return new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(value)))}
 async function jobUuid(value){
   const bytes=(await sha256(value)).slice(0,16);bytes[6]=(bytes[6]&15)|128;bytes[8]=(bytes[8]&63)|128;const s=hex(bytes);
@@ -156,6 +179,8 @@ export function createProviderAdapters(env,{fetcher=fetch,clock=Date.now}={}){
   if(env.HUBSPOT_ENABLED==='true'&&hubCap&&token(env.HUBSPOT_ACCESS_TOKEN)&&/^dr_[a-z0-9_]{3,60}$/.test(env.HUBSPOT_LEAD_PROPERTY||'')&&configuredID(env.HUBSPOT_PIPELINE_ID)&&configuredID(env.HUBSPOT_NEW_STAGE_ID))adapters.hubspot=guard('hubspot',hubCap,hubspotAdapter({token:env.HUBSPOT_ACCESS_TOKEN,leadProperty:env.HUBSPOT_LEAD_PROPERTY,pipeline:env.HUBSPOT_PIPELINE_ID,stage:env.HUBSPOT_NEW_STAGE_ID},{fetcher}));
   const sheetCap=boundedInteger(env.SHEETS_DAILY_JOBS,200);
   if(env.SHEETS_ENABLED==='true'&&sheetCap&&validScriptURL(env.SHEETS_PROJECTION_URL)&&typeof env.SHEETS_PROJECTION_SECRET==='string'&&env.SHEETS_PROJECTION_SECRET.length>=32)adapters.sheets=guard('sheets',sheetCap,sheetsAdapter({endpoint:env.SHEETS_PROJECTION_URL,secret:env.SHEETS_PROJECTION_SECRET},{fetcher,clock}));
+  const portalCap=boundedInteger(env.DR_PORTAL_DAILY_JOBS,200);
+  if(env.DR_PORTAL_PROJECTION_ENABLED==='true'&&portalCap&&validPortalURL(env.DR_PORTAL_PROJECTION_URL,env.DR_PORTAL_PROJECTION_ORIGIN)&&typeof env.DR_PORTAL_PROJECTION_SECRET==='string'&&env.DR_PORTAL_PROJECTION_SECRET.length>=32)adapters.portal=guard('portal',portalCap,portalAdapter({endpoint:env.DR_PORTAL_PROJECTION_URL,origin:env.DR_PORTAL_PROJECTION_ORIGIN,secret:env.DR_PORTAL_PROJECTION_SECRET},{fetcher,clock}));
   const brevoCap=boundedInteger(env.BREVO_DAILY_ATTEMPTS,200);
   const fence=async(job,payload)=>{
     const fingerprint=await keyedHash(env.INTAKE_HMAC_KEY,'brevo-message',JSON.stringify(payload));

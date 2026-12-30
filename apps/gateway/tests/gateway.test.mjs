@@ -8,7 +8,7 @@ import {claimRate} from '../src/store.mjs';
 import {leaseJob,settleJob,sweepOutbox} from '../src/outbox.mjs';
 
 class D1Shim {
-  constructor(){this.db=new DatabaseSync(':memory:');this.db.exec(readFileSync(new URL('../migrations/0001_intake.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0002_provider_attempt.sql',import.meta.url),'utf8'));this.failAfterCommit=false;this.failOutbox=false}
+  constructor(){this.db=new DatabaseSync(':memory:');this.db.exec(readFileSync(new URL('../migrations/0001_intake.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0002_provider_attempt.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0003_portal_projection.sql',import.meta.url),'utf8'));this.failAfterCommit=false;this.failOutbox=false}
   prepare(sql){
     const db=this.db;
     const make=(args)=>{
@@ -42,12 +42,12 @@ function fixture(){
 test('durable write and outbox are committed before accepted reference',async()=>{
   const f=fixture();const res=await f.post();assert.equal(res.status,201);
   const body=await res.json();assert.match(body.reference,/^DR-[a-f0-9-]{36}$/);assert.equal(body.status,'accepted');
-  assert.equal(f.db.count('leads'),1);assert.equal(f.db.count('contacts'),1);assert.equal(f.db.count('integration_outbox'),4);assert.equal(f.db.count('lead_consent'),1);assert.equal(f.db.count('lead_audit'),1);
+  assert.equal(f.db.count('leads'),1);assert.equal(f.db.count('contacts'),1);assert.equal(f.db.count('integration_outbox'),5);assert.equal(f.db.count('lead_consent'),1);assert.equal(f.db.count('lead_audit'),1);
   const row=f.db.db.prepare('SELECT payload_json FROM leads').get();assert.ok(!row.payload_json.includes('turnstile')&&!row.payload_json.includes('192.0.2.50'));assert.equal(res.headers.get('Cache-Control'),'no-store, private');
   assert.equal(f.db.db.prepare('SELECT marketing FROM lead_consent').get().marketing,0);
 });
 test('identical and normalized retries use one accepted record and no repeated CAPTCHA',async()=>{
-  const f=fixture(),id=f.key();const a=await f.post(data,id);const b=await f.post({...data,email:data.email.toUpperCase(),wings:[...data.wings].reverse(),turnstileToken:'fresh-captcha'},id);assert.equal(b.status,200);assert.equal((await a.json()).reference,(await b.json()).reference);assert.equal(f.calls(),1);assert.equal(f.db.count('leads'),1);assert.equal(f.db.count('integration_outbox'),4);
+  const f=fixture(),id=f.key();const a=await f.post(data,id);const b=await f.post({...data,email:data.email.toUpperCase(),wings:[...data.wings].reverse(),turnstileToken:'fresh-captcha'},id);assert.equal(b.status,200);assert.equal((await a.json()).reference,(await b.json()).reference);assert.equal(f.calls(),1);assert.equal(f.db.count('leads'),1);assert.equal(f.db.count('integration_outbox'),5);
 });
 test('conflicting key fails without extra contact or outbox',async()=>{
   const f=fixture(),id=f.key();await f.post(data,id);
@@ -55,7 +55,7 @@ test('conflicting key fails without extra contact or outbox',async()=>{
 });
 test('concurrent key retries create only one lead',async()=>{
   const f=fixture(),id=f.key();
-  const result=await Promise.all([f.post(data,id),f.post(data,id)]);assert.deepEqual(result.map(x=>x.status).sort(),[200,201]);assert.equal(f.db.count('leads'),1);assert.equal(f.db.count('integration_outbox'),4);
+  const result=await Promise.all([f.post(data,id),f.post(data,id)]);assert.deepEqual(result.map(x=>x.status).sort(),[200,201]);assert.equal(f.db.count('leads'),1);assert.equal(f.db.count('integration_outbox'),5);
 });
 test('Cloudflare eventual-consistency token replay across different keys cannot create second lead',async()=>{
   const f=fixture();assert.equal((await f.post()).status,201);assert.equal((await f.post({...data,email:'other@example.invalid'})).status,403);assert.equal(f.db.count('contacts'),1);assert.equal(f.db.count('leads'),1);
@@ -68,7 +68,7 @@ test('transaction failure leaves no accepted lead, contact, consent or outbox',a
   const res=await f.post();assert.equal(res.status,503);for(const table of ['contacts','leads','integration_outbox','lead_consent','lead_audit'])assert.equal(f.db.count(table),0);
 });
 test('response lost after durable commit, retry returns original safe reference',async()=>{
-  const f=fixture(), id=f.key();f.db.failAfterCommit=true;const a=await f.post(data,id);assert.equal(a.status,503);assert.equal(f.db.count('leads'),1);const b=await f.post({...data,turnstileToken:'new-token'},id);assert.equal(b.status,200);assert.equal((await b.json()).reference,f.db.db.prepare('SELECT public_reference FROM leads').get().public_reference);assert.equal(f.db.count('integration_outbox'),4);
+  const f=fixture(), id=f.key();f.db.failAfterCommit=true;const a=await f.post(data,id);assert.equal(a.status,503);assert.equal(f.db.count('leads'),1);const b=await f.post({...data,turnstileToken:'new-token'},id);assert.equal(b.status,200);assert.equal((await b.json()).reference,f.db.db.prepare('SELECT public_reference FROM leads').get().public_reference);assert.equal(f.db.count('integration_outbox'),5);
 });
 test('missing config, spoofed origin, wrong HTTP method, invalid body/content type and malformed id fail closed',async()=>{
   const f=fixture();const r=f.request();
@@ -119,5 +119,5 @@ test('outbox only marks acknowledged job done, retries quota, ignores stale leas
   await settleJob(f.db,first,{ok:true,reference:'stale-ack'},now+600001);assert.equal(f.db.db.prepare("SELECT status FROM integration_outbox WHERE destination='hubspot'").get().status,'leased');
   await settleJob(f.db,second,{ok:true,reference:'synthetic_provider_1'},now+600002);assert.equal(f.db.db.prepare("SELECT status FROM integration_outbox WHERE destination='hubspot'").get().status,'done');
   const processed=await sweepOutbox(f.db,{sheets:async job=>{assert.equal(job.data.email,data.email);assert.ok(job.contactId);return {ok:true,reference:'synthetic_sheet_reference'}}},now+700000);assert.equal(processed,1);
-  assert.equal(f.db.db.prepare("SELECT COUNT(*) AS n FROM integration_outbox WHERE status='pending'").get().n,2);
+  assert.equal(f.db.db.prepare("SELECT COUNT(*) AS n FROM integration_outbox WHERE status='pending'").get().n,3);
 });

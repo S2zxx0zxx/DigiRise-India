@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHmac} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {hubspotAdapter,sheetsAdapter,brevoAdapter,createProviderAdapters} from '../src/providers.mjs';
+import {hubspotAdapter,sheetsAdapter,brevoAdapter,portalAdapter,createProviderAdapters} from '../src/providers.mjs';
 
 const uid='c45a2cc8-44ce-4c1c-bef8-487805abc002';
 const reference='DR-'+uid;
@@ -121,4 +121,31 @@ test('email attempt fence persists exact immutable payload and daily quota befor
   const row=db.prepare('SELECT first_attempt_at,request_fingerprint FROM integration_outbox WHERE id=?').get(job('customer_ack').jobId);assert.equal(row.first_attempt_at,now);assert.match(row.request_fingerprint,/^[a-f0-9]{64}$/);
   const b=createProviderAdapters({...env,BREVO_CUSTOMER_TEMPLATE_ID:'14'},{fetcher,clock:()=>now+1000});assert.deepEqual(await b.customer_ack(job('customer_ack')),{ok:false,code:'manual_review'});assert.equal(calls,1);
   const c=createProviderAdapters(env,{fetcher,clock:()=>now+2000});const result=await c.customer_ack(job('customer_ack'));assert.equal(result.code,'quota');assert.equal(calls,1);
+});
+
+test('portal signed projection only to exact authorized HTTPS origin; matching provider ack/version required',async()=>{
+  const config={endpoint:'https://portal.example.invalid/api/intake-projection',origin:'https://portal.example.invalid',secret:'synthetic-portal-secret-0123456789'};
+  const now=1_800_000_000_000;const pjob=job('portal');pjob.estimate={catalogVersion:'DR-PRICING-MASTER-001',currency:'INR',nonbinding:true,taxesAndExternalCostsExcluded:true,planId:'growth',months:3,discountPercent:8,standardMonthlyMinor:4999900,contractSubtotalMinor:13799700,savingsMinor:1199980};
+  const a=portalAdapter(config,{clock:()=>now,fetcher:async(url,init)=>{
+    assert.equal(url,config.endpoint);assert.equal(init.method,'POST');assert.equal(init.redirect,'manual');
+    const outer=JSON.parse(init.body);assert.deepEqual(Object.keys(outer).sort(),['payload','signature','timestamp','version']);
+    assert.equal(outer.signature,createHmac('sha256',config.secret).update(String(outer.timestamp)+'\n'+outer.payload).digest('hex'));
+    const inner=JSON.parse(Buffer.from(outer.payload,'base64url').toString('utf8'));
+    assert.deepEqual(inner,{jobId:pjob.jobId,reference,contactId,kind:'project',data:base.data,estimate:pjob.estimate,status:'new',createdAt:base.createdAt});
+    return Response.json({ok:true,reference,jobId:pjob.jobId});
+  }});
+  assert.deepEqual(await a(pjob),{ok:true,reference:'portal:'+reference+':1'});
+  let called=0;const b=portalAdapter({...config,endpoint:'https://evil.example.invalid/api/intake-projection'},{fetcher:async()=>{called++;throw Error('not allowed')}});
+  assert.deepEqual(await b(pjob),{ok:false,code:'permanent'});assert.equal(called,0);
+  const c=portalAdapter(config,{fetcher:async()=>Response.json({ok:true,reference,jobId:'wrong-version'})});
+  assert.deepEqual(await c(pjob),{ok:false,code:'invalid_response'});
+  const d=portalAdapter(config,{fetcher:async()=>new Response(null,{status:307,headers:{Location:'https://evil.example.invalid'}})});
+  assert.deepEqual(await d(pjob),{ok:false,code:'invalid_response'});
+  const e=portalAdapter(config,{fetcher:async()=>Response.json({error:'conflict'},{status:409})});
+  assert.deepEqual(await e(pjob),{ok:false,code:'manual_review'});
+});
+test('portal destination remains pending until exact configuration and quota are explicitly enabled',()=>{
+  const config={OUTBOX_ENABLED:'true',DB:{},DR_PORTAL_PROJECTION_ENABLED:'true',DR_PORTAL_PROJECTION_URL:'https://portal.example.invalid/api/intake-projection',DR_PORTAL_PROJECTION_ORIGIN:'https://portal.example.invalid',DR_PORTAL_PROJECTION_SECRET:'synthetic-portal-secret-not-production-12345678'};
+  assert.deepEqual(createProviderAdapters(config),{});
+  assert.deepEqual(Object.keys(createProviderAdapters({...config,DR_PORTAL_DAILY_JOBS:'10'})),['portal']);
 });

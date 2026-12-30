@@ -1,6 +1,6 @@
 // Server-only dispatch contract; adapters must use job.id as provider idempotency/upsert key
 // and acknowledge only an authoritative provider response. No unverified network adapter is enabled.
-const destinations=['hubspot','sheets','founder_alert','customer_ack'];
+const destinations=['hubspot','sheets','founder_alert','customer_ack','portal'];
 const MAX_ATTEMPTS=8, LEASE_MS=120_000;
 const acceptedRef=/^[A-Za-z0-9_:.\/-]{1,240}$/;
 export async function leaseJob(db,destination,now=Date.now()) {
@@ -24,7 +24,7 @@ export async function sweepOutbox(db,adapters,now=Date.now()) {
   // A process failure on the last attempt must remain a visible failed job rather than indefinitely leased.
   await db.prepare("UPDATE integration_outbox SET status='dead',lease_token=NULL,lease_expires_at=NULL,last_outcome='timeout' WHERE status='leased' AND lease_expires_at<=? AND attempt_count>=?").bind(now,MAX_ATTEMPTS).run();
   let processed=0;
-  // Bound each invocation to 4 jobs, one per destination. Destinations lacking explicitly configured adapters remain pending.
+  // Bound each invocation to 5 jobs, one per destination. Destinations lacking explicitly configured adapters remain pending.
   for(const destination of destinations) {
     const adapter=adapters[destination]; if(typeof adapter!=='function')continue;
     const job=await leaseJob(db,destination,now);if(!job)continue;

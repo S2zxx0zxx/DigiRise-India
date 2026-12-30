@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     marker='<title>&lt;b id="dr-marker"&gt;Synthetic markup&lt;/b&gt;</title>'
     page.fill("#cmdInput",marker)
     page.click("#cmdSubmit")
-    page.wait_for_function("document.querySelector('.agent-card:last-child .card-body').textContent.includes('Synthetic markup')")
+    page.locator(".agent-card .card-body").get_by_text("Synthetic markup",exact=False).first.wait_for()
     assert page.locator("#dr-marker").count()==0
     assert "Synthetic markup" in page.locator(".user-card").last.inner_text()
     page.evaluate("DigiRiseWorkbench.loadRecent()")

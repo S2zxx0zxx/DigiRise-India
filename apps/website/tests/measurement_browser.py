@@ -29,8 +29,16 @@ async def main(base):
         else:await r.abort()
       await context.route("**/*",route)
       return context,requests
+    async def poll(page, expression):
+      for _ in range(150):
+        try:
+          if await page.evaluate("() => ("+expression+")"): return
+        except Exception:
+          pass  # navigation may replace the execution context
+        await asyncio.sleep(0.1)
+      raise AssertionError("Expected browser state not observed: "+expression)
     async def request_count(page):
-      await page.wait_for_function("window.__drGtmMockLoaded===true")
+      await poll(page,"window.__drGtmMockLoaded===true")
       return await page.locator("#dr-gtm").count()
     async def page_events(page, name):
       return await page.evaluate("(name)=>(window.dataLayer||[]).filter(e=>e.event===name)",name)
@@ -66,7 +74,7 @@ async def main(base):
     await a.get_by_role("button",name="Continue without analytics").click()
     # Both actual documents reload, scripts gone; no request to load GTM on replacement documents.
     for pge in (a,b):
-      await pge.wait_for_function("document.getElementById('dr-gtm')===null && window.__drGtmMockLoaded!==true")
+      await poll(pge,"document.getElementById('dr-gtm')===null && window.__drGtmMockLoaded!==true")
       assert await pge.evaluate("(key)=>localStorage.getItem(key)",KEY)=="denied"
     await a.wait_for_load_state("networkidle");await b.wait_for_load_state("networkidle")
     assert len(requests)==before
@@ -84,7 +92,7 @@ Storage.prototype.removeItem=function(k){if(window.__drFailWrite&&this===localSt
     before=len(requests)
     await a.get_by_role("button",name="Analytics preferences").click()
     await a.get_by_role("button",name="Continue without analytics").click()
-    await a.wait_for_function("document.getElementById('dr-gtm')===null && window.__drGtmMockLoaded!==true")
+    await poll(a,"document.getElementById('dr-gtm')===null && window.__drGtmMockLoaded!==true")
     await a.wait_for_load_state("networkidle")
     assert await a.evaluate("(k)=>sessionStorage.getItem(k)",DENIAL)=="1"
     assert len(requests)==before
