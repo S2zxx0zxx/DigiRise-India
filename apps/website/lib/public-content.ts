@@ -130,7 +130,8 @@ export const cases=[
       "product"
     ],
     "bg": "linear-gradient(135deg,#FFE9D6 0%,#F7B2FB 60%,#786EF1 100%)",
-    "tall": true
+    "tall": true,
+    "image": "/assets/projects/proj-3.webp"
   },
   {
     "title": "Kirtilals",
@@ -139,7 +140,8 @@ export const cases=[
       "jewelry"
     ],
     "bg": "linear-gradient(135deg,#DDF3FF 0%,#5588FB 100%)",
-    "tall": false
+    "tall": false,
+    "image": "/assets/projects/proj-2.webp"
   },
   {
     "title": "LAL Sweets",
@@ -148,16 +150,28 @@ export const cases=[
       "food"
     ],
     "bg": "linear-gradient(135deg,#FFF1B6 0%,#FF9A5E 100%)",
-    "tall": false
+    "tall": false,
+    "image": "/assets/projects/proj-lalsweets.webp"
   },
   {
-    "title": "FarmFres",
+    "title": "Farm Fresh Co.",
     "href": "/case-studies/farm-fresh/",
     "tags": [
       "case study"
     ],
     "bg": "linear-gradient(135deg,#DDF3FF 0%,#5588FB 100%)",
-    "tall": false
+    "tall": false,
+    "image": "/assets/projects/proj-5.webp"
+  },
+  {
+    "title": "Murzban",
+    "href": "https://murzban.in/",
+    "tags": [
+      "fashion"
+    ],
+    "bg": "linear-gradient(135deg,#182c42,#405367)",
+    "tall": false,
+    "image": "/assets/projects/proj-4.webp"
   }
 ] as const;
 export type InquiryIntent={serviceId?:typeof services[number]["id"];subject:string;message?:string};
