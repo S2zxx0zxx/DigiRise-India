@@ -18,3 +18,22 @@ test("rejects duplicate catalog rows and unreviewed wings",()=>{
  assert.throws(()=>createSupportKnowledge({...registry,catalog:[...registry.catalog,registry.catalog[0]]}),/identifiers/);
  assert.throws(()=>createSupportKnowledge({...registry,wings:[...registry.wings,"Unknown"]}),/Unreviewed/);
 });
+
+test("editorial support articles have a short hook, explicit headings and native block types",()=>{
+ const kb=createSupportKnowledge(registry);
+ assert.equal(kb.schemaVersion,2);
+ for(const a of kb.articles){
+  assert.ok(a.summary.length<240,a.slug);
+  assert.equal(a.blocks[0].type,"paragraph");
+  assert.equal(a.blocks[0].text,a.summary);
+  assert.ok(a.blocks.filter(b=>b.type==="heading").length>=2,a.slug);
+  assert.ok(a.blocks.every(b=>["heading","paragraph","list","steps","note"].includes(b.type)));
+  assert.equal(a.blocks.at(-1).text,"Official service and pricing reference: https://www.digiriseindia.tech/pricing/");
+  assert.equal(a.blocks.filter(b=>b.type==="heading"&&b.text==="Take the next step").length,1);
+ }
+ const faq=kb.articles.find(a=>a.slug==="faq");
+ for(const [question,answer] of registry.faqs){
+  assert.ok(faq.blocks.some(b=>b.type==="heading"&&b.text===question));
+  assert.ok(faq.blocks.some(b=>b.type==="paragraph"&&b.text===answer));
+ }
+});
