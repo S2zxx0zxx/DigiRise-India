@@ -9,16 +9,17 @@ const categories=["All",...pricing.wings];
 const ordered=pricing.wings.flatMap(w=>pricing.catalog.filter(s=>s.wing===w));
 const featured=Array.from({length:14},(_,i)=>pricing.wings.map(w=>ordered.filter(s=>s.wing===w)[i]).filter(Boolean)).flat();
 function Bag(){return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>}
-const photoServiceIds=new Set<string>(["s1-1","s1-2","s2-1","s2-2","s3-1","s3-2","s4-1","s4-2","s5-1","s5-2","s6-1","s6-2"]);
+import photoWidths from "@/lib/service-art-widths.json";
+const artWidths:Record<string,number>=photoWidths;
+const embeddedBrandIds=new Set<string>(["s1-1","s1-2","s2-1","s2-2","s3-1","s3-2","s4-1","s4-2","s5-1","s5-2","s6-1","s6-2"]);
 function Visual({service}:{service:Service}){
- if(photoServiceIds.has(service.id))return <div className="store-art store-art--photo" data-wing={service.wing} aria-hidden="true"><img src={`/assets/service-store/${service.id}.webp`} width={528} height={240} alt="" loading="eager" decoding="async"/></div>;
- const n=pricing.wings.indexOf(service.wing);
- const variants=["#7563ba","#4377ad","#7854b4","#927137","#b06388","#448a85"];
- const color=variants[n]||variants[0];
- return <div className="store-art" data-wing={service.wing} aria-hidden="true"><span className="store-art-index">{service.wing.toUpperCase()} / {service.id.split("-")[1].padStart(2,"0")}</span><svg viewBox="0 0 240 112" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
- <circle cx="120" cy="57" r="49" opacity=".14"/><circle cx="120" cy="57" r="35" opacity=".16"/><path d="M52 57h136M120 8v98" opacity=".14" strokeDasharray="3 5"/>
- {n===0?<><rect x="78" y="25" width="84" height="64" rx="9" fill="white" fillOpacity=".8"/><path d="M88 73l18-17 13 8 26-25m-13 0h13v13"/><path d="M89 79h62" opacity=".3"/><circle cx="151" cy="32" r="4" fill={color}/></>:n===1?<><rect x="70" y="25" width="100" height="66" rx="8" fill="white" fillOpacity=".85"/><path d="M70 39h100M80 32h2m5 0h2m5 0h2"/><path d="m107 52-13 12 13 12m26-24 13 12-13 12m-10-26-6 28"/></>:n===2?<><rect x="96" y="36" width="48" height="42" rx="11" fill="white" fillOpacity=".9"/><path d="M120 36V21m0 57v13M96 57H77m67 0h19"/><circle cx="120" cy="17" r="4" fill={color}/><circle cx="73" cy="57" r="4"/><circle cx="167" cy="57" r="4"/><circle cx="120" cy="95" r="4"/><path d="M109 56h22m-11-11v22"/></>:n===3?<><rect x="76" y="26" width="88" height="63" rx="8" fill="white" fillOpacity=".85"/><path d="M89 77V61h12v16zm20 0V48h12v29zm20 0V39h12v38z" fill={color} fillOpacity=".18"/><path d="M89 82h64"/></>:n===4?<><rect x="83" y="27" width="74" height="59" rx="9" fill="white" fillOpacity=".85"/><circle cx="110" cy="45" r="7" fill={color} fillOpacity=".2"/><path d="m92 76 20-19 12 11 12-16 12 24z" fill={color} fillOpacity=".18"/><path d="m159 27 12-9m-2 19 14-3"/></>:<><circle cx="97" cy="45" r="13" fill="white" fillOpacity=".9"/><circle cx="143" cy="45" r="13" fill="white" fillOpacity=".9"/><path d="M77 84c0-17 9-24 20-24s20 7 20 24m6 0c0-17 9-24 20-24s20 7 20 24M110 45h20"/></>}
- <path d="M41 24h9m-4-4v9M190 89h9m-4-4v9" opacity=".6"/></g></svg><span className="store-art-label">DigiRise {service.wing}</span></div>
+ const width=artWidths[service.id];
+ const [failed,setFailed]=useState(false);
+ const hasEmbeddedBrand=embeddedBrandIds.has(service.id);
+ return <div className="store-art store-art--photo" data-wing={service.wing} aria-hidden="true">
+ {width&&!failed&&<img src={`/assets/service-store/${service.id}.webp`} width={width} height={width===528?240:180} alt="" loading="eager" decoding="async" fetchPriority="low" onError={()=>setFailed(true)}/>}
+ {(!hasEmbeddedBrand||failed||!width)&&<><span className="store-art-index store-photo-index">{service.wing.toUpperCase()} / {service.id.split("-")[1].padStart(2,"0")}</span><span className="store-art-label store-photo-brand"><b>DIGI<span>RISE</span></b> {service.wing}</span></>}
+ </div>;
 }
 export default function ServiceStore(){
  const [wing,setWing]=useState("All"),[query,setQuery]=useState(""),[limit,setLimit]=useState(12),[items,setItems]=useState<string[]>([]),[ready,setReady]=useState(false);
