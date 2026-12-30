@@ -52,7 +52,13 @@ async def main():
             assert await page.locator(".premium-service-list").count() == 6
             assert await page.locator("#packages").count() == 1
             assert await page.locator(".premium-wing").evaluate_all("(cards)=>cards.every(c=>c.querySelector('.premium-wing-art').getBoundingClientRect().bottom<=c.querySelector('.premium-wing-copy h3').getBoundingClientRect().top+1)")
-            assert await page.locator(".premium-case-art").count() == 4
+            assert await page.locator(".premium-case-art").count() == 5
+            assert await page.locator(".premium-case-art-label").count() == 0
+            for project in await page.locator(".premium-case-art").all():
+                await project.scroll_into_view_if_needed()
+                await project.evaluate("(img)=>img.decode()")
+                assert await project.evaluate("(img)=>img.naturalWidth===460 && img.naturalHeight===339")
+            assert await page.locator('a.premium-case[href="https://murzban.in/"]').count()==1
             assert await page.locator(".premium-process-list li").count() == 5
             assert await page.locator(".premium-world").count() == 1
             for art in await page.locator("img[src^=\'/assets/premium/\']").all():

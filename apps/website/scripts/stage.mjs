@@ -37,8 +37,10 @@ await writeFile(leadPath,lead);
 const sw=resolve(target,"sw.js");const original=await readFile(sw,"utf8");if(!original.includes("const CACHE_VERSION = 21;"))throw Error("Reconcile PWA cache version");async function paths(dir){const result=[];for(const entry of await readdir(dir,{withFileTypes:true})){const full=resolve(dir,entry.name);if(entry.isDirectory())result.push(...await paths(full));else result.push(full);}return result;}
 const nextAssets=(await paths(resolve(target,"_next/static"))).filter(p=>/\.(js|css|woff2?)$/.test(p)).map(p=>p.slice(target.length));
 const premiumAssets=(await paths(resolve(target,"assets/premium"))).filter(p=>p.endsWith(".svg")).map(p=>p.slice(target.length));
+const portfolioAssets=["proj-3.webp","proj-2.webp","proj-lalsweets.webp","proj-5.webp","proj-4.webp"].map(p=>"/assets/projects/"+p);
+for(const path of portfolioAssets)await readFile(resolve(target,"."+path));
 const cacheVersion="22-"+createHash("sha256").update(home).digest("hex").slice(0,12);
-let worker=original.replace("const CACHE_VERSION = 21;","const CACHE_VERSION = "+JSON.stringify(cacheVersion)+";").replace("const STATIC_ASSETS = [","const STATIC_ASSETS = ["+[...nextAssets,...premiumAssets].map(a=>JSON.stringify(a)).join(",")+",");
+let worker=original.replace("const CACHE_VERSION = 21;","const CACHE_VERSION = "+JSON.stringify(cacheVersion)+";").replace("const STATIC_ASSETS = [","const STATIC_ASSETS = ["+[...nextAssets,...premiumAssets,...portfolioAssets].map(a=>JSON.stringify(a)).join(",")+",");
 worker=worker.replace("if (event.request.method !== 'GET') return;","if (event.request.method !== 'GET') return;").replace("const url = new URL(event.request.url);","const url = new URL(event.request.url);\n  if (url.origin === self.location.origin && (url.pathname.startsWith('/api/') || url.pathname.startsWith('/leads/'))) return;").replace(/return cached \|\| networkFetch;/,"return cached || networkFetch.then(res => res || new Response('Unavailable offline', {status:503}));");
 await writeFile(sw,worker);
 console.log("Staged static Nexto homepage with preserved legacy route tree in apps/website/release; no deployment.");
