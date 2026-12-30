@@ -29,11 +29,18 @@ function PlanPrice({monthly,months}:{monthly:number;months:number}){
 }
 function PlanCard({plan,selected,onSelect,months,scope}:{plan:Plan;selected:boolean;onSelect:()=>void;months:number;scope:string}){
 return <Card render={<article/>} className={"drp-plan drp-"+plan.id} data-selected={selected} aria-labelledby={scope+"-"+plan.id}>
-<div className="drp-plan-top"><span className="drp-plan-eyebrow">{plan.tag}</span>{plan.id==="growth"&&<Badge variant="outline" className="drp-recommended">Recommended</Badge>}</div>
+{/* Odyssey UI Pricing 6 visual pattern, adapted to existing DigiRise plan data and controls. */}
+<div className="drp-odyssey-header" data-palette={plan.id}>
+ <svg className="drp-odyssey-grain" aria-hidden="true" focusable="false" width="100%" height="100%"><filter id={scope+"-grain-"+plan.id}><feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter={"url(#"+scope+"-grain-"+plan.id+")"}/></svg>
+ <div className="drp-odyssey-content">
+ <div className="drp-plan-top"><span className="drp-odyssey-orb" aria-hidden="true"><i/><i/></span>{plan.id==="growth"&&<Badge variant="outline" className="drp-recommended">Recommended</Badge>}</div>
+ <span className="drp-plan-eyebrow">{plan.tag}</span>
 <h2 id={scope+"-"+plan.id}>{plan.name}</h2>
 <PlanPrice monthly={plan.price} months={months}/>
 <p className="drp-plan-desc">{plan.desc}</p>
 <button className="drp-button drp-select" type="button" aria-pressed={selected} onClick={onSelect}>{selected?("Selected: "+plan.name):("Select "+plan.name)} <Arrow/></button><noscript><a className="drp-button drp-secondary" href={planInquiry(plan,months)}>Request {plan.name} <Arrow/></a></noscript>
+ </div>
+</div>
 <Separator className="drp-plan-separator"/>
 <p className="drp-included-heading">What your plan includes</p><FeatureList features={plan.features}/>
 <p className="drp-fine">{months===1?"Monthly advance billing":months+"-month commitment · billed monthly in advance"}. Taxes and external costs extra.</p>
