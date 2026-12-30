@@ -78,6 +78,30 @@ async def main():
             await page.evaluate("window.scrollTo(0,0)")
             await page.screenshot(path=str(DIR/f"digirise-{width}.png"),full_page=True,animations="disabled")
             reports.append({"width":width,"anchors":len(set(anchors)),"local_links":len(set(local)),"errors":errors,"failures":failures})
+            await page.goto(ROOT+"/pricing/",wait_until="networkidle")
+            assert await page.locator(".drp-plan").count()==4
+            assert await page.locator(".drp-service").count()==60
+            assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+            await page.locator('input[name="tenure"][value="6"]').check()
+            assert "₹3,00,000" in await page.locator(".drp-summary").inner_text()
+            await page.locator("#allocation-plan").select_option("max")
+            assert "₹1,10,000" in await page.locator(".drp-invest-price").inner_text()
+            await page.locator("#service-wing").select_option("Automation")
+            assert await page.locator(".drp-service").count()==10
+            await page.locator("#service-search").fill("chatbot")
+            assert await page.locator(".drp-service").count()==1
+            await page.get_by_role("button",name="Add Website AI Chatbot",exact=True).click()
+            assert "₹25,000" in await page.locator(".drp-quote").inner_text()
+            assert (await page.get_by_role("link",name="Request custom quote").get_attribute("href")).startswith("mailto:digiriseindia@gmail.com?")
+            await page.locator("#service-search").fill("")
+            await page.locator("#service-wing").select_option("All")
+            await page.locator("#allocation-plan").select_option("foundation")
+            await page.locator(".drp-essentials summary").click()
+            assert await page.locator(".drp-essentials").get_by_text("₹8,999 / month",exact=True).is_visible()
+            assert not errors, errors
+            assert not failures, failures
+            await page.evaluate("window.scrollTo(0,0)")
+            await page.screenshot(path=str(DIR/f"pricing-{width}.png"),full_page=True,animations="disabled")
             await context.close()
         # The new inquiry form prepares a local draft; it never sends a network request.
         context=await browser.new_context(service_workers="block")

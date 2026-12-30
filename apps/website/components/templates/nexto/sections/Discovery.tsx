@@ -1,5 +1,6 @@
 
 import {services,wings,inquiryHref} from "@/lib/public-content";
+import {pricing,money} from "@/lib/pricing";
 function ServiceList({index}:{index:number}){
  const w=wings[index];
  return <div id={"wing-"+w.title.toLowerCase()} className="premium-service-list">
@@ -12,5 +13,5 @@ export default function Discovery(){return <section id="services" className="nex
  <div className="premium-discovery-grid">
  <div className="premium-service-column"><ServiceList index={0}/></div>
  <div className="premium-service-column"><ServiceList index={1}/><ServiceList index={4}/><ServiceList index={5}/></div>
- <div className="premium-service-column"><ServiceList index={2}/><ServiceList index={3}/><div id="packages" className="premium-service-quote"><span className="premium-kicker">TAILORED TO YOUR PROJECT</span><h3>Request a service quote</h3><p>Pricing and scope are confirmed directly.</p><a className="nexto-pill-dark" href="#contact"><span aria-hidden="true" className="nexto-arrow-circ">↗</span>Contact DigiRise</a></div></div>
+ <div className="premium-service-column"><ServiceList index={2}/><ServiceList index={3}/><div id="packages" className="premium-service-quote"><span className="premium-kicker">TAILORED TO YOUR PROJECT</span><h3>Find your growth plan</h3><p>Four managed plans from {money(pricing.plans[0].price)} / month. Focused Essentials option and individual services available.</p><a className="nexto-pill-dark" href="/pricing/"><span aria-hidden="true" className="nexto-arrow-circ">↗</span>Explore pricing</a></div></div>
  </div></div></section>}

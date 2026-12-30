@@ -18,7 +18,7 @@ export default function Footer() {
           </div>
 
           {[
-{title:"DigiRise",links:[{label:"About",href:"#about"},{label:"Services",href:"#solutions"},{label:"Process",href:"#process"},{label:"Markets",href:"#markets"}]},
+{title:"DigiRise",links:[{label:"About",href:"#about"},{label:"Services",href:"#solutions"},{label:"Process",href:"#process"},{label:"Markets",href:"#markets"},{label:"Pricing",href:"/pricing/"}]},
 {title:"Resources",links:[{label:"Work",href:"#showcase"},{label:"Blog",href:"/blog/"},{label:"Tools",href:"/tools/"},{label:"Partners",href:"/growth-partner-program/"}]},
 {title:"Contact",links:[{label:"digiriseindia@gmail.com",href:"mailto:digiriseindia@gmail.com"},{label:"Instagram",href:"https://www.instagram.com/digiriseindia/"},{label:"Security contact",href:"/.well-known/security.txt"}]}
 ].map((col) => (

@@ -1,0 +1,962 @@
+{
+  "version": "DR-PRICING-MASTER-001",
+  "currency": "INR",
+  "wings": [
+    "Digital",
+    "Technology",
+    "Automation",
+    "Intelligence",
+    "Media",
+    "Partners"
+  ],
+  "plans": [
+    {
+      "id": "foundation",
+      "name": "Foundation",
+      "price": 25000,
+      "tag": "Build your presence",
+      "desc": "For local brands and businesses establishing a consistent digital presence.",
+      "features": [
+        "1 social platform · 8 static creatives",
+        "2 short video edits · 4 story adaptations",
+        "1 paid ad platform · up to ₹25,000 ad spend",
+        "Local SEO · 1 existing website",
+        "Monthly reporting and strategy call"
+      ],
+      "allocation": [
+        9000,
+        4000,
+        0,
+        4000,
+        8000,
+        0
+      ]
+    },
+    {
+      "id": "growth",
+      "name": "Growth",
+      "price": 50000,
+      "tag": "Recommended for growing brands",
+      "desc": "For established businesses ready for connected marketing, technology and automation.",
+      "features": [
+        "2 social platforms · 10 static creatives",
+        "4 short video edits · 8 story adaptations",
+        "3 active campaigns · up to ₹75,000 ad spend",
+        "SEO content · website improvements",
+        "1 existing automation workflow · 2 strategy calls"
+      ],
+      "allocation": [
+        18000,
+        6000,
+        6000,
+        8000,
+        12000,
+        0
+      ]
+    },
+    {
+      "id": "scale",
+      "name": "Scale",
+      "price": 75000,
+      "tag": "Expand across channels",
+      "desc": "For e-commerce and high-growth businesses requiring coordinated execution.",
+      "features": [
+        "3 social platforms · 14 static creatives",
+        "6 short video edits · 12 story adaptations",
+        "Meta + Google · up to ₹2,00,000 ad spend",
+        "E-commerce care · conversion optimization",
+        "2 existing workflows · fortnightly reporting"
+      ],
+      "allocation": [
+        25000,
+        10000,
+        10000,
+        10000,
+        18000,
+        2000
+      ]
+    },
+    {
+      "id": "max",
+      "name": "Max",
+      "price": 110000,
+      "tag": "Integrated growth partnership",
+      "desc": "For premium brands needing an integrated digital, technical and AI strategy.",
+      "features": [
+        "4 social platforms · 18 static creatives",
+        "8 short video edits · 16 story adaptations",
+        "8 active campaigns · up to ₹4,00,000 ad spend",
+        "Advanced technology and creative capacity",
+        "4 existing workflows · weekly strategic review"
+      ],
+      "allocation": [
+        35000,
+        15000,
+        17000,
+        15000,
+        25000,
+        3000
+      ]
+    }
+  ],
+  "essentials": {
+    "id": "essentials",
+    "name": "Foundation Essentials",
+    "price": 8999,
+    "tag": "A focused starting point",
+    "desc": "One brand, one social platform. Four static creatives, two short reel edits from supplied footage, captions, scheduling and a monthly activity summary. No paid ads management, web builds or custom automation.",
+    "features": [
+      "1 social platform",
+      "4 static creatives",
+      "2 short reel edits",
+      "Captions and scheduling",
+      "Monthly activity summary"
+    ],
+    "allocation": [
+      3000,
+      0,
+      0,
+      1999,
+      4000,
+      0
+    ]
+  },
+  "matrix": [
+    {
+      "wing": "Digital",
+      "rows": [
+        [
+          "Managed brands",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "Social platforms",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        [
+          "Paid ad platforms",
+          "1",
+          "1",
+          "2",
+          "2"
+        ],
+        [
+          "Active ad campaigns",
+          "1",
+          "3",
+          "5",
+          "8"
+        ],
+        [
+          "Ad spend managed (client funded)",
+          "₹25,000",
+          "₹75,000",
+          "₹2,00,000",
+          "₹4,00,000"
+        ],
+        [
+          "Audience research",
+          "Basic",
+          "Standard",
+          "Advanced",
+          "Advanced"
+        ],
+        [
+          "Retargeting",
+          "—",
+          "Basic",
+          "Included",
+          "Advanced"
+        ],
+        [
+          "Google Business locations",
+          "1",
+          "1",
+          "2",
+          "3"
+        ],
+        [
+          "Lead funnel optimization",
+          "Basic",
+          "Standard",
+          "Advanced",
+          "Advanced"
+        ],
+        [
+          "SEO keyword tracking",
+          "5",
+          "15",
+          "30",
+          "50"
+        ],
+        [
+          "SEO pages optimized",
+          "1",
+          "2",
+          "4",
+          "6"
+        ],
+        [
+          "SEO articles",
+          "—",
+          "1",
+          "2",
+          "3"
+        ],
+        [
+          "Review response strategy",
+          "Basic",
+          "Standard",
+          "Advanced",
+          "Advanced"
+        ]
+      ]
+    },
+    {
+      "wing": "Technology",
+      "rows": [
+        [
+          "Existing website managed",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        [
+          "Technical improvement capacity",
+          "2 hours",
+          "4 hours",
+          "6 hours",
+          "8 hours"
+        ],
+        [
+          "Performance monitoring",
+          "Included",
+          "Included",
+          "Included",
+          "Included"
+        ],
+        [
+          "Minor content updates",
+          "Included",
+          "Included",
+          "Included",
+          "Included"
+        ],
+        [
+          "Basic technical SEO",
+          "Included",
+          "Included",
+          "Included",
+          "Included"
+        ],
+        [
+          "Conversion tracking",
+          "Basic",
+          "Standard",
+          "Advanced",
+          "Advanced"
+        ],
+        [
+          "Landing page optimization",
+          "—",
+          "Included",
+          "Included",
+          "Included"
+        ],
+        [
+          "E-commerce maintenance",
+          "—",
+          "By scope",
+          "Included",
+          "Included"
+        ],
+        [
+          "Product listing updates",
+          "—",
+          "By scope",
+          "Up to 10",
+          "Up to 20"
+        ],
+        [
+          "Conversion experiments",
+          "—",
+          "—",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    {
+      "wing": "Automation",
+      "rows": [
+        [
+          "AI opportunity assessment",
+          "—",
+          "Basic",
+          "Detailed",
+          "Detailed"
+        ],
+        [
+          "Existing workflows monitored",
+          "—",
+          "1",
+          "2",
+          "4"
+        ],
+        [
+          "Basic workflow improvements",
+          "—",
+          "1",
+          "2",
+          "3"
+        ],
+        [
+          "Lead routing",
+          "—",
+          "Basic",
+          "Advanced",
+          "Advanced"
+        ],
+        [
+          "CRM support",
+          "—",
+          "Basic",
+          "Standard",
+          "Advanced"
+        ],
+        [
+          "WhatsApp automation support",
+          "—",
+          "By scope",
+          "Included",
+          "Included"
+        ],
+        [
+          "Existing chatbot optimization",
+          "—",
+          "By scope",
+          "Included",
+          "Included"
+        ],
+        [
+          "Human review and error checks",
+          "—",
+          "Included",
+          "Included",
+          "Included"
+        ]
+      ]
+    },
+    {
+      "wing": "Intelligence",
+      "rows": [
+        [
+          "Competitors tracked",
+          "2",
+          "3",
+          "5",
+          "8"
+        ],
+        [
+          "Reporting",
+          "Monthly",
+          "Monthly",
+          "Fortnightly",
+          "Weekly"
+        ],
+        [
+          "Strategy meetings",
+          "1",
+          "2",
+          "2",
+          "4"
+        ],
+        [
+          "Analytics dashboard",
+          "Basic",
+          "Standard",
+          "Advanced",
+          "Advanced"
+        ],
+        [
+          "CAC / ROAS analysis",
+          "Basic",
+          "Included",
+          "Included",
+          "Included"
+        ],
+        [
+          "Customer journey review",
+          "—",
+          "Included",
+          "Included",
+          "Included"
+        ]
+      ]
+    },
+    {
+      "wing": "Media",
+      "rows": [
+        [
+          "Static creatives",
+          "8",
+          "10",
+          "14",
+          "18"
+        ],
+        [
+          "Short reel edits",
+          "2",
+          "4",
+          "6",
+          "8"
+        ],
+        [
+          "Story adaptations",
+          "4",
+          "8",
+          "12",
+          "16"
+        ],
+        [
+          "Ad creative variants",
+          "2",
+          "4",
+          "6",
+          "8"
+        ],
+        [
+          "Content calendar",
+          "Included",
+          "Included",
+          "Included",
+          "Included"
+        ],
+        [
+          "Captions and scheduling",
+          "Included",
+          "Included",
+          "Included",
+          "Included"
+        ],
+        [
+          "Motion graphics",
+          "—",
+          "By scope",
+          "1",
+          "2"
+        ],
+        [
+          "Basic 3D product visual",
+          "—",
+          "—",
+          "By scope",
+          "1"
+        ],
+        [
+          "Consolidated revision rounds",
+          "1",
+          "2",
+          "2",
+          "3"
+        ]
+      ]
+    },
+    {
+      "wing": "Partners",
+      "rows": [
+        [
+          "Partner coordination",
+          "—",
+          "—",
+          "Limited",
+          "Priority"
+        ],
+        [
+          "Initial support response target",
+          "1 business day",
+          "8 business hours",
+          "4 business hours",
+          "2 business hours"
+        ]
+      ]
+    }
+  ],
+  "catalog": [
+    {
+      "id": "s1-1",
+      "wing": "Digital",
+      "name": "Meta Ads Management",
+      "price": 15000,
+      "unit": "month"
+    },
+    {
+      "id": "s1-2",
+      "wing": "Digital",
+      "name": "Google Ads Management",
+      "price": 18000,
+      "unit": "month"
+    },
+    {
+      "id": "s1-3",
+      "wing": "Digital",
+      "name": "Combined Meta & Google Ads",
+      "price": 35000,
+      "unit": "month"
+    },
+    {
+      "id": "s1-4",
+      "wing": "Digital",
+      "name": "Local SEO",
+      "price": 12000,
+      "unit": "month"
+    },
+    {
+      "id": "s1-5",
+      "wing": "Digital",
+      "name": "Advanced SEO",
+      "price": 25000,
+      "unit": "month"
+    },
+    {
+      "id": "s1-6",
+      "wing": "Digital",
+      "name": "Google Business Profile setup",
+      "price": 5000,
+      "unit": "project"
+    },
+    {
+      "id": "s1-7",
+      "wing": "Digital",
+      "name": "Instagram Management",
+      "price": 15000,
+      "unit": "month"
+    },
+    {
+      "id": "s1-8",
+      "wing": "Digital",
+      "name": "Multi-platform Social Management",
+      "price": 25000,
+      "unit": "month"
+    },
+    {
+      "id": "s1-9",
+      "wing": "Digital",
+      "name": "Lead Generation Management",
+      "price": 20000,
+      "unit": "month"
+    },
+    {
+      "id": "s1-10",
+      "wing": "Digital",
+      "name": "WhatsApp Marketing Management",
+      "price": 10000,
+      "unit": "month"
+    },
+    {
+      "id": "s1-11",
+      "wing": "Digital",
+      "name": "Email Marketing Management",
+      "price": 15000,
+      "unit": "month"
+    },
+    {
+      "id": "s1-12",
+      "wing": "Digital",
+      "name": "Personal Branding Management",
+      "price": 25000,
+      "unit": "month"
+    },
+    {
+      "id": "s2-1",
+      "wing": "Technology",
+      "name": "Professional Landing Page",
+      "price": 15000,
+      "unit": "project"
+    },
+    {
+      "id": "s2-2",
+      "wing": "Technology",
+      "name": "Five-page Business Website",
+      "price": 30000,
+      "unit": "project"
+    },
+    {
+      "id": "s2-3",
+      "wing": "Technology",
+      "name": "Premium Custom Website",
+      "price": 60000,
+      "unit": "project"
+    },
+    {
+      "id": "s2-4",
+      "wing": "Technology",
+      "name": "Corporate Website",
+      "price": 100000,
+      "unit": "project"
+    },
+    {
+      "id": "s2-5",
+      "wing": "Technology",
+      "name": "Shopify Store Development",
+      "price": 50000,
+      "unit": "project"
+    },
+    {
+      "id": "s2-6",
+      "wing": "Technology",
+      "name": "WooCommerce Development",
+      "price": 45000,
+      "unit": "project"
+    },
+    {
+      "id": "s2-7",
+      "wing": "Technology",
+      "name": "Website Redesign",
+      "price": 35000,
+      "unit": "project"
+    },
+    {
+      "id": "s2-8",
+      "wing": "Technology",
+      "name": "Website Maintenance",
+      "price": 5000,
+      "unit": "month"
+    },
+    {
+      "id": "s2-9",
+      "wing": "Technology",
+      "name": "Performance Audit & Fix",
+      "price": 7500,
+      "unit": "project"
+    },
+    {
+      "id": "s2-10",
+      "wing": "Technology",
+      "name": "UI/UX Design",
+      "price": 25000,
+      "unit": "project"
+    },
+    {
+      "id": "s2-11",
+      "wing": "Technology",
+      "name": "Custom Web Application",
+      "price": 150000,
+      "unit": "project"
+    },
+    {
+      "id": "s2-12",
+      "wing": "Technology",
+      "name": "Payment Gateway Integration",
+      "price": 8000,
+      "unit": "project"
+    },
+    {
+      "id": "s3-1",
+      "wing": "Automation",
+      "name": "WhatsApp Business setup",
+      "price": 4000,
+      "unit": "project"
+    },
+    {
+      "id": "s3-2",
+      "wing": "Automation",
+      "name": "WhatsApp API automation",
+      "price": 25000,
+      "unit": "project"
+    },
+    {
+      "id": "s3-3",
+      "wing": "Automation",
+      "name": "Website AI Chatbot",
+      "price": 25000,
+      "unit": "project"
+    },
+    {
+      "id": "s3-4",
+      "wing": "Automation",
+      "name": "AI Customer Support Assistant",
+      "price": 40000,
+      "unit": "project"
+    },
+    {
+      "id": "s3-5",
+      "wing": "Automation",
+      "name": "AI Lead Qualification System",
+      "price": 35000,
+      "unit": "project"
+    },
+    {
+      "id": "s3-6",
+      "wing": "Automation",
+      "name": "CRM Setup & Integration",
+      "price": 20000,
+      "unit": "project"
+    },
+    {
+      "id": "s3-7",
+      "wing": "Automation",
+      "name": "Business Workflow Automation",
+      "price": 15000,
+      "unit": "project"
+    },
+    {
+      "id": "s3-8",
+      "wing": "Automation",
+      "name": "AI Content Workflow",
+      "price": 20000,
+      "unit": "project"
+    },
+    {
+      "id": "s3-9",
+      "wing": "Automation",
+      "name": "Custom AI Agent Development",
+      "price": 75000,
+      "unit": "project"
+    },
+    {
+      "id": "s3-10",
+      "wing": "Automation",
+      "name": "AI System Maintenance",
+      "price": 8000,
+      "unit": "month"
+    },
+    {
+      "id": "s4-1",
+      "wing": "Intelligence",
+      "name": "Comprehensive Digital Audit",
+      "price": 7500,
+      "unit": "project"
+    },
+    {
+      "id": "s4-2",
+      "wing": "Intelligence",
+      "name": "Competitor Research",
+      "price": 10000,
+      "unit": "project"
+    },
+    {
+      "id": "s4-3",
+      "wing": "Intelligence",
+      "name": "Market Research",
+      "price": 20000,
+      "unit": "project"
+    },
+    {
+      "id": "s4-4",
+      "wing": "Intelligence",
+      "name": "SEO Audit & Roadmap",
+      "price": 12000,
+      "unit": "project"
+    },
+    {
+      "id": "s4-5",
+      "wing": "Intelligence",
+      "name": "Business Growth Strategy",
+      "price": 25000,
+      "unit": "project"
+    },
+    {
+      "id": "s4-6",
+      "wing": "Intelligence",
+      "name": "Analytics & Tracking Setup",
+      "price": 10000,
+      "unit": "project"
+    },
+    {
+      "id": "s4-7",
+      "wing": "Intelligence",
+      "name": "Custom Business Dashboard",
+      "price": 25000,
+      "unit": "project"
+    },
+    {
+      "id": "s4-8",
+      "wing": "Intelligence",
+      "name": "Business Intelligence Reporting",
+      "price": 12000,
+      "unit": "month"
+    },
+    {
+      "id": "s5-1",
+      "wing": "Media",
+      "name": "Social Media Creative",
+      "price": 1000,
+      "unit": "design"
+    },
+    {
+      "id": "s5-2",
+      "wing": "Media",
+      "name": "Carousel Design",
+      "price": 2000,
+      "unit": "design"
+    },
+    {
+      "id": "s5-3",
+      "wing": "Media",
+      "name": "Professional Reel Editing",
+      "price": 1500,
+      "unit": "video"
+    },
+    {
+      "id": "s5-4",
+      "wing": "Media",
+      "name": "Five-Reel Editing Pack",
+      "price": 7500,
+      "unit": "project"
+    },
+    {
+      "id": "s5-5",
+      "wing": "Media",
+      "name": "YouTube Video Editing",
+      "price": 5000,
+      "unit": "video"
+    },
+    {
+      "id": "s5-6",
+      "wing": "Media",
+      "name": "Thumbnail Design",
+      "price": 1000,
+      "unit": "design"
+    },
+    {
+      "id": "s5-7",
+      "wing": "Media",
+      "name": "Logo Design",
+      "price": 15000,
+      "unit": "project"
+    },
+    {
+      "id": "s5-8",
+      "wing": "Media",
+      "name": "Complete Brand Identity",
+      "price": 30000,
+      "unit": "project"
+    },
+    {
+      "id": "s5-9",
+      "wing": "Media",
+      "name": "Product Packaging Design",
+      "price": 10000,
+      "unit": "SKU"
+    },
+    {
+      "id": "s5-10",
+      "wing": "Media",
+      "name": "Brochure Design",
+      "price": 8000,
+      "unit": "project"
+    },
+    {
+      "id": "s5-11",
+      "wing": "Media",
+      "name": "Motion Graphics",
+      "price": 8000,
+      "unit": "asset"
+    },
+    {
+      "id": "s5-12",
+      "wing": "Media",
+      "name": "3D Product Rendering",
+      "price": 12000,
+      "unit": "product scope"
+    },
+    {
+      "id": "s5-13",
+      "wing": "Media",
+      "name": "3D Product Animation",
+      "price": 30000,
+      "unit": "project"
+    },
+    {
+      "id": "s5-14",
+      "wing": "Media",
+      "name": "Content Calendar",
+      "price": 5000,
+      "unit": "month"
+    },
+    {
+      "id": "s6-1",
+      "wing": "Partners",
+      "name": "Influencer Campaign Management",
+      "price": 25000,
+      "unit": "campaign"
+    },
+    {
+      "id": "s6-2",
+      "wing": "Partners",
+      "name": "Marketplace Seller Onboarding",
+      "price": 15000,
+      "unit": "project"
+    },
+    {
+      "id": "s6-3",
+      "wing": "Partners",
+      "name": "Creator & Vendor Coordination",
+      "price": 12000,
+      "unit": "month"
+    },
+    {
+      "id": "s6-4",
+      "wing": "Partners",
+      "name": "Strategic Growth Partnership",
+      "price": 30000,
+      "unit": "month"
+    }
+  ],
+  "faqs": [
+    [
+      "What is included in the monthly fee?",
+      "The agreed managed-service scope, within the monthly quantities and shared capacity shown in the comparison. Each proposal confirms availability, deliverables and acceptance criteria."
+    ],
+    [
+      "Can I start with a smaller plan?",
+      "Foundation Essentials is a separate, narrower option for one social channel. It does not include ads management, new website development or custom AI automation."
+    ],
+    [
+      "Does a longer engagement reduce the price?",
+      "No. The monthly fee is unchanged across 1, 3, 6 and 12 months. Longer terms can protect the contracted rate for the agreed scope."
+    ],
+    [
+      "Are ad budgets and software fees included?",
+      "No. Advertising spend, applicable taxes, domains, hosting, licenses, AI API usage, WhatsApp messaging, vendor and production expenses are separate and approved before spending."
+    ],
+    [
+      "Will you build a new website or AI system every month?",
+      "No. Retainers cover bounded maintenance and improvements of compatible existing systems. New websites, stores, brand identities and automation implementations are separately scoped and quoted."
+    ],
+    [
+      "Do you guarantee sales or search rankings?",
+      "No. We commit to agreed deliverables and quality checks, not guaranteed revenue, rankings, leads or ROAS."
+    ],
+    [
+      "How do revisions and support work?",
+      "Consolidated revision rounds and initial response targets are scoped per plan, during business hours. Support targets are not guaranteed resolution times or 24/7 staffing."
+    ],
+    [
+      "How do I request a proposal?",
+      "Choose a plan or select individual services and prepare an email inquiry. Nothing is charged or submitted automatically. A written scope and quote are agreed before work starts."
+    ],
+    [
+      "What are the payment terms?",
+      "Proposed retainers are billed monthly in advance. For one-time projects, the proposed milestone schedule is 50% advance, 30% at the agreed milestone and 20% at handover. Final terms are written in the proposal."
+    ],
+    [
+      "Can the scope change without reducing the fee?",
+      "Yes, equivalent delivery capacity can be reallocated by mutual agreement. Additional scope requires a written change order; unused capacity does not automatically roll over."
+    ]
+  ],
+  "tenures": [
+    1,
+    3,
+    6,
+    12
+  ]
+}
