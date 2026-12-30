@@ -2,11 +2,12 @@ import {ACTION, InvalidInput, readJson, validateLead, estimate} from './contract
 import {keyedHash, findAccepted, claimRate, persistLead} from './store.mjs';
 import {sweepOutbox} from './outbox.mjs';
 import {createProviderAdapters} from './providers.mjs';
+import {CALENDAR_PATH,TALLY_PATH,handleWebhook} from './webhooks.mjs';
 
 const LEADS='/api/v1/leads';
 const HEALTH='/api/v1/health';
 const CAPTCHA='https://challenges.cloudflare.com/turnstile/v0/siteverify';
-const errors={invalid_input:400,origin_denied:403,captcha_failed:403,captcha_unavailable:503,conflict:409,rate_limited:429,unavailable:503,not_found:404,method_not_allowed:405};
+const errors={signature_invalid:401,invalid_input:400,origin_denied:403,captcha_failed:403,captcha_unavailable:503,conflict:409,rate_limited:429,unavailable:503,not_found:404,method_not_allowed:405};
 function response(requestId, body, status, origin, extra={}) {
   const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Vary':'Origin','X-Request-ID':requestId,...extra};
   if(origin)headers['Access-Control-Allow-Origin']=origin;
@@ -41,11 +42,15 @@ export async function handle(request,env,{fetcher=fetch,logger=console}={}) {
   try {
     if(url.protocol!=='https:')return error('origin_denied');
     if(url.search||url.hash)return error('invalid_input');
+    if(url.pathname===CALENDAR_PATH||url.pathname===TALLY_PATH){
+      const result=await handleWebhook(request,env,url.pathname);
+      return result.error?error(result.error,result.headers):response(requestId,result.body,result.status);
+    }
     if(url.pathname===HEALTH&&request.method==='GET') {
       // Minimal health probe: no identifiers, configuration fields or records. DB readiness is part of health, no secret values returned.
       if(!usable(env))return error('unavailable');
-      const row=await env.DB.prepare('SELECT 1 AS ready FROM sqlite_master WHERE type=? AND name=?').bind('table','leads').first();
-      return row?.ready===1?response(requestId,{status:'ready'},200):error('unavailable');
+      const row=await env.DB.prepare("SELECT COUNT(*) AS ready FROM sqlite_master WHERE type='table' AND name IN ('leads','calendar_webhook_events','calendar_reschedule_links','integration_outbox','provider_daily_quota')").first();
+      return row?.ready===5?response(requestId,{status:'ready'},200):error('unavailable');
     }
     if(url.pathname!==LEADS)return error('not_found');
     const suppliedOrigin=request.headers.get('Origin');

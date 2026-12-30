@@ -23,7 +23,7 @@ function ids(value, allowed, cap) {
   if (!Array.isArray(value) || value.length > cap || value.some(x => typeof x !== 'string' || !allowed.has(x)) || new Set(value).size !== value.length) invalid();
   return [...value].sort();
 }
-export function validateLead(input) {
+export function validateLead(input,{requireTurnstile=true}={}) {
   if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(k => !keys.has(k))) invalid();
   if (!kinds.has(input.kind) || input.noticeVersion !== NOTICE_VERSION || typeof input.marketingConsent !== 'boolean') invalid();
   const name=field(input.name,100,true), email=field(input.email,180,true).toLowerCase();
@@ -38,7 +38,7 @@ export function validateLead(input) {
   if (planId && (input.tenure === undefined || serviceIds?.length)) invalid();
   if (input.kind === 'plan' && !planId || input.kind === 'cart' && !serviceIds?.length) invalid();
   if (input.kind === 'project' && !message) invalid();
-  const turnstileToken=field(input.turnstileToken,2048,true);
+  const turnstileToken=field(input.turnstileToken,2048,requireTurnstile);
   const data={kind:input.kind,name,email,...(phone?{phone}:{}),...(company?{company}:{}),...(website?{website}:{}),...(selectedWings?{wings:selectedWings}:{}),...(budget?{budget}:{}),...(message?{message}:{}),...(planId?{planId,tenure:input.tenure}:{}),...(serviceIds?{serviceIds}:{}),marketingConsent:input.marketingConsent,noticeVersion:NOTICE_VERSION};
   return {data,turnstileToken};
 }

@@ -25,12 +25,13 @@ export async function claimRate(db,ipKey,now,{ipLimit=10,globalLimit=500}={}) {
   return true;
 }
 export async function persistLead(db, entry) {
-  const {id,reference,contactId,emailKey,requestKey,fingerprint,tokenKey,data,estimate,createdAt}=entry;
+  const {id,reference,contactId,emailKey,requestKey,fingerprint,tokenKey,data,estimate,createdAt,source='native'}=entry;
   // All statements execute in one D1 transaction. Conditional contact insertion avoids orphan contacts on concurrent conflicting retries.
+  if(!['native','tally'].includes(source))throw new Error('invalid_intake_source');
   const absent='NOT EXISTS(SELECT 1 FROM leads WHERE request_key=? OR turnstile_key=?)';
   const result=await db.batch([
     db.prepare(`INSERT INTO contacts (id,email_key,email,name,created_at) SELECT ?,?,?,?,? WHERE ${absent} ON CONFLICT(email_key) DO NOTHING`).bind(contactId,emailKey,data.email,data.name,createdAt,requestKey,tokenKey),
-    db.prepare(`INSERT INTO leads (id,public_reference,contact_id,kind,request_key,request_fingerprint,turnstile_key,payload_json,estimate_json,created_at) SELECT ?,?,id,?,?,?,?,?,?,? FROM contacts WHERE email_key=? AND ${absent} ON CONFLICT(request_key) DO NOTHING`).bind(id,reference,data.kind,requestKey,fingerprint,tokenKey,JSON.stringify(data),estimate?JSON.stringify(estimate):null,createdAt,emailKey,requestKey,tokenKey),
+    db.prepare(`INSERT INTO leads (id,public_reference,contact_id,kind,request_key,request_fingerprint,turnstile_key,payload_json,estimate_json,created_at,intake_source) SELECT ?,?,id,?,?,?,?,?,?,?,? FROM contacts WHERE email_key=? AND ${absent} ON CONFLICT(request_key) DO NOTHING`).bind(id,reference,data.kind,requestKey,fingerprint,tokenKey,JSON.stringify(data),estimate?JSON.stringify(estimate):null,createdAt,source,emailKey,requestKey,tokenKey),
     db.prepare('SELECT public_reference,request_fingerprint FROM leads WHERE request_key=?').bind(requestKey)
   ]);
   if(result.length!==3||result.some(x=>!x.success))throw new Error('storage_failed');

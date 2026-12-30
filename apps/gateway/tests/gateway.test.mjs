@@ -8,7 +8,7 @@ import {claimRate} from '../src/store.mjs';
 import {leaseJob,settleJob,sweepOutbox} from '../src/outbox.mjs';
 
 class D1Shim {
-  constructor(){this.db=new DatabaseSync(':memory:');this.db.exec(readFileSync(new URL('../migrations/0001_intake.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0002_provider_attempt.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0003_portal_projection.sql',import.meta.url),'utf8'));this.failAfterCommit=false;this.failOutbox=false}
+  constructor(){this.db=new DatabaseSync(':memory:');this.db.exec(readFileSync(new URL('../migrations/0001_intake.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0002_provider_attempt.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0003_portal_projection.sql',import.meta.url),'utf8'));this.db.exec(readFileSync(new URL('../migrations/0004_signed_webhooks.sql',import.meta.url),'utf8'));this.failAfterCommit=false;this.failOutbox=false}
   prepare(sql){
     const db=this.db;
     const make=(args)=>{

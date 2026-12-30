@@ -38,6 +38,7 @@ window.DigiRiseWorkbench = {
     this.workspace = document.getElementById('workspace');
     this.fanSection = document.querySelector('.hub-fan-section');
     this.heroSection = document.querySelector('.hub-hero');
+    this.commandCard = this.heroSection.querySelector('.command-card');
     
     // Create Stream container if it doesn't exist
     let stream = document.getElementById('workStream');
@@ -103,7 +104,10 @@ window.DigiRiseWorkbench = {
     
     // Show original hub stuff
     this.heroSection.style.display = 'block';
+    if(this.commandCard.parentElement!==this.heroSection)this.heroSection.appendChild(this.commandCard);
     this.fanSection.style.display = 'block';
+    const workspaceHeader=document.querySelector('.workspace-header');if(workspaceHeader)workspaceHeader.style.display='';
+    const tourRow=document.querySelector('.tour-row');if(tourRow)tourRow.style.display='';
     const workspaceContent = document.querySelector('.workspace-content');
     if(workspaceContent) workspaceContent.style.display = 'block';
     
@@ -112,6 +116,9 @@ window.DigiRiseWorkbench = {
 
   loadTool(toolId) {
     this.state.activeToolId = toolId;
+    // Keep the existing command input accessible after a tool is selected.
+    // The stylesheet already supports a fixed command card in active workspace.
+    if(this.commandCard.parentElement!==this.workspace)this.workspace.appendChild(this.commandCard);
     this.heroSection.style.display = 'none';
     this.fanSection.style.display = 'none';
     const workspaceContent = document.querySelector('.workspace-content');
