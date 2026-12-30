@@ -44,6 +44,16 @@ async def main():
             for href in set(local):
                 response = await context.request.get(ROOT+href)
                 assert response.ok, href
+            assert await page.locator(".premium-wing").count() == 6
+            assert await page.locator(".premium-case-art").count() == 4
+            assert await page.locator(".premium-process-list li").count() == 5
+            assert await page.locator(".premium-world").count() == 1
+            await page.get_by_role("button",name="Technology",exact=True).click()
+            assert await page.get_by_role("button",name="Technology",exact=True).get_attribute("aria-pressed") == "true"
+            await page.get_by_role("button",name="Technology",exact=True).click()
+            assert await page.get_by_role("button",name="Technology",exact=True).get_attribute("aria-pressed") == "false"
+            assert await page.locator(".premium-inquiry-form input[type=email]").count()==1
+            assert "Nothing is sent or stored" in await page.locator(".premium-form-note").inner_text()
             assert not errors, errors
             assert await page.locator("script[src*='ios26'],link[href*='redesign.css']").count()==0
             assert await page.locator("a[href^='mailto:']").count()>0

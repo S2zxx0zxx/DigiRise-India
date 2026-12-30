@@ -3,7 +3,7 @@ const socials=[{label:"Instagram",icon:"camera_alt",href:"https://www.instagram.
 
 export default function Footer() {
   return (
-    <footer className="pt-[60px] pb-10 bg-transparent relative">
+    <footer className="premium-footer pt-[60px] pb-10 relative">
       <div className="nexto-wrap">
         <div className="nexto-dashed mb-12" />
 
@@ -49,7 +49,7 @@ export default function Footer() {
                 key={s.label}
                 href={s.href}
                 aria-label={s.label}
-                className="nexto-icon w-[34px] h-[34px] rounded-full bg-white border border-black/6 inline-flex items-center justify-center text-[18px] text-[#111] transition-all hover:-translate-y-[2px] hover:shadow-[0_6px_18px_rgba(0,0,0,0.08)]"
+                className="premium-social-icon nexto-icon w-[34px] h-[34px] rounded-full bg-white border border-black/6 inline-flex items-center justify-center text-[18px] text-[#111] transition-all hover:-translate-y-[2px] hover:shadow-[0_6px_18px_rgba(0,0,0,0.08)]"
               >
                 {s.icon}
               </a>

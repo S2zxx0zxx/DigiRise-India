@@ -1,65 +1,14 @@
-function ChevronArrow() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-      <path
-        d="M5 12h14M13 6l6 6-6 6"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
-export default function CTA() {
-  return (
-    <section className="nexto-section" id="contact">
-      <div className="nexto-wrap">
-        <div
-          className="relative bg-[#0f0f0f] text-white rounded-[28px] p-[64px_56px] nexto-contact-card overflow-hidden isolate"
-        >
-          <div className="nexto-glow-purple absolute rounded-full -z-10" />
-          <div className="nexto-glow-pink absolute rounded-full -z-10" />
-
-          <div
-            className="grid grid-cols-1 md:grid-cols-[1.4fr_1fr] gap-12 items-end"
-          >
-            <div>
-              <span className="nexto-eyebrow bg-white/[0.12] text-white">
-                let&apos;s build
-              </span>
-              <h2 className="mt-[18px] text-[clamp(34px,4vw,54px)] font-medium tracking-[-1.6px] leading-[1.05]">
-                Got an idea
-                <br />
-                that won&apos;t{" "}
-                <em className="italic font-light nexto-gradient-text">
-                  sit still?
-                </em>
-              </h2>
-              <p className="text-[15px] leading-[1.6] mt-[18px] max-w-[380px] text-white/70">
-                Tell us what you want to build. Share requirements so we can discuss scope, availability and a suitable quote.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-[14px] items-start">
-              <a
-                href="mailto:digiriseindia@gmail.com?subject=DigiRise%20project%20inquiry"
-                className="inline-flex items-center gap-[12px] bg-white text-[#111] text-[15px] font-medium rounded-[40px] py-[7px] pr-[22px] pl-[7px] transition-all hover:bg-[#f0f0f0]"
-              >
-                <span
-                  className="w-8 h-8 rounded-full bg-[#111] text-white inline-flex items-center justify-center"
-                >
-                  <ChevronArrow />
-                </span>
-                Start a project by email
-              </a>
-              <a
-                href="mailto:digiriseindia@gmail.com"
-                className="inline-flex items-center gap-2 text-[13.5px] opacity-70 hover:opacity-100 transition-opacity text-white"
-              >
-                digiriseindia@gmail.com
-                <ChevronArrow />
-              </a><a href="/leads/" className="text-white underline underline-offset-4 text-[14px]">Prepare an audit inquiry</a></div></div></div></div></section>
-  );
+"use client";
+import {useState,type FormEvent} from "react";
+import {wings,inquiryHref} from "@/lib/public-content";
+import {ChromeRibbon} from "./Visuals";
+export default function CTA(){
+ const [selected,setSelected]=useState<string[]>([]);
+ const [prepared,setPrepared]=useState(false);
+ function toggle(wing:string){setSelected(prev=>prev.includes(wing)?prev.filter(v=>v!==wing):[...prev,wing]);}
+ function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();const data=new FormData(event.currentTarget);const message=["Name: "+String(data.get("name")||""),"Email: "+String(data.get("email")||""),"Interested in: "+(selected.join(", ")||"Not decided"),"Budget: "+String(data.get("budget")||"Not decided"),"Project: "+String(data.get("message")||"")].join("\n");setPrepared(true);window.location.href=inquiryHref({subject:"DigiRise project inquiry",message});}
+ return <section className="nexto-section premium-contact-section" id="contact"><div className="nexto-wrap"><div className="premium-contact"><div className="premium-contact-art"><ChromeRibbon id="contact"/></div><div className="premium-contact-copy"><span className="premium-kicker">LET'S BUILD · 07</span><h2>Let's create<br/>something <em>great.</em></h2><p>Tell us what you want to build. We can discuss your requirements, scope, availability and a suitable quote.</p><a href="mailto:digiriseindia@gmail.com?subject=DigiRise%20project%20inquiry" className="nexto-pill-light">Start a project by email ↗</a><a href="mailto:digiriseindia@gmail.com" className="premium-contact-email">digiriseindia@gmail.com</a><a href="/leads/" className="premium-contact-email">Prepare an audit inquiry ↗</a></div>
+ <form className="premium-inquiry-form" onSubmit={submit}><h3>Tell us about your project</h3><div className="premium-form-grid"><label>Your name<input name="name" required autoComplete="name" maxLength={100} placeholder="Your name"/></label><label>Your email<input type="email" name="email" required autoComplete="email" maxLength={180} placeholder="you@example.com"/></label></div><fieldset><legend>I'm interested in</legend><div className="premium-chips">{wings.map(w=><button type="button" aria-pressed={selected.includes(w.title)} onClick={()=>toggle(w.title)} key={w.title}>{w.title}</button>)}</div></fieldset><label>Estimated budget <span>(optional)</span><input name="budget" maxLength={100} placeholder="Amount and currency, or undecided"/></label><label>Project requirements<textarea name="message" required maxLength={1500} rows={3} placeholder="Tell us what you have in mind"/></label><button type="submit" className="premium-submit">Prepare project email <span aria-hidden="true">↗</span></button><p className="premium-form-note" role="status">{prepared?"Your inquiry has not been submitted. Review and send it in your email app.":"This opens an email draft. Nothing is sent or stored by this form."}</p></form>
+ </div></div></section>
 }
