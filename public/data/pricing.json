@@ -1,53 +1,77 @@
 [
   {
-    "id": "starter",
-    "name": "Starter",
-    "price": 7999,
+    "id": "foundation",
+    "name": "Foundation",
+    "price": 25000,
     "currency": "INR",
     "billingModel": "retainer",
     "includedFeatures": [
-      "Meta Ads Management",
-      "Content Creation (10 Posts)",
-      "Basic SEO",
-      "Monthly Reporting"
-    ]
+      "1 social platform · 8 static creatives",
+      "2 short video edits · 4 story adaptations",
+      "1 paid ad platform · up to ₹25,000 ad spend",
+      "Local SEO · 1 existing website",
+      "Monthly reporting and strategy call"
+    ],
+    "proposalRequired": true
   },
   {
     "id": "growth",
     "name": "Growth",
-    "price": 24999,
+    "price": 50000,
     "currency": "INR",
     "billingModel": "retainer",
     "includedFeatures": [
-      "Lead Generation",
-      "Google Ads Management",
-      "Personal Branding",
-      "Advanced SEO"
-    ]
+      "2 social platforms · 10 static creatives",
+      "4 short video edits · 8 story adaptations",
+      "3 active campaigns · up to ₹75,000 ad spend",
+      "SEO content · website improvements",
+      "1 existing automation workflow · 2 strategy calls"
+    ],
+    "proposalRequired": true
   },
   {
-    "id": "enterprise",
-    "name": "Enterprise",
-    "price": 34999,
+    "id": "scale",
+    "name": "Scale",
+    "price": 75000,
     "currency": "INR",
     "billingModel": "retainer",
     "includedFeatures": [
-      "AI Automation",
-      "E-commerce Solutions",
-      "Custom Funnel Design",
-      "Weekly Strategy Calls"
-    ]
+      "3 social platforms · 14 static creatives",
+      "6 short video edits · 12 story adaptations",
+      "Meta + Google · up to ₹2,00,000 ad spend",
+      "E-commerce care · conversion optimization",
+      "2 existing workflows · fortnightly reporting"
+    ],
+    "proposalRequired": true
   },
   {
-    "id": "one-time",
-    "name": "One-Time Web Build",
-    "price": 7999,
+    "id": "max",
+    "name": "Max",
+    "price": 110000,
     "currency": "INR",
-    "billingModel": "one-time",
+    "billingModel": "retainer",
     "includedFeatures": [
-      "Website Design & Development",
-      "Brand Identity Design",
-      "WhatsApp Marketing Setup"
-    ]
+      "4 social platforms · 18 static creatives",
+      "8 short video edits · 16 story adaptations",
+      "8 active campaigns · up to ₹4,00,000 ad spend",
+      "Advanced technology and creative capacity",
+      "4 existing workflows · weekly strategic review"
+    ],
+    "proposalRequired": true
+  },
+  {
+    "id": "essentials",
+    "name": "Foundation Essentials",
+    "price": 8999,
+    "currency": "INR",
+    "billingModel": "retainer",
+    "includedFeatures": [
+      "1 social platform",
+      "4 static creatives",
+      "2 short reel edits",
+      "Captions and scheduling",
+      "Monthly activity summary"
+    ],
+    "proposalRequired": true
   }
 ]

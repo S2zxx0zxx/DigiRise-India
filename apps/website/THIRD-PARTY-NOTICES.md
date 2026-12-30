@@ -23,3 +23,30 @@ Fonts: DM Sans and Material Symbols Rounded via upstream font mechanisms. Font/a
 
 ## DR-WEB-PREMIUM-002
 The user-supplied visual references inform layout and design direction only. The new ribbon, wing, case-cover and schematic map SVGs are original code-authored illustrations; case covers are explicitly labeled illustrative, not client screenshots or verified deliverables. No new third-party media or library is introduced. The pre-existing portfolio claims and legacy asset permissions are not independently certified by this patch.
+
+
+## Pricing design adaptation — Velora UI
+Source: https://github.com/ColorlibHQ/velora-ui/blob/2db06124f44196264d89354cba1a8013ea151066/src/app/pricing/page.tsx
+MIT pricing layout adapted using existing DigiRise React/CSS; no Pro blocks or third-party motion dependency. FinCoPilot pricing-experience.tsx at 94df39b2c531dbf7b4782f3641b14dda5d42aa8e was inspected for mobile plan selector, selected-plan summary and comparison UX only; no FinCo code or payment logic copied.
+
+MIT License
+
+Copyright (c) 2026 Aigars Silkalns
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

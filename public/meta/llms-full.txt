@@ -1,3 +1,5 @@
+ARCHIVE NOTICE: This file contains historical editorial material, old package prices and promotional claims, not current offers or verified performance guarantees. Current pricing: https://digiriseindia.tech/pricing/ .
+
 # DigiRise India — llms-full.txt
 # Full-text companion to llms.txt — complete blog article content for AI model citation/training.
 # Last updated: 2026-07-11

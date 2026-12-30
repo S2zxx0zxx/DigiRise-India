@@ -1,5 +1,5 @@
 export const contact={email:"digiriseindia@gmail.com",instagram:"https://www.instagram.com/digiriseindia/",canonical:"https://digiriseindia.tech"} as const;
-export const navigation=[["Services","#solutions"],["Work","#showcase"],["About","#about"],["Resources","/blog/"]] as const;
+export const navigation=[["Services","#solutions"],["Work","#showcase"],["About","#about"],["Resources","/blog/"],["Pricing","/pricing/"]] as const;
 export const services=[
   {
     "id": "meta-ads",
