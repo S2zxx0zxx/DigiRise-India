@@ -80,6 +80,9 @@ async def main():
             reports.append({"width":width,"anchors":len(set(anchors)),"local_links":len(set(local)),"errors":errors,"failures":failures})
             await page.goto(ROOT+"/pricing/",wait_until="networkidle")
             assert await page.locator(".drp-grid .drp-plan").count()==4
+            assert await page.locator(".drp-grid .drp-odyssey-header").count()==4
+            assert await page.locator(".drp-grid .drp-odyssey-header").evaluate_all("(nodes)=>new Set(nodes.map(n=>getComputedStyle(n).backgroundImage)).size===4")
+            assert await page.locator(".drp-grid .drp-plan").evaluate_all("(nodes)=>nodes.every(n=>{const h=n.querySelector('.drp-odyssey-header');return h.nextElementSibling.classList.contains('drp-plan-separator') && !h.querySelector('.drp-included-heading') && !!h.querySelector('.drp-select')})")
             assert await page.locator(".store-hero-dark > .store-heading").count()==1
             assert await page.locator(".store-hero-dark > .store-steps").count()==1
             assert await page.locator(".store-hero-dark .store-controls, .store-hero-dark .store-card, .store-hero-dark .store-drawer").count()==0
@@ -137,7 +140,7 @@ async def main():
                     assert await tab.get_attribute("aria-selected")=="true"
                     await page.locator(".drp-space-tabs .drp-plan-panel[data-current=true] .drp-plan").wait_for(state="visible")
                     assert await page.locator(".drp-plan:visible").count()==1, await page.locator(".drp-plan:visible").evaluate_all("(cards)=>cards.map(c=>c.outerHTML.slice(0,250))")
-                    assert price in await page.locator(".drp-plan:visible > .drp-price-stack .drp-payable").inner_text()
+                    assert price in await page.locator(".drp-plan:visible .drp-odyssey-header > .drp-odyssey-content > .drp-price-stack .drp-payable").inner_text()
                     assert name in await page.locator("#selection-heading").inner_text()
                     assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 await tabs.get_by_role("tab",name="Foundation",exact=True).press("ArrowRight")

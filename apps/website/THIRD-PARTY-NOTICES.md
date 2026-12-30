@@ -102,3 +102,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+## Odyssey UI Pricing 6 header design reference
+- Selected by the site owner: https://21st.dev/@odysseyui/components/components-pricings-pricing-6 (listing identifies MIT).
+- Official documentation: https://www.odysseyui.com/docs/components/pricings/pricing-6 ; registry: https://www.odysseyui.com/r/components-pricings-pricing-6.json ; Avatar documentation: https://www.odysseyui.com/docs/components/primitives/avatar .
+- The visual pattern is reimplemented in DigiRise-native CSS and markup: inset palette panel, static grain, CSS orb, pill CTA. No upstream component source, example plan data, Motion/Hugeicons dependencies, external media, or checkout logic imported. Original pricing, tenure and plan-selection code retained.

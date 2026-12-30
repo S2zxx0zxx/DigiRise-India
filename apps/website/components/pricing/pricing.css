@@ -203,3 +203,27 @@
 .drp .store-art--photo .store-photo-brand{color:#151515;text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 6px #fff}
 .drp .store-photo-brand b{font-family:Impact,"Arial Black",sans-serif;font-weight:900;letter-spacing:-.025em}
 .drp .store-photo-brand b span{color:#be151a}
+
+/* Odyssey UI Pricing 6: inset coloured hero only. Existing feature body and outer card remain unchanged. */
+.drp .drp-odyssey-header{--od-base:#eff6ff;--od-glow:#8ab8ff;--od-soft:#c0e9fa;--od-orb:#3980ee;--od-deep:#1646b0;position:relative;isolation:isolate;overflow:hidden;min-width:0;margin:-17px -17px 14px;padding:17px;border-radius:14px;border:1px solid #11182712;background:radial-gradient(ellipse at 100% 0%,var(--od-glow),transparent 58%),radial-gradient(ellipse at 0% 48%,var(--od-soft),transparent 66%),var(--od-base);color:#171521}
+.drp .drp-odyssey-header[data-palette=growth]{--od-base:#f5f0ff;--od-glow:#c5a7fb;--od-soft:#efd1fc;--od-orb:#a173f6;--od-deep:#6337bc}
+.drp .drp-odyssey-header[data-palette=scale]{--od-base:#ecfdf8;--od-glow:#81d8cb;--od-soft:#c3f0d7;--od-orb:#22b8ab;--od-deep:#107b78}
+.drp .drp-odyssey-header[data-palette=max]{--od-base:#fffaeb;--od-glow:#ffcf70;--od-soft:#fff0b2;--od-orb:#eaa92d;--od-deep:#b46b10}
+.drp .drp-odyssey-grain{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.26;mix-blend-mode:overlay;width:100%;height:100%}
+.drp .drp-odyssey-content{position:relative;min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.drp .drp-odyssey-header .drp-plan-top{justify-content:flex-start;gap:9px;margin-bottom:13px}
+.drp .drp-odyssey-orb{position:relative;flex:0 0 36px;width:36px;height:36px;border-radius:35%;display:flex;justify-content:center;align-items:center;gap:5px;background:radial-gradient(ellipse at 32% 16%,#ffffffc9 0%,transparent 38%),linear-gradient(145deg,var(--od-orb),var(--od-deep));box-shadow:inset 0 1px 3px #ffffffa6,inset 0 -3px 6px #00000025,0 4px 8px #00000019}
+.drp .drp-odyssey-orb i{width:4px;height:8px;background:#fff;border-radius:6px;box-shadow:0 0 4px #ffffff90}
+.drp .drp-odyssey-header .drp-plan-eyebrow{color:#40394d;letter-spacing:.045em;overflow-wrap:anywhere}
+.drp .drp-odyssey-header .drp-recommended{background:#fff9;border:1px solid #fff8;color:#392761;border-radius:999px;padding:4px 9px}
+.drp .drp-odyssey-header h2{color:#171521;margin:9px 0 11px}
+.drp .drp-odyssey-header .drp-plan-desc{color:#373346;margin:13px 0 15px!important;min-height:0}
+.drp .drp-odyssey-header .drp-price small,.drp .drp-odyssey-header .drp-original-total,.drp .drp-odyssey-header .drp-effective{color:#4d4658}
+.drp .drp-odyssey-header .drp-savings{color:#225d3b}
+.drp .drp-plan .drp-odyssey-header .drp-select,.drp .drp-plan:not(.drp-max):not([data-selected=true]) .drp-odyssey-header .drp-select{border-radius:999px;background:#ffffffa6;color:#171521!important;border:1px solid #ffffffb3;margin:0;box-shadow:0 1px 2px #1715210a;min-width:0}
+.drp .drp-plan .drp-odyssey-header .drp-select:hover{background:#fff}
+.drp .drp-plan .drp-odyssey-header .drp-select[aria-pressed=true]{background:#ffffffd9;border-color:#ffffff}
+.drp .drp-plan .drp-odyssey-header[data-palette=max] .drp-select{background:#211b2c;color:#fff!important;border-color:#211b2c}
+.drp .drp-plan .drp-odyssey-header[data-palette=max] .drp-select:hover{background:#393145}
+@media(max-width:360px){.drp .drp-odyssey-header{margin-inline:-12px;padding:12px}}
+@media(prefers-reduced-motion:reduce){.drp .drp-odyssey-header .drp-select{transition:none}}
