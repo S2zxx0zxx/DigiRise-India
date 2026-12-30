@@ -227,3 +227,11 @@
 .drp .drp-plan .drp-odyssey-header[data-palette=max] .drp-select:hover{background:#393145}
 @media(max-width:360px){.drp .drp-odyssey-header{margin-inline:-12px;padding:12px}}
 @media(prefers-reduced-motion:reduce){.drp .drp-odyssey-header .drp-select{transition:none}}
+
+/* Secure guest quote, using the existing drawer and pricing design. */
+.guest-request-form{display:grid;gap:12px;padding:12px 0;max-width:100%;min-width:0}
+.guest-request-form fieldset{border:0;padding:0;min-width:0;display:grid;gap:10px}
+.guest-request-form label{display:grid;font-size:.9rem;gap:5px}
+.guest-request-form input:not([type=checkbox]),.guest-request-form textarea{width:100%;box-sizing:border-box;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;padding:10px;font:inherit}
+.guest-quote-dialog .guest-request-form{padding:16px;max-height:80dvh;overflow:auto}
+.guest-request-form input:disabled,.guest-request-form textarea:disabled{opacity:.8}

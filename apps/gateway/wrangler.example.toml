@@ -1,0 +1,27 @@
+# NON-DEPLOYABLE TEMPLATE: copy into isolated staging configuration only after account/plan/DB verification.
+name = "digirise-intake-candidate"
+main = "src/index.mjs"
+compatibility_date = "2026-12-17"
+workers_dev = false
+preview_urls = false
+
+[vars]
+INTAKE_ENABLED = "false"
+OUTBOX_ENABLED = "false"
+ALLOWED_ORIGINS = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "REPLACE_WITH_VERIFIED_ISOLATED_D1"
+database_id = "REPLACE_WITH_VERIFIED_ISOLATED_ID"
+migrations_dir = "migrations"
+
+# No production routes, cron or real provider bindings by default.
+# Configure structured log redaction and verify data handling in approved environment first.
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = false
+[observability.traces]
+enabled = false

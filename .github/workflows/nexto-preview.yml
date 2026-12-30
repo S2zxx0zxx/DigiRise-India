@@ -32,6 +32,7 @@ jobs:
       - run: npm run build
       - run: npm run typecheck
       - run: npm test
+      - run: python3 tests/route-inventory.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -42,6 +43,7 @@ jobs:
           python -m http.server 8765 --bind 127.0.0.1 --directory release > /tmp/digirise-nexto-server.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           python tests/browser.py
+          python tests/public-security-browser.py
       - name: Lighthouse desktop and mobile
         if: success()
         run: |
@@ -68,3 +70,36 @@ jobs:
           path: apps/website/release
           include-hidden-files: true
           if-no-files-found: error
+  configured-interfaces:
+    runs-on: ubuntu-24.04
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_DR_GTM_ID: GTM-TEST123
+      NEXT_PUBLIC_DR_API_ORIGIN: https://api.example.invalid
+      NEXT_PUBLIC_DR_TURNSTILE_SITE_KEY: synthetic_test_key
+    defaults:
+      run:
+        working-directory: apps/website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/website/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.57.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Isolated synthetic interfaces
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory release >/tmp/dr-gris-configured.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          python tests/intake_browser.py --configured
+          python tests/measurement_browser.py
+          python tests/route-inventory.py

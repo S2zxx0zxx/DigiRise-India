@@ -51,6 +51,7 @@ window.DigiRiseEngines['meta-tag-analyzer'] = {
   },
   
   renderResult(container, data, ctx) {
+    const escape = v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
     const titleLen = data.title.length;
     const descLen = data.description.length;
     
@@ -69,36 +70,31 @@ window.DigiRiseEngines['meta-tag-analyzer'] = {
           <div style="font-size:12px; color:var(--muted); margin-bottom:5px; display:flex; justify-content:space-between;">
             <span>Title Tag</span> ${statusChip(titleOk, titleLen, '50-60')}
           </div>
-          <div style="font-size:16px; font-weight:600;">${data.title || 'Missing'}</div>
+          <div style="font-size:16px; font-weight:600;">${escape(data.title || 'Missing')}</div>
         </div>
         
         <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:12px;">
           <div style="font-size:12px; color:var(--muted); margin-bottom:5px; display:flex; justify-content:space-between;">
             <span>Meta Description</span> ${statusChip(descOk, descLen, '150-160')}
           </div>
-          <div style="font-size:14px; line-height:1.5;">${data.description || 'Missing'}</div>
+          <div style="font-size:14px; line-height:1.5;">${escape(data.description || 'Missing')}</div>
         </div>
         
         <div style="background:rgba(255,255,255,0.02); padding:15px; border-radius:12px; border:1px solid rgba(255,255,255,0.05);">
           <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Google SERP Preview</div>
           <div style="font-family: Arial, sans-serif;">
-            <div style="font-size:14px; color:#bdc1c6; margin-bottom:2px;">${data.url || 'example.com'}</div>
-            <div style="font-size:20px; color:#8ab4f8; margin-bottom:3px; cursor:pointer; text-decoration:none;">${data.title || 'Page Title'}</div>
-            <div style="font-size:14px; color:#bdc1c6; line-height:1.58;">${data.description || 'Provide a meta description to help search engines understand your page...'}</div>
+            <div style="font-size:14px; color:#bdc1c6; margin-bottom:2px;">${escape(data.url || 'example.com')}</div>
+            <div style="font-size:20px; color:#8ab4f8; margin-bottom:3px; cursor:pointer; text-decoration:none;">${escape(data.title || 'Page Title')}</div>
+            <div style="font-size:14px; color:#bdc1c6; line-height:1.58;">${escape(data.description || 'Provide a meta description to help search engines understand your page...')}</div>
           </div>
         </div>
       </div>
     `;
     
     if (ctx.isVerbose && data.ogImage) {
-      html += `
-        <div style="margin-top:15px; background:rgba(255,255,255,0.02); padding:15px; border-radius:12px;">
-          <div style="font-size:12px; color:var(--muted); margin-bottom:5px;">Open Graph Image</div>
-          <img src="${data.ogImage}" style="max-width:100%; border-radius:8px;" onerror="this.style.display='none'">
-        </div>
-      `;
+      // Show the URL literally; do not automatically load an arbitrary third-party resource.
+      html += `<div style="margin-top:15px;overflow-wrap:anywhere;">Open Graph Image URL: ${escape(data.ogImage)}</div>`;
     }
-    
     container.innerHTML = html;
   }
 };

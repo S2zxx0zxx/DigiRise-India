@@ -192,3 +192,9 @@
 
 /* Preserve the full owner-supplied project composition, including its header and mobile preview. */
 .premium-portfolio-media{aspect-ratio:460/339}.premium-portfolio-media .premium-case-art{object-fit:contain;transform:none}.premium-portfolio-media:hover .premium-case-art{transform:none}
+
+/* Native guest intake: preserve existing Nexto layout. */
+.premium-inquiry-form .guest-fields{border:0;padding:0;margin:0;min-width:0;display:grid;gap:inherit}
+.guest-security-check{max-width:100%;overflow:auto}
+.guest-consent input[type="checkbox"]{width:auto!important;height:auto!important;margin-right:8px;accent-color:#767676}
+.premium-inquiry-form .guest-consent span{display:flex;align-items:center;font-size:inherit}

@@ -1,5 +1,13 @@
 export const CONSENT_KEY:string;
+export const LEGACY_CONSENT_KEY:string;
+export const DENIAL_KEY:string;
+export const CONSENT_CHANNEL:string;
+export type AnalyticsChoice="analytics"|"analytics_replay"|"denied";
+export type MeasurementContext={page:string;path:string;location:string;replayAllowed:boolean;campaign:Record<string,string>};
 export function validContainer(id:unknown):id is string;
-export function buildEvent(event:string,details?:{page?:string;id?:string;months?:number;depth?:number;items?:ReadonlyArray<{id:string;price:number;unit:string}>}):Record<string,unknown>|null;
-export function setMeasurementActive(value:boolean):void;
+export function validChoice(value:unknown):value is AnalyticsChoice;
+export function classifyPath(path:unknown):Omit<MeasurementContext,"campaign">|null;
+export function measurementContext(location:Pick<Location,"pathname"|"search"|"hash">):MeasurementContext|null;
+export function buildEvent(event:string,details?:{page?:string;id?:string;category?:string;months?:number;depth?:number;items?:ReadonlyArray<{id:string;price:number;unit:string}>}):Record<string,unknown>|null;
+export function setMeasurementActive(value:boolean,context?:MeasurementContext|null):void;
 export function track(event:string,details?:Parameters<typeof buildEvent>[1]):void;

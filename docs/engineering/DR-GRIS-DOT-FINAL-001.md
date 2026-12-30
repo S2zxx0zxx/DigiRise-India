@@ -1,0 +1,106 @@
+# DR-GRIS-DOT-FINAL-001 | coordinated execution ledger
+
+## Original contract
+30-page owner contract, rev 1.0, 31 December 2026 IST; SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5f. Complete text reviewed before source mutation. This ledger is not release acceptance. No production data, secrets, provider account IDs, or private document URLs are copied here.
+
+## CP001: recover (31 Dec 2026)
+- Public MAIN a9830de7721ff41b4b01e33295c1975b9d234f12, PR #19 branch feat/dgris-consent-tracking-001 exact original HEAD 5867c150921a9945cca95f161f358246d3fc70ec.
+- Portal MAIN 9af9defdcfbaf38386bb5dfa88241abaee7ca780, existing PR #3 branch feat/dr-os-v3-finco-workspace advanced to bf581da337a4468cfaa491d88eb4375d1eafc97b. Reuse this newer candidate; no second portal.
+- Actual hosting owner projects and deployed MAINs verified via connected account; both Vercel Hobby, commercial eligibility fails the release condition until compliant hosting is independently configured. Cloudflare Pages project exists on its preview hostname, not verified canonical domain. Cloudflare billing scope denied and canonical DNS ownership unverified; no DNS mutation, no purchase.
+- Browser/CI/provider acceptance remain separate from source correctness. The real cross-role, test-payment, and provider-flow gates are not marked PASS on local simulations.
+- Build coordination: existing public PR #19 contains consent/event bridge; extend in place. Existing portal #3 owns authoritative finance/identity. Gateway is a new minimal intake component only because active static website has no proven lead backend.
+- A private workbook was provisioned in the connected business Google account with 17 logical tabs, headers/protections, and no customer records. Link/ID retained privately; CRM/sync not yet verified.
+
+## Dependency graph
+Build 01–02 recovery and route inventory → Build 03 consent & search + Build 04–05 gateway/canonical lead and projection → Build 06–08 native guest intake, communications and meetings → Build 09 authoritative payment verification. Build 10–11 portal authorization must precede financial activation. Build 12–13 reporting/reliability and Build 14 integrated acceptance/rollback follow verified dependencies. No duplicate dashboards, no forced pushes, no production PII in test fixtures. Keep production disabled until credentials and isolation are proven.
+
+## Build and retained scope
+| Build | Scope | State |
+| --- | --- | --- |
+| 01–02 | Recovery, inventory, account/hosting | IN PROGRESS; hosting commercial gate BLOCKED |
+| 03 | Analytics, consent, search | IN PROGRESS, actual GTM/GA4/Clarity setup not verified |
+| 04–05 | Intake, durable store, CRM/Sheets | IN PROGRESS; workbook exists, provider sync pending |
+| 06 | Customer C01–C05, C08 estimate/checkout | IN PROGRESS |
+| 07 | AUTO-01–10, communication and outbox | IN PROGRESS |
+| 08 | C06–07 chat, consultation and social | IN PROGRESS; booking/chat/phone verification pending |
+| 09 | Server payment, quote/ledger integrity | IN PROGRESS (portal candidate) |
+| 10–11 | Founder/Partner, C09–10 scoped projects/docs | IN PROGRESS; no live auth/rules migration |
+| 12–13 | Reports; failures, privacy, security | IN PROGRESS |
+| 14 | Exact integrated release, rollback and acceptance | BLOCKED by unverified mandatory gates |
+
+LP-01–LP-12, C01–C10, AUTO-01–AUTO-10 remain mandatory; no scope exclusions approved. No additional investment, no real charge/refund/payout, no commercial deployment on a non-entitled plan. Check current provider official docs and account before activation.
+
+## Acceptance rows
+Each row is a release requirement; non-PASS is not approval to merge. Local evidence may support progress but does not replace actual provider/owner/runtime acceptance.
+
+| ID | Gate | Status |
+| --- | --- | --- |
+| TEST-A01 | UI preserved | IN PROGRESS / not release accepted |
+| TEST-A02 | mobile and desktop | IN PROGRESS / not release accepted |
+| TEST-A03 | all retained measurement events | IN PROGRESS / not release accepted |
+| TEST-A04 | no duplicate measurement events | IN PROGRESS / not release accepted |
+| TEST-A05 | consent honored | IN PROGRESS / not release accepted |
+| TEST-A06 | sensitive data excluded | IN PROGRESS / not release accepted |
+| TEST-A07 | service finder | IN PROGRESS / not release accepted |
+| TEST-A08 | pricing correctness | IN PROGRESS / not release accepted |
+| TEST-A09 | cart persistence | IN PROGRESS / not release accepted |
+| TEST-A10 | real forms | IN PROGRESS / not release accepted |
+| TEST-A11 | chat and WhatsApp | IN PROGRESS / not release accepted |
+| TEST-A12 | meeting create/cancel/reschedule | IN PROGRESS / not release accepted |
+| TEST-A13 | durable lead | IN PROGRESS / not release accepted |
+| TEST-A14 | CRM sync | IN PROGRESS / not release accepted |
+| TEST-A15 | duplicate protection | IN PROGRESS / not release accepted |
+| TEST-A16 | founder notification | IN PROGRESS / not release accepted |
+| TEST-A17 | customer acknowledgment | IN PROGRESS / not release accepted |
+| TEST-A18 | follow-up stop | IN PROGRESS / not release accepted |
+| TEST-A19 | server-side price | IN PROGRESS / not release accepted |
+| TEST-A20 | verified test payment | IN PROGRESS / not release accepted |
+| TEST-A21 | payment failure/cancel | IN PROGRESS / not release accepted |
+| TEST-A22 | duplicate webhook | IN PROGRESS / not release accepted |
+| TEST-A23 | guest access isolation | IN PROGRESS / not release accepted |
+| TEST-A24 | secure invoices/documents | IN PROGRESS / not release accepted |
+| TEST-A25 | spam rejected | IN PROGRESS / not release accepted |
+| TEST-A26 | secrets protected | IN PROGRESS / not release accepted |
+| TEST-A27 | failure recovery | IN PROGRESS / not release accepted |
+| TEST-A28 | free-tier quotas | IN PROGRESS / not release accepted |
+| TEST-A29 | founder report accurate | IN PROGRESS / not release accepted |
+| TEST-A30 | deploy/rollback verified | IN PROGRESS / not release accepted |
+| TEST-E01 | complete route/action audit | IN PROGRESS / not release accepted |
+| TEST-E02 | reproducible build | IN PROGRESS / not release accepted |
+| TEST-E03 | dependency/vulnerability review | IN PROGRESS / not release accepted |
+| TEST-E04 | PWA/SEO/redirect compatibility | IN PROGRESS / not release accepted |
+| TEST-E05 | unauthenticated deny | IN PROGRESS / not release accepted |
+| TEST-E06 | cross-partner deny | IN PROGRESS / not release accepted |
+| TEST-E07 | founder allowed | IN PROGRESS / not release accepted |
+| TEST-E08 | revoked identity deny | IN PROGRESS / not release accepted |
+| TEST-E09 | unauthorized financial mutation deny | IN PROGRESS / not release accepted |
+| TEST-E10 | historical data preserved | IN PROGRESS / not release accepted |
+| TEST-E11 | catalog and tenure arithmetic | IN PROGRESS / not release accepted |
+| TEST-E12 | amount/currency mismatch | IN PROGRESS / not release accepted |
+| TEST-E13 | invalid signature | IN PROGRESS / not release accepted |
+| TEST-E14 | out-of-order/refund/settlement reconciliation | IN PROGRESS / not release accepted |
+| TEST-E15 | retry/queue/quota behavior | IN PROGRESS / not release accepted |
+| TEST-E16 | backup restore | IN PROGRESS / not release accepted |
+| TEST-E17 | no private cache | IN PROGRESS / not release accepted |
+| TEST-E18 | consent withdrawal with storage failure | IN PROGRESS / not release accepted |
+| TEST-E19 | no PII or private token in analytics | IN PROGRESS / not release accepted |
+| TEST-E20 | platform entitlement/ownership | IN PROGRESS / not release accepted |
+| TEST-E21 | no unapproved cost | IN PROGRESS / not release accepted |
+| TEST-E22 | real provider configuration | IN PROGRESS / not release accepted |
+| TEST-E23 | deployment health canonical domain | IN PROGRESS / not release accepted |
+| TEST-E24 | final GitHub release proof | IN PROGRESS / not release accepted |
+
+## Platform matrix (account/setup status subject to verification)
+GA4: not verified; GTM: not verified; Clarity: not verified; Search Console: connected surface available but target property not selected; HubSpot: not verified; Tally: not verified; Google Sheets: private 17-tab workbook created; Apps Script: not verified; Brevo: not verified; Calendly: not verified; Calendar: business owner account verified, UTC currently; Looker Studio: not verified; WhatsApp Business: number/profile not verified; Cloudflare Turnstile: entitlement/widget not verified; Razorpay: actual merchant/test integration and entitlement require confirmation; Metricool: connected brand Instagram/YouTube; Tawk.to: not verified; Drive: business owner account and private workbook verified; Docs: approved templates pending; Workers: owner account accessible, no project-specific deployed gateway confirmed, billing permission denied. This list is mutable; only observed facts recorded.
+
+## Final release hold
+Both PRs stay draft until all 54 gates pass or owner specifically approves justified scope exclusions. No live provider secret/account config or payment records in repository. Recheck both MAIN/head SHAs before each authorized fast-forward. Preserve history, plan version, commissions and all signed agreements.
+
+## CP002: coordinated public candidate, 31 Dec 2026 IST
+- Integrated local independent source changes: consent 35d5891 (runtime, 37 configured eligible HTML files, cross-tab and fail-closed storage), intake bcae296/70f811f/8274261/b1a1f7e/1233498 (configured native forms and email fallback), gateway be469ac (D1 lead, consent, contact, audit, durable outbox with real local Miniflare/D1 runtime), root route/privacy PWA changes and CI.
+- Exact combined public candidate default build/TypeScript/npm test: 36/36 passing; 40 HTML artifacts, 1,352 static control occurrences, 0 broken internal href/fragment targets. Synthetic configured build (fake GTM and site key, reserved invalid origin): 36/36 passing, 37 eligible HTML files, 40 HTML artifacts, 1,356 control occurrences, 0 broken internal href/fragment targets. Static occurrence count is NOT button-by-button verified execution.
+- Gateway independent exact fixture: 15/15 Node24 real SQLite transaction tests, 1/1 local workerd/D1 runtime fixture with mocked Turnstile outbound. Production package audit 0 vulnerabilities. No real provider acknowledgments.
+- Portal #3 remote checkpoint 1b8fbb5f0e3d8c8650ded65db9ed8e22db903a0e, tree matched exact local agent candidate b36300e7fb24590ef828d6caf1bb33e0d045280a; 48/48 local Node tests, static contract, npm audit 0 vulnerabilities. Refund/chargeback/commission reconciliation remains staged only. No deployed Firebase rules or production money.
+- Independent browser tests authored; actual local Chromium binary missing and official CDN denied; browser/emulator acceptance not passed. CI candidate includes new synthetic harnesses and gateway job. Do not declare mandatory acceptance from static or mock results.
+- Business account: private 17-tab workbook and three owner-only quote/invoice/receipt draft templates created and read back, no individual client data. Actual integrations disabled until verified authorization. Razorpay connector returned Authentication failed, cloud console required login. Other provider console login and uninstalled connectors remain potential owner steps. Cloudflare project is an existing candidate alternative, no cutover.
+- Remaining: real provider configuration/entitlements, secure canonical cross-repo integration, actual staging lead + CRM/Sheets/notifications, Calendly booked/cancelled/rescheduled, real test payment and merchant eligibility, emulator and migrated identities, device browser and real tracking, production migration/rollback and hosting. No mandatory gate marked PASS solely from source tests. No production deployment, paid service, real financial operation or MAIN merge.

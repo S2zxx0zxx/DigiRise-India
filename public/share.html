@@ -3,38 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <link rel="stylesheet" href="/css/core.css">
-  <title>Sharing...</title>
-  <script>
-    // Minimal share handler for PWA share_target
-    // Reads URL params and redirects to WhatsApp
-    document.addEventListener("DOMContentLoaded", () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const title = urlParams.get('title') || '';
-      const text = urlParams.get('text') || '';
-      const url = urlParams.get('url') || '';
-      
-      const combined = [title, text, url].filter(Boolean).join(" - ");
-      const waUrl = "mailto:digiriseindia@gmail.com?subject=" + encodeURIComponent("Shared via DigiRise") + "&body=" + encodeURIComponent("Hi DigiRise! Check this out: " + combined);
-      
-      window.location.replace(waUrl);
-    });
-  </script>
-<script>if(window.top!==window.self){window.top.location=window.self.location;}</script>
-<style>
-  body {
-    background: #080604;
-    color: #ffffff;
-    font-family: sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    margin: 0;
-  }
-</style>
+  <title>Share with DigiRise India</title>
+  <script src="/js/share.js" defer></script>
+  <style>
+    body { background:#080604;color:#fff;font-family:sans-serif;min-height:100vh;display:grid;place-items:center;margin:0;padding:1rem; }
+    main { max-width:36rem; width:100%; }
+    pre { white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;padding:1rem;border-radius:.75rem; }
+    a { color:#fff; text-decoration:underline; }
+  </style>
 </head>
 <body>
-  <h2>Redirecting to WhatsApp...</h2>
+  <main>
+    <h1>Share with DigiRise</h1>
+    <p>Review your shared content. Nothing is sent until you open your email app and send the draft.</p>
+    <pre id="share-preview" aria-live="polite">No shared content.</pre>
+    <p><a id="share-email" hidden>Prepare email draft</a></p>
+    <p><a href="/">Cancel and return home</a></p>
+  </main>
 </body>
 </html>

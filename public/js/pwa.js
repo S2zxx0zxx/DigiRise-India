@@ -155,17 +155,17 @@
 
   // 4. Service Worker Update Notification
   let newWorker = null;
+  let requestedUpdate = false;
   
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.addEventListener('message', (event) => {
-      if (event.data && event.data.type === 'SW_UPDATED') {
-        showUpdateToast();
-      }
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (requestedUpdate) { requestedUpdate = false; window.location.reload(); }
     });
     
     // Register SW
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js').then(reg => {
+        if (reg.waiting && navigator.serviceWorker.controller) { newWorker=reg.waiting;showUpdateToast(); }
         reg.addEventListener('updatefound', () => {
           newWorker = reg.installing;
           newWorker.addEventListener('statechange', () => {
@@ -187,8 +187,11 @@
     document.body.appendChild(t);
     
     document.getElementById('pwa-refresh-btn').addEventListener('click', () => {
-      if (newWorker) newWorker.postMessage({ type: 'SKIP_WAITING' });
-      window.location.reload();
+      if (!newWorker || requestedUpdate) return;
+      const draft=Array.from(document.querySelectorAll('form input:not([type=hidden]):not([type=checkbox]):not([type=radio]), form textarea')).some(el=>el.value.trim());
+      if(draft){t.querySelector('span').textContent='Finish your open request before updating.';return;}
+      requestedUpdate=true;newWorker.postMessage({type:'SKIP_WAITING'});t.querySelector('span').textContent='Applying update…';
+      setTimeout(()=>{if(requestedUpdate){requestedUpdate=false;t.querySelector('span').textContent='Update waiting. Reopen later.';}},8000);
     });
   }
 

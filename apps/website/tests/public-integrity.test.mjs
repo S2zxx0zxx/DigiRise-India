@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {reconcileHtml} from "../scripts/public-integrity.mjs";
+test("old nested navigation reaches existing deployed surfaces",()=>{
+ const s='<html><head></head><body><a href="blog/">Blog</a><a href="#industries">Services</a><a href="https://digiriseindia.tech/#packages">Plans</a><a href="#projects">Work</a><a href="#ai-tools">Tools</a><a href="#roi-calc">ROI</a><a href="#audit">Audit</a><a href="#faq">FAQ</a></body></html>';
+ const out=reconcileHtml(s,"locations/kolkata/index.html");
+ for (const href of ["/blog/","/#services","/pricing/","/#showcase","/tools/","/tools/roi-calculator/","/leads/","/#faq"]) assert.ok(out.includes('href="'+href+'"'),href);
+ assert.match(out,/https:\/\/www\.digiriseindia\.tech\/locations\/kolkata\//);
+});
+test("actual local anchors preserved, private-ish fallback excluded from index",()=>{
+ const s='<head></head><section id="faq"></section><a href="#faq">FAQ</a>';
+ assert.match(reconcileHtml(s,"leads/index.html"),/href="#faq"/);
+ assert.match(reconcileHtml(s,"leads/index.html"),/noindex, nofollow/);
+ assert.doesNotMatch(reconcileHtml(s,"leads/index.html"),/rel="canonical"/);
+});
+test("canonical host normalizes existing tag with no duplicate and metadata is honest",()=>{
+ const out=reconcileHtml('<head><link rel="canonical" href="https://digiriseindia.tech/tools/roi-calculator/"></head>',"tools/roi-calculator/index.html");
+ assert.equal((out.match(/rel="canonical"/g)||[]).length,1);
+ assert.match(out,/www\.digiriseindia\.tech/);assert.match(out,/name="description"/);
+});

@@ -12,7 +12,7 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
-export const metadata:Metadata={metadataBase:new URL("https://digiriseindia.tech"),title:"DigiRise India — Digital Marketing & Creative Technology",description:"Explore DigiRise India’s digital marketing, website design, branding, media and automation services.",alternates:{canonical:"/"},robots:{index:true,follow:true},manifest:"/manifest.json",icons:{icon:"/favicon.ico",apple:"/apple-touch-icon.png"},verification:{google:["E55uxLWY1552mjGw4SzivpjF9bYDzYVMz3eFCwSnVDg","_hKaxPeFP2VKpw8nCvNfLaufkKA2iJ0K47lh8BPgrGo"]},openGraph:{type:"website",siteName:"DigiRise India",url:"/",images:["/og-image.png"]},twitter:{card:"summary_large_image",images:["/og-image.png"]}};
+export const metadata:Metadata={metadataBase:new URL("https://www.digiriseindia.tech"),title:"DigiRise India — Digital Marketing & Creative Technology",description:"Explore DigiRise India’s digital marketing, website design, branding, media and automation services.",alternates:{canonical:"/"},robots:{index:true,follow:true},manifest:"/manifest.json",icons:{icon:"/favicon.ico",apple:"/apple-touch-icon.png"},verification:{google:["E55uxLWY1552mjGw4SzivpjF9bYDzYVMz3eFCwSnVDg","_hKaxPeFP2VKpw8nCvNfLaufkKA2iJ0K47lh8BPgrGo"]},openGraph:{type:"website",siteName:"DigiRise India",url:"/",images:["/og-image.png"]},twitter:{card:"summary_large_image",images:["/og-image.png"]}};
 export default function NextoLayout({
   children,
 }: {

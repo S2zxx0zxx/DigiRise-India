@@ -1,0 +1,10 @@
+export const NOTICE_VERSION:'DR-LEADS-001';
+export type IntakeConfig={origin:string;siteKey:string};
+export type IntakeFields={kind:'project'|'contact'|'audit'|'plan'|'cart'|'quotation'|'consultation'|'partner'|'feedback';name:string;email:string;company?:string;website?:string;phone?:string;budget?:string;message?:string;planId?:string;tenure?:number;wings?:string[];serviceIds?:string[];marketingConsent?:boolean};
+export type Accepted={reference:string;status:'accepted'};
+export function validIntakeConfig(origin?:string,siteKey?:string):IntakeConfig|null;
+export function normalizeIntake(fields:IntakeFields):IntakeFields&{noticeVersion:string};
+export function createIntakeSession(options?:{makeKey?:()=>string;fetchImpl?:typeof fetch}):{submit(config:IntakeConfig|null,payload:IntakeFields,token:string):Promise<Accepted>};
+export const sharedIntakeSession:ReturnType<typeof createIntakeSession>;
+export type Widget={render(container:HTMLElement,options:Record<string,unknown>):string;reset(id:string):void;remove(id:string):void};
+export function loadChallenge():Promise<Widget>;
