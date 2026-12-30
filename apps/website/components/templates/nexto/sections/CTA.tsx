@@ -1,16 +1,7 @@
-
-"use client";
-import {useEffect,useState,type FormEvent} from "react";
-import {wings,inquiryHref} from "@/lib/public-content";
 import {ChromeRibbon} from "./Visuals";
+import InquiryForm from "./InquiryForm";
 export default function CTA(){
- const [selected,setSelected]=useState<string[]>([]);
- const [ready,setReady]=useState(false);
- const [preparedHref,setPreparedHref]=useState("");
- useEffect(()=>setReady(true),[]);
- function toggle(wing:string){setPreparedHref("");setSelected(prev=>prev.includes(wing)?prev.filter(v=>v!==wing):[...prev,wing]);}
- function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();const data=new FormData(event.currentTarget);const message=["Name: "+String(data.get("name")||""),"Email: "+String(data.get("email")||""),"Interested in: "+(selected.join(", ")||"Not decided"),"Budget: "+String(data.get("budget")||"Not decided"),"Project: "+String(data.get("message")||"")].join("\n");setPreparedHref(inquiryHref({subject:"DigiRise project inquiry",message}));}
  return <section className="nexto-section premium-contact-section" id="contact"><div className="nexto-wrap"><div className="premium-contact"><div className="premium-contact-art"><ChromeRibbon id="contact"/></div><div className="premium-contact-copy"><span className="premium-kicker">LET'S BUILD · 07</span><h2>Let's create<br/>something <em>great.</em></h2><p>Tell us what you want to build. We can discuss your requirements, scope, availability and a suitable quote.</p><a href="mailto:digiriseindia@gmail.com?subject=DigiRise%20project%20inquiry" className="nexto-pill-light">Start a project by email ↗</a><a href="mailto:digiriseindia@gmail.com" className="premium-contact-email">digiriseindia@gmail.com</a><a href="/leads/" className="premium-contact-email">Prepare an audit inquiry ↗</a></div>
- <form className="premium-inquiry-form" method="post" onChange={()=>setPreparedHref("")} onSubmit={submit}><h3>Tell us about your project</h3><div className="premium-form-grid"><label>Your name<input name="name" disabled={!ready} required autoComplete="name" maxLength={100} placeholder="Your name"/></label><label>Your email<input type="email" name="email" disabled={!ready} required autoComplete="email" maxLength={180} placeholder="you@example.com"/></label></div><fieldset><legend>I'm interested in</legend><div className="premium-chips">{wings.map(w=><button type="button" disabled={!ready} aria-pressed={selected.includes(w.title)} onClick={()=>toggle(w.title)} key={w.title}>{w.title}</button>)}</div></fieldset><label>Estimated budget <span>(optional)</span><input name="budget" disabled={!ready} maxLength={100} placeholder="Amount and currency, or undecided"/></label><label>Project requirements<textarea name="message" disabled={!ready} required maxLength={1500} rows={3} placeholder="Tell us what you have in mind"/></label><button type="submit" disabled={!ready} className="premium-submit">Prepare project email <span aria-hidden="true">↗</span></button><p className="premium-form-note" role="status">{preparedHref?"Your inquiry has not been submitted. Open the draft, review it and send it in your email app.":"Prepare an email draft locally. Nothing is sent or stored by this form."}</p>{preparedHref&&<a className="premium-draft-link" href={preparedHref}>Open email draft <span aria-hidden="true">↗</span></a>}</form>
+ <InquiryForm/>
  </div></div></section>
 }

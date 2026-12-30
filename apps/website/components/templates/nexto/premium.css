@@ -182,3 +182,6 @@
 @media(max-width:1000px){.premium-discovery-grid{grid-template-columns:1fr 1fr}.premium-service-column:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}.premium-wing-copy{padding-top:100px}}
 @media(max-width:767px){.premium-hero-visual{margin-top:20px;height:clamp(220px,62vw,340px);max-height:none}.premium-hero-visual>.premium-ribbon{width:100%;height:100%;transform:rotate(-6deg)}.premium-wing-copy{padding-top:88px}.premium-wing-art{width:112px;top:10px}.premium-discovery-grid{grid-template-columns:1fr}.premium-service-column:last-child{grid-column:auto;display:flex}.premium-footer .nexto-wrap>div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.premium-footer .nexto-wrap>div:nth-child(2)>div:first-child{grid-column:1/-1}}
 @media(max-width:520px){.premium-wing-copy{padding-top:92px}.premium-hero-note{line-height:1.4}.premium-hero-visual{height:clamp(200px,62vw,270px)}.premium-glass-note{right:0;bottom:0}.premium-footer .nexto-wrap>div:nth-child(2)>div:last-child{grid-column:1/-1}}
+
+/* Local SVGs preserve the exact artwork aspect ratios after extraction. */
+.premium-ribbon,.premium-world{object-fit:contain}.premium-case-art{object-fit:cover}.premium-wing-art{object-fit:contain}

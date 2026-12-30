@@ -51,6 +51,10 @@ async def main():
             assert await page.locator(".premium-case-art").count() == 4
             assert await page.locator(".premium-process-list li").count() == 5
             assert await page.locator(".premium-world").count() == 1
+            for art in await page.locator("img[src^=\'/assets/premium/\']").all():
+                await art.scroll_into_view_if_needed()
+                await art.evaluate("(img)=>img.decode()")
+                assert await art.evaluate("(img)=>img.complete && img.naturalWidth>0")
             await page.get_by_role("button",name="Technology",exact=True).click()
             assert await page.get_by_role("button",name="Technology",exact=True).get_attribute("aria-pressed") == "true"
             await page.get_by_role("button",name="Technology",exact=True).click()
