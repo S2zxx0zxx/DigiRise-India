@@ -97,15 +97,26 @@ async def main():
             await page.locator('input[name="tenure"][value="1"]').check()
             await page.locator("#allocation-plan").select_option("max")
             assert "₹1,60,000" in await page.locator(".drp-invest-price").inner_text()
-            await page.locator("#service-wing").select_option("Automation")
+            await page.get_by_role("button",name="Automation 10",exact=True).click()
             assert await page.locator(".drp-service").count()==10
             await page.locator("#service-search").fill("chatbot")
             assert await page.locator(".drp-service").count()==1
             await page.get_by_role("button",name="Add Website AI Chatbot",exact=True).click()
             assert "₹25,000" in await page.locator(".drp-quote").inner_text()
-            assert (await page.get_by_role("link",name="Request custom quote").get_attribute("href")).startswith("mailto:digiriseindia@gmail.com?")
+            await page.get_by_role("button",name="View cart 1",exact=True).click()
+            assert await page.get_by_role("dialog",name="Service cart (1)").is_visible()
+            proposal=await page.get_by_role("link",name="Request custom quote").get_attribute("href")
+            assert "Website AI Chatbot" in parse_qs(urlsplit(proposal).query)["body"][0]
+            assert "One-time / per-unit starting subtotal: ₹25,000" in parse_qs(urlsplit(proposal).query)["body"][0]
+            await page.get_by_role("button",name="Close cart").click()
+            await page.reload(wait_until="networkidle")
+            await page.get_by_role("button",name="View cart 1",exact=True).click()
+            assert await page.get_by_role("dialog",name="Service cart (1)").is_visible()
+            await page.get_by_role("button",name="Remove selected Website AI Chatbot").click()
+            assert await page.get_by_text("Your cart is empty",exact=True).is_visible()
+            await page.get_by_role("button",name="Close cart").click()
             await page.locator("#service-search").fill("")
-            await page.locator("#service-wing").select_option("All")
+            await page.get_by_role("button",name="All services 60",exact=True).click()
             await page.locator("#allocation-plan").select_option("essentials")
             assert "₹8,999" in await page.locator(".drp-invest-price").inner_text()
             assert "Growth" in await page.locator("#selection-heading").inner_text()
@@ -120,7 +131,7 @@ async def main():
                     assert await tab.get_attribute("aria-selected")=="true"
                     await page.locator(".drp-space-tabs .drp-plan-panel[data-current=true] .drp-plan").wait_for(state="visible")
                     assert await page.locator(".drp-plan:visible").count()==1, await page.locator(".drp-plan:visible").evaluate_all("(cards)=>cards.map(c=>c.outerHTML.slice(0,250))")
-                    assert price in await page.locator(".drp-plan:visible .drp-price").inner_text()
+                    assert price in await page.locator(".drp-plan:visible > .drp-price-stack .drp-payable").inner_text()
                     assert name in await page.locator("#selection-heading").inner_text()
                     assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 await tabs.get_by_role("tab",name="Foundation",exact=True).press("ArrowRight")
@@ -142,7 +153,7 @@ async def main():
             assert "₹19,20,000" in await page.locator(".drp-summary .drp-original-total").inner_text()
             assert "₹3,45,600" in await page.locator(".drp-summary .drp-savings").inner_text()
             assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
-            assert await page.locator(".drp-plan:visible .drp-price-stack").evaluate_all("(nodes)=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)")
+            assert await page.locator(".drp-plan:visible .drp-price-stack:visible").evaluate_all("(nodes)=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)")
             await page.evaluate("window.scrollTo(0,0)")
             await page.screenshot(path=str(DIR/f"pricing-annual-{width}.png"),full_page=True,animations="disabled")
             await page.locator('input[name="tenure"][value="1"]').check()
