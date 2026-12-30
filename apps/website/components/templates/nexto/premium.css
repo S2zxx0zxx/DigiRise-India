@@ -185,3 +185,7 @@
 
 /* Local SVGs preserve the exact artwork aspect ratios after extraction. */
 .premium-ribbon,.premium-world{object-fit:contain}.premium-case-art{object-fit:cover}.premium-wing-art{object-fit:contain}
+
+/* Restore the original Nexto hero appearance without changing any premium section. */
+.nexto-premium main > section.aurora-glow{background:#f5f5f5}
+.nexto-premium main > section.aurora-glow .nexto-pill-dark{min-height:44px}
