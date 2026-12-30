@@ -235,3 +235,5 @@
 .guest-request-form input:not([type=checkbox]),.guest-request-form textarea{width:100%;box-sizing:border-box;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;padding:10px;font:inherit}
 .guest-quote-dialog .guest-request-form{padding:16px;max-height:80dvh;overflow:auto}
 .guest-request-form input:disabled,.guest-request-form textarea:disabled{opacity:.8}
+
+.drp-final .dr-communication{max-width:550px;color:inherit}

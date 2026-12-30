@@ -1,0 +1,52 @@
+"""Synthetic opt-in chat and native consultation smoke. No real provider contact.
+Build with explicit synthetic verified inputs from DR-GRIS-COMMUNICATION-001.
+Serve release on 127.0.0.1:8765, run python tests/communication_browser.py.
+Never run this against production/provider configuration.
+"""
+import asyncio
+from playwright.async_api import async_playwright, expect
+
+ROOT="http://127.0.0.1:8765"
+CHAT="https://tawk.to/chat/0123456789abcdef01234567/default?layout=modern"
+BOOKING="https://calendly.com/synthetic-owner/discovery"
+WA="https://wa.me/12025550123"
+
+async def main():
+    async with async_playwright() as p:
+        browser=await p.chromium.launch()
+        for width in [360,390,768,1024,1440]:
+            context=await browser.new_context(viewport={"width":width,"height":900},service_workers="block")
+            requested=[]
+            async def mock_chat(route):
+                assert route.request.url==CHAT,"Unexpected provider URL"
+                requested.append(route.request.url)
+                await route.fulfill(body="<html><body>Synthetic provider chat fixture</body></html>",content_type="text/html")
+            await context.route("https://tawk.to/**",mock_chat)
+            await context.route("https://wa.me/**",lambda route:route.abort())
+            await context.route("https://calendly.com/**",lambda route:route.abort())
+            page=await context.new_page()
+            for surface in ["/","/pricing/"]:
+                await page.goto(ROOT+surface,wait_until="domcontentloaded")
+                group=page.get_by_role("group",name="Ways to connect")
+                await expect(group).to_be_visible()
+                count=len(requested)
+                await expect(group.locator("iframe")).to_have_count(0)
+                await expect(group.get_by_role("link",name="Message on WhatsApp")).to_have_attribute("href",__import__('re').compile("^"+WA+r"\?text="))
+                await expect(group.get_by_role("link",name="Check consultation availability")).to_have_attribute("href",BOOKING)
+                assert len(requested)==count
+                await group.get_by_role("button",name="Open chat through tawk.to").click()
+                await expect(group.frame_locator("iframe").get_by_text("Synthetic provider chat fixture")).to_be_visible()
+                assert requested[count:]==[CHAT]
+                await expect(group.locator("iframe")).to_have_attribute("referrerpolicy","no-referrer")
+                await expect(group.get_by_role("link",name="Open chat in a new window")).to_have_attribute("href",CHAT)
+                await group.get_by_role("button",name="Close chat").click()
+                await expect(group.locator("iframe")).to_have_count(0)
+                await group.get_by_role("button",name="Request a consultation").click()
+                await expect(group.get_by_text("does not reserve a time",exact=False)).to_be_visible()
+                await expect(group.get_by_role("button",name="Send request")).to_be_visible()
+                assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            print(f"PASS local synthetic contact interactions {width}px (no real provider traffic)",flush=True)
+            await context.close()
+        await browser.close()
+if __name__=="__main__":
+    asyncio.run(main())

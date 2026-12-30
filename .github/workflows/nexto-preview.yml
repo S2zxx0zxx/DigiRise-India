@@ -77,6 +77,12 @@ jobs:
       NEXT_PUBLIC_DR_GTM_ID: GTM-TEST123
       NEXT_PUBLIC_DR_API_ORIGIN: https://api.example.invalid
       NEXT_PUBLIC_DR_TURNSTILE_SITE_KEY: synthetic_test_key
+      NEXT_PUBLIC_DR_TAWK_VERIFIED: '1'
+      NEXT_PUBLIC_DR_TAWK_CHAT_URL: https://tawk.to/chat/0123456789abcdef01234567/default?layout=modern
+      NEXT_PUBLIC_DR_WHATSAPP_VERIFIED: '1'
+      NEXT_PUBLIC_DR_WHATSAPP_NUMBER: '12025550123'
+      NEXT_PUBLIC_DR_CALENDLY_VERIFIED: '1'
+      NEXT_PUBLIC_DR_CALENDLY_EVENT_URL: https://calendly.com/synthetic-owner/discovery
     defaults:
       run:
         working-directory: apps/website
@@ -102,4 +108,5 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           python tests/intake_browser.py --configured
           python tests/measurement_browser.py
+          python tests/communication_browser.py
           python tests/route-inventory.py

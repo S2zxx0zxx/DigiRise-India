@@ -198,3 +198,18 @@
 .guest-security-check{max-width:100%;overflow:auto}
 .guest-consent input[type="checkbox"]{width:auto!important;height:auto!important;margin-right:8px;accent-color:#767676}
 .premium-inquiry-form .guest-consent span{display:flex;align-items:center;font-size:inherit}
+
+/* Public contact options reuse existing typography and content flow. Provider frame never mounts before opt-in. */
+.dr-communication{display:grid;gap:4px;min-width:0;width:100%;max-width:100%}
+.dr-communication-link{display:block;width:fit-content;max-width:100%;min-height:44px;box-sizing:border-box;padding:10px 0;color:inherit;background:none;border:0;cursor:pointer;font:inherit;font-size:14px;text-align:left;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}
+.dr-communication-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.dr-communication-frame{display:block;background:#fff;border:1px solid #8b8b8b;border-radius:12px;width:100%;max-width:100%;height:min(540px,65vh);min-height:260px;box-sizing:border-box}
+.dr-communication .dr-communication-note{margin:4px 0 8px;font-size:13px;line-height:1.5;color:inherit}
+.dr-communication [hidden]{display:none!important}
+.dr-communication .guest-request-form{display:grid;gap:12px;padding:10px 0;max-width:100%;min-width:0}
+.dr-communication .guest-request-form fieldset{border:0;padding:0;min-width:0;display:grid;gap:8px}
+.dr-communication .guest-request-form label{display:grid;font-size:.9rem;gap:5px}
+.dr-communication .guest-request-form input:not([type=checkbox]),.dr-communication .guest-request-form textarea{width:100%;box-sizing:border-box;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;padding:10px;font:inherit}
+.dr-communication .guest-request-form p{font-size:14px;margin:4px 0}
+.premium-contact-copy .dr-communication .guest-request-form .drp-button{padding:12px;border:1px solid currentColor;background:none;color:inherit;border-radius:12px;min-height:44px;cursor:pointer}
+.dr-communication-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

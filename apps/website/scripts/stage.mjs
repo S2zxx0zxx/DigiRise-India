@@ -2,6 +2,7 @@ import {cp,rm,readdir,readFile,writeFile,mkdir} from "node:fs/promises";
 import {resolve,relative} from "node:path";
 import {createHash} from "node:crypto";
 import {validIntakeConfig} from "../../../public/js/dr-intake.mjs";
+import {communicationConfig} from "../lib/communication.mjs";
 import {reconcileLegacyPricing} from "./legacy-pricing.mjs";
 import {stageLegacyMeasurement,releaseFiles} from "./stage-measurement.mjs";
 import {reconcilePublicIntegrity} from "./public-integrity.mjs";
@@ -12,7 +13,10 @@ const intakeConfig=validIntakeConfig(process.env.NEXT_PUBLIC_DR_API_ORIGIN,proce
 if((process.env.NEXT_PUBLIC_DR_API_ORIGIN||process.env.NEXT_PUBLIC_DR_TURNSTILE_SITE_KEY)&&!intakeConfig)throw Error("Intake requires an HTTPS origin and Turnstile site key");
 const intakeScript=intakeConfig?" https://challenges.cloudflare.com":"";
 const intakeConnect=intakeConfig?" "+intakeConfig.origin+intakeScript:"";
-const intakeFrame=intakeConfig?"; frame-src https://challenges.cloudflare.com":"";
+const communication=communicationConfig({tawkVerified:process.env.NEXT_PUBLIC_DR_TAWK_VERIFIED,tawkChatUrl:process.env.NEXT_PUBLIC_DR_TAWK_CHAT_URL,whatsappVerified:process.env.NEXT_PUBLIC_DR_WHATSAPP_VERIFIED,whatsappNumber:process.env.NEXT_PUBLIC_DR_WHATSAPP_NUMBER,calendlyVerified:process.env.NEXT_PUBLIC_DR_CALENDLY_VERIFIED,calendlyEventUrl:process.env.NEXT_PUBLIC_DR_CALENDLY_EVENT_URL});
+for(const [flag,value] of [["NEXT_PUBLIC_DR_TAWK_VERIFIED",communication.tawk],["NEXT_PUBLIC_DR_WHATSAPP_VERIFIED",communication.whatsapp],["NEXT_PUBLIC_DR_CALENDLY_VERIFIED",communication.calendly]])if(process.env[flag]==="1"&&!value)throw Error("Invalid verified communication configuration: "+flag);
+const frameHosts=[...(intakeConfig?["https://challenges.cloudflare.com"]:[]),...(communication.tawk?["https://tawk.to"]:[])];
+const publicFrames=frameHosts.length?"; frame-src "+frameHosts.join(" "):"";
 const index=resolve(target,"index.html");let home=await readFile(index,"utf8");
 if(!home.includes("DigiRise")||!home.includes("nexto-section")||home.includes("css/redesign.css"))throw Error("Nexto cutover missing");
 function secureHtml(home){
@@ -20,7 +24,7 @@ const hashes=[...new Set([...home.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script
 const measurement=/^GTM-[A-Z0-9]{4,16}$/.test(process.env.NEXT_PUBLIC_DR_GTM_ID||"");
 const scripts=measurement?" https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms":"";
 const connections=measurement?" https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.clarity.ms https://clarity.ms":"";
-const csp=["default-src 'self'","script-src 'self' "+hashes.join(" ")+scripts+intakeScript,"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' https://fonts.gstatic.com","img-src 'self' data:"+connections,"connect-src 'self'"+connections+intakeConnect,"object-src 'none'","base-uri 'self'","form-action 'self'"].join("; ")+intakeFrame;
+const csp=["default-src 'self'","script-src 'self' "+hashes.join(" ")+scripts+intakeScript,"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' https://fonts.gstatic.com","img-src 'self' data:"+connections,"connect-src 'self'"+connections+intakeConnect,"object-src 'none'","base-uri 'self'","form-action 'self'"].join("; ")+publicFrames;
 if(!home.includes("<head>"))throw Error("Cannot insert CSP into static head");
 // Keep the character encoding within the first 1024 bytes, before the CSP hash list.
 const charset=home.match(/<meta\s+charset=["'][^"']+["']\s*\/?\s*>/i);

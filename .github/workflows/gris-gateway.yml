@@ -24,5 +24,5 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run test:runtime
-      - run: node --test ../../integrations/google-apps-script/projection.test.mjs
+      - run: node --test ../../integrations/google-apps-script/*.test.mjs
       - run: npm audit --omit=dev --audit-level=high

@@ -16,7 +16,7 @@ const routeGroups = {
 };
 const routes = new Map(Object.entries(routeGroups).flatMap(([page,paths])=>paths.map(path=>[path,page])));
 const allowReplay = new Set(["blog","portfolio","comparison","glossary","industries","locations","partner"]);
-const plainEvents = new Set(["dr_page_view","dr_contact_click","dr_email_click","dr_whatsapp_click","dr_phone_click","dr_form_start","dr_email_draft_prepared","dr_quote_intent","dr_plan_selected","dr_tenure_selected","dr_service_filter","dr_scroll","dr_service_viewed","dr_service_details_opened","dr_portfolio_viewed","dr_faq_opened","dr_pricing_viewed","dr_plan_compared","dr_pricing_calculated","dr_resource_download","dr_chat_intent"]);
+const plainEvents = new Set(["dr_page_view","dr_contact_click","dr_email_click","dr_whatsapp_click","dr_phone_click","dr_form_start","dr_email_draft_prepared","dr_quote_intent","dr_plan_selected","dr_tenure_selected","dr_service_filter","dr_scroll","dr_service_viewed","dr_service_details_opened","dr_portfolio_viewed","dr_faq_opened","dr_pricing_viewed","dr_plan_compared","dr_pricing_calculated","dr_resource_download","dr_chat_intent","dr_consultation_intent"]);
 const cartEvents = new Set(["add_to_cart","remove_from_cart","view_cart","dr_cart_updated"]);
 const validId = value => typeof value === "string" && /^(?:s[1-6]-[1-9][0-9]?|foundation|growth|scale|max|essentials)$/.test(value);
 const validCategory = value => ["all","digital","technology","automation","intelligence","media","partners"].includes(value);
