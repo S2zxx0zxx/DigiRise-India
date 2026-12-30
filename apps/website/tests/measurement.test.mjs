@@ -96,3 +96,33 @@ test("stage injects configured measurement into every eligible legacy HTML and n
   assert.match(lead,/script-src[^;]+www\.googletagmanager\.com/);
  }finally{await rm(target,{recursive:true,force:true})}
 });
+
+test("dataLayer events explicitly clear stale optional attribution and ecommerce",()=>{
+ globalThis.window={dataLayer:[],location:new URL("https://www.digiriseindia.tech/pricing/?utm_source=google&utm_medium=organic&utm_campaign=pricing")};
+ try{
+  setMeasurementActive(true,measurementContext(window.location));
+  track("dr_plan_selected",{id:"growth",months:6,category:"digital"});
+  track("dr_scroll",{depth:25});
+  const first=window.dataLayer.find(x=>x.event==="dr_plan_selected");
+  const second=window.dataLayer.find(x=>x.event==="dr_scroll");
+  assert.equal(first.dr_item_id,"growth");
+  assert.equal(first.dr_months,6);
+  assert.equal(second.dr_item_id,null);
+  assert.equal(second.dr_months,null);
+  assert.equal(second.dr_category,null);
+  assert.equal(second.dr_scroll_depth,25);
+  assert.equal(second.dr_utm_source,"google");
+  track("add_to_cart",{items:[{id:"growth",price:100,unit:"month"}]});
+  window.location=new URL("https://www.digiriseindia.tech/pricing/");
+  setMeasurementActive(true,measurementContext(window.location));
+  track("dr_faq_opened");
+  const last=window.dataLayer.at(-1);
+  assert.equal(last.event,"dr_faq_opened");
+  assert.equal(last.dr_utm_source,null);
+  assert.equal(last.dr_utm_medium,null);
+  assert.equal(last.dr_utm_campaign,null);
+  assert.equal(last.dr_scroll_depth,null);
+  assert.equal(last.ecommerce,null);
+  assert.equal(last.dr_page_location,"https://www.digiriseindia.tech/pricing/");
+ }finally{delete globalThis.window;setMeasurementActive(false)}
+});

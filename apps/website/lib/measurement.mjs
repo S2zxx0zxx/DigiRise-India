@@ -92,6 +92,13 @@ export function track(event,details={}){
     if(once.has(key))return;
     once.add(key);
   }
-  if(payload.ecommerce) window.dataLayer.push({ecommerce:null});
+  // GTM dataLayer v2 persists values between events. Clear every reviewed
+  // optional field explicitly so an unrelated event cannot inherit a prior
+  // item/category/campaign or cart payload. Keep the strict buildEvent API.
+  for(const key of ["dr_page","dr_page_location","dr_item_id","dr_category","dr_months","dr_scroll_depth","dr_utm_source","dr_utm_medium","dr_utm_campaign"]){
+    if(!Object.hasOwn(payload,key))payload[key]=null;
+  }
+  if(payload.ecommerce)window.dataLayer.push({ecommerce:null});
+  else payload.ecommerce=null;
   window.dataLayer.push(payload);
 }
