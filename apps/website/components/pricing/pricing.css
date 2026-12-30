@@ -11,3 +11,6 @@
 
 /* Mobile layout is identical before and after hydration; controls never shift the first paint. */
 @media(max-width:700px){.drp .drp-grid .drp-plan[data-selected=false]{display:none}.drp .drp-grid .drp-plan[data-selected=true]{display:flex}.drp .drp-table-wrap{display:none}.drp .drp-mobile-detail{display:block}}
+
+/* Contain intrinsic table widths in the no-script comparison fallback. */
+.drp-compare{grid-template-columns:minmax(0,1fr)}.drp-compare details,.drp-table-wrap{min-width:0;max-width:100%}.drp-table-wrap{width:100%;overflow-x:auto}.drp-grid{min-width:0}.drp-tenure>div{flex-wrap:wrap;justify-content:center}.drp-nav-inner>*{min-width:0}

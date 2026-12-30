@@ -117,7 +117,7 @@ async def main():
         await page.goto(ROOT+"/pricing/")
         assert await page.locator(".drp-plan:visible").count()==4
         assert await page.get_by_role("link",name="Request Max",exact=True).is_visible()
-        assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), await page.evaluate("({width:innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll(\'body *\')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])})")
         await context.close()
         # The new inquiry form prepares a local draft; it never sends a network request.
         context=await browser.new_context(service_workers="block")
