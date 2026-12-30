@@ -79,15 +79,15 @@ async def main():
             await page.screenshot(path=str(DIR/f"digirise-{width}.png"),full_page=True,animations="disabled")
             reports.append({"width":width,"anchors":len(set(anchors)),"local_links":len(set(local)),"errors":errors,"failures":failures})
             await page.goto(ROOT+"/pricing/",wait_until="networkidle")
-            assert await page.locator(".drp-plan").count()==4
+            assert await page.locator(".drp-grid .drp-plan").count()==4
             assert await page.locator(".drp-service").count()==12
             await page.get_by_role("button",name="Show more services").click()
             assert await page.locator(".drp-service").count()==24
             assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
             await page.locator('input[name="tenure"][value="6"]').check()
-            assert "₹3,00,000" in await page.locator(".drp-summary").inner_text()
+            assert "₹2,99,994" in await page.locator(".drp-summary").inner_text()
             await page.locator("#allocation-plan").select_option("max")
-            assert "₹1,10,000" in await page.locator(".drp-invest-price").inner_text()
+            assert "₹1,60,000" in await page.locator(".drp-invest-price").inner_text()
             await page.locator("#service-wing").select_option("Automation")
             assert await page.locator(".drp-service").count()==10
             await page.locator("#service-search").fill("chatbot")
@@ -105,7 +105,7 @@ async def main():
                 assert await tabs.is_visible()
                 assert await tabs.get_by_role("tab").count()==4
                 assert await page.locator(".drp-plan:visible").count()==1
-                for name,price in [("Max","₹1,10,000"),("Scale","₹75,000"),("Growth","₹50,000"),("Foundation","₹25,000")]:
+                for name,price in [("Max","₹1,60,000"),("Scale","₹74,999"),("Growth","₹49,999"),("Foundation","₹24,999")]:
                     tab=tabs.get_by_role("tab",name=name,exact=True)
                     await tab.click()
                     assert await tab.get_attribute("aria-selected")=="true"
@@ -120,8 +120,8 @@ async def main():
             else:
                 assert await page.locator(".drp-plan:visible").count()==4
                 await page.get_by_role("button",name="Select Foundation",exact=True).click()
-            await page.locator(".drp-essentials summary").click()
-            assert await page.locator(".drp-essentials").get_by_text("₹8,999 / month",exact=True).is_visible()
+            await page.locator(".drp-essentials:visible summary").click()
+            assert await page.locator(".drp-essentials:visible").get_by_text("₹8,999 / month",exact=True).is_visible()
             assert not errors, errors
             assert not failures, failures
             await page.evaluate("window.scrollTo(0,0)")

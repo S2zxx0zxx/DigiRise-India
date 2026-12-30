@@ -13,7 +13,7 @@
     {
       "id": "foundation",
       "name": "Foundation",
-      "price": 25000,
+      "price": 24999,
       "tag": "Build your presence",
       "desc": "For local brands and businesses establishing a consistent digital presence.",
       "features": [
@@ -27,7 +27,7 @@
         9000,
         4000,
         0,
-        4000,
+        3999,
         8000,
         0
       ]
@@ -35,7 +35,7 @@
     {
       "id": "growth",
       "name": "Growth",
-      "price": 50000,
+      "price": 49999,
       "tag": "Recommended for growing brands",
       "desc": "For established businesses ready for connected marketing, technology and automation.",
       "features": [
@@ -49,7 +49,7 @@
         18000,
         6000,
         6000,
-        8000,
+        7999,
         12000,
         0
       ]
@@ -57,7 +57,7 @@
     {
       "id": "scale",
       "name": "Scale",
-      "price": 75000,
+      "price": 74999,
       "tag": "Expand across channels",
       "desc": "For e-commerce and high-growth businesses requiring coordinated execution.",
       "features": [
@@ -71,7 +71,7 @@
         25000,
         10000,
         10000,
-        10000,
+        9999,
         18000,
         2000
       ]
@@ -79,7 +79,7 @@
     {
       "id": "max",
       "name": "Max",
-      "price": 110000,
+      "price": 160000,
       "tag": "Integrated growth partnership",
       "desc": "For premium brands needing an integrated digital, technical and AI strategy.",
       "features": [
@@ -90,12 +90,12 @@
         "4 existing workflows · weekly strategic review"
       ],
       "allocation": [
-        35000,
-        15000,
-        17000,
-        15000,
+        50000,
+        22000,
         25000,
-        3000
+        22000,
+        36000,
+        5000
       ]
     }
   ],
