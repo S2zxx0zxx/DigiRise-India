@@ -91,10 +91,28 @@ async function saveCalendar(db,entry,key,now){
   return stored.request_fingerprint===fp;
 }
 const tallyFieldKey=/^question_[A-Za-z0-9_-]{3,128}$/;
-function tallyConfig(env){
+function validTallyMapping(env){
   const fields=[env.TALLY_NAME_FIELD,env.TALLY_EMAIL_FIELD,env.TALLY_MESSAGE_FIELD,env.TALLY_NOTICE_FIELD];
   const cap=/^\d{1,3}$/.test(env.TALLY_DAILY_ATTEMPTS||'')?Number(env.TALLY_DAILY_ATTEMPTS):0;
-  return env.TALLY_WEBHOOK_ENABLED==='true'&&env.INTAKE_ENABLED==='true'&&env.DB&&secret(env.TALLY_WEBHOOK_SECRET)&&secret(env.INTAKE_HMAC_KEY)&&/^[A-Za-z0-9_-]{3,100}$/.test(env.TALLY_FORM_ID||'')&&['partner','feedback'].includes(env.TALLY_INQUIRY_KIND)&&fields.every(x=>typeof x==='string'&&tallyFieldKey.test(x))&&new Set(fields).size===fields.length&&/^[A-Za-z0-9_-]{8,128}$/.test(env.TALLY_NOTICE_OPTION_ID||'')&&env.TALLY_NOTICE_VERSION===NOTICE_VERSION&&cap>=1&&cap<=100;
+  return secret(env.TALLY_WEBHOOK_SECRET)&&/^[A-Za-z0-9_-]{3,100}$/.test(env.TALLY_FORM_ID||'')&&['partner','feedback'].includes(env.TALLY_INQUIRY_KIND)&&fields.every(x=>typeof x==='string'&&tallyFieldKey.test(x))&&new Set(fields).size===fields.length&&/^[A-Za-z0-9_-]{8,128}$/.test(env.TALLY_NOTICE_OPTION_ID||'')&&env.TALLY_NOTICE_VERSION===NOTICE_VERSION&&cap>=1&&cap<=100;
+}
+// Legacy single configured form remains valid. Dual mode is explicit and complete,
+// with a distinct secret for each known form and no ambiguous legacy fallback.
+const tallySuffixes=['FORM_ID','WEBHOOK_SECRET','NAME_FIELD','EMAIL_FIELD','MESSAGE_FIELD','NOTICE_FIELD','NOTICE_OPTION_ID','NOTICE_VERSION','DAILY_ATTEMPTS'];
+function tallyMappings(env){
+  if(env.TALLY_WEBHOOK_ENABLED!=='true'||env.INTAKE_ENABLED!=='true'||!env.DB||!secret(env.INTAKE_HMAC_KEY))return null;
+  const dual=['PARTNER','FEEDBACK'];
+  const dualPresent=dual.some(kind=>tallySuffixes.some(s=>env['TALLY_'+kind+'_'+s]!==undefined));
+  if(!dualPresent)return validTallyMapping(env)?[env]:null;
+  // Explicit migration: remove legacy settings rather than retaining a silent fallback.
+  if(tallySuffixes.some(s=>env['TALLY_'+s]!==undefined)||env.TALLY_INQUIRY_KIND!==undefined)return null;
+  const mappings=dual.map(kind=>{
+    const config={...env,TALLY_INQUIRY_KIND:kind.toLowerCase()};
+    for(const suffix of tallySuffixes)config['TALLY_'+suffix]=env['TALLY_'+kind+'_'+suffix];
+    return config;
+  });
+  if(mappings.some(x=>!validTallyMapping(x))||new Set(mappings.map(x=>x.TALLY_FORM_ID)).size!==2||new Set(mappings.map(x=>x.TALLY_WEBHOOK_SECRET)).size!==2)return null;
+  return mappings;
 }
 export function validateTally(payload,env,now=Date.now()){
   if(!record(payload)||payload.eventType!=='FORM_RESPONSE'||!record(payload.data))invalid();
@@ -137,7 +155,8 @@ async function saveTally(env,record,now){
 export async function handleWebhook(request,env,pathname,{clock=Date.now}={}){
   if(request.method!=='POST')return {error:'method_not_allowed',status:405,headers:{Allow:'POST'}};
   const calendar=pathname===CALENDAR_PATH;
-  if(calendar?!calendarConfig(env):!tallyConfig(env))return {error:'unavailable',status:503};
+  const mappings=calendar?null:tallyMappings(env);
+  if(calendar?!calendarConfig(env):!mappings)return {error:'unavailable',status:503};
   const now=clock();
   try{
     const raw=await rawJSON(request);
@@ -147,9 +166,13 @@ export async function handleWebhook(request,env,pathname,{clock=Date.now}={}){
       return await saveCalendar(env.DB,entry,env.INTAKE_HMAC_KEY,now)?{status:200,body:{status:'accepted'}}:{error:'conflict',status:409};
     }
     const payload=parseJSON(raw);
-    if(!await verifyTally(payload,request.headers.get('Tally-Signature'),env.TALLY_WEBHOOK_SECRET))return {error:'signature_invalid',status:401};
-    const entry=validateTally(payload,env,now);if(entry.denied)return {error:'origin_denied',status:403};
-    const outcome=await saveTally(env,entry,now);
+    // Untrusted form ID selects only a preconfigured key. Never try another
+    // form's secret if authentication fails, and never persist before it passes.
+    const mapping=mappings.length===1?mappings[0]:mappings.find(x=>payload?.data?.formId===x.TALLY_FORM_ID);
+    if(!mapping)return {error:'origin_denied',status:403};
+    if(!await verifyTally(payload,request.headers.get('Tally-Signature'),mapping.TALLY_WEBHOOK_SECRET))return {error:'signature_invalid',status:401};
+    const entry=validateTally(payload,mapping,now);if(entry.denied)return {error:'origin_denied',status:403};
+    const outcome=await saveTally(mapping,entry,now);
     if(outcome==='accepted')return {status:200,body:{status:'accepted'}};
     if(outcome==='rate_limited')return {error:outcome,status:429,headers:{'Retry-After':'3600'}};
     return {error:'conflict',status:409};

@@ -120,3 +120,40 @@ test('Calendar contradictory plain cancellation versus reschedule evidence canno
   assert.equal((await g.cal(event('one','invitee.canceled'))).status,503);
   assert.equal(status(g,'two').status,'confirmed');assert.equal(g.count('calendar_reschedule_links'),1);
 });
+
+test('dual signed Tally maps separately scoped partner and feedback forms, secrets, consent and quotas',async()=>{
+  const f=fixture(), legacy=['FORM_ID','WEBHOOK_SECRET','INQUIRY_KIND','NAME_FIELD','EMAIL_FIELD','MESSAGE_FIELD','NOTICE_FIELD','NOTICE_OPTION_ID','NOTICE_VERSION','DAILY_ATTEMPTS'];
+  const extra=Object.fromEntries(legacy.map(x=>['TALLY_'+x,undefined]));
+  const keys={PARTNER:'synthetic-partner-signing-key-only-0123456789',FEEDBACK:'synthetic-feedback-signing-key-only-0123456789'};
+  for(const kind of ['PARTNER','FEEDBACK']){
+    Object.assign(extra,Object.fromEntries(Object.entries({FORM_ID:'synthetic_'+kind.toLowerCase()+'_form',WEBHOOK_SECRET:keys[kind],NAME_FIELD:'question_'+kind+'_name',EMAIL_FIELD:'question_'+kind+'_email',MESSAGE_FIELD:'question_'+kind+'_message',NOTICE_FIELD:'question_'+kind+'_notice',NOTICE_OPTION_ID:'notice_'+kind+'_001',NOTICE_VERSION:'DR-LEADS-001',DAILY_ATTEMPTS:'1'}).map(([k,v])=>['TALLY_'+kind+'_'+k,v])));
+  }
+  const payload=(kind,id='same_submission_001')=>{
+    const p=tallyPayload(id);p.data.formId=extra['TALLY_'+kind+'_FORM_ID'];
+    const fields=p.data.fields.slice(0,4);for(const [i,name] of ['NAME','EMAIL','MESSAGE','NOTICE'].entries())fields[i].key=extra['TALLY_'+kind+'_'+name+'_FIELD'];
+    fields[3].value=[extra['TALLY_'+kind+'_NOTICE_OPTION_ID']];p.data.fields=fields;return p;
+  };
+  const partner=payload('PARTNER'),feedback=payload('FEEDBACK');
+  const send=(p,key=keys.PARTNER,more={})=>f.tally(p,{key,extra:{...extra,...more}});
+  assert.equal((await send(partner,keys.FEEDBACK)).status,401);
+  assert.equal((await send(feedback,keys.PARTNER)).status,401);
+  assert.equal((await send({...partner,data:{...partner.data,formId:'unknown_form'}})).status,403);
+  const wrong=structuredClone(partner);wrong.data.fields[3].value=[extra.TALLY_FEEDBACK_NOTICE_OPTION_ID];
+  assert.equal((await send(wrong)).status,400);
+  const duplicate=structuredClone(partner);duplicate.data.fields.push(duplicate.data.fields[3]);assert.equal((await send(duplicate)).status,400);
+  assert.equal((await send(partner,keys.PARTNER,{TALLY_FEEDBACK_FORM_ID:extra.TALLY_PARTNER_FORM_ID})).status,503);
+  assert.equal((await send(partner,keys.PARTNER,{TALLY_FEEDBACK_WEBHOOK_SECRET:keys.PARTNER})).status,503);
+  assert.equal((await send(partner,keys.PARTNER,{TALLY_FEEDBACK_NOTICE_FIELD:undefined})).status,503);
+  assert.equal((await send(partner,keys.PARTNER,{TALLY_FORM_ID:'ambiguous_legacy_form'})).status,503);
+  assert.equal(f.count('leads'),0);
+  assert.equal((await send(partner)).status,200);
+  assert.equal((await send(partner)).status,200);
+  assert.equal((await send(payload('PARTNER','other_submission_001'))).status,429);
+  // Same submission ID on a second form is independent and its quota unaffected.
+  assert.equal((await send(feedback,keys.FEEDBACK)).status,200);
+  assert.equal((await send(feedback,keys.FEEDBACK)).status,200);
+  assert.equal((await send(payload('FEEDBACK','other_submission_001'),keys.FEEDBACK)).status,429);
+  assert.equal(f.count('leads'),2);assert.equal(f.count('contacts'),1);assert.equal(f.count('integration_outbox'),10);
+  assert.deepEqual(f.sqlite.prepare('SELECT kind FROM leads ORDER BY kind').all().map(x=>x.kind),['feedback','partner']);
+  assert.ok(f.sqlite.prepare('SELECT payload_json FROM leads').all().every(x=>JSON.parse(x.payload_json).marketingConsent===false));
+});
