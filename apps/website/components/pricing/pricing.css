@@ -86,3 +86,111 @@
 /* Hide outgoing panels immediately; Base UI may retain them during exit lifecycle. */
 .drp .drp-space-tabs .drp-plan-panel[data-current=false]{display:none!important}
 .drp .drp-space-tabs .drp-plan-panel[data-current=true]:not([hidden]){display:block}
+
+/* Value-led content within existing SpaceUI cards; no extra dependencies. */
+.drp .drp-included-heading{font-size:12px;font-weight:650;color:var(--muted);margin:19px 0 0;letter-spacing:.01em}
+.drp .drp-plan ul.drp-value-list{gap:17px;padding:14px 0 18px}
+.drp .drp-value-list li>span{min-width:0;display:block;line-height:1.5}
+.drp .drp-value-list strong{display:block;font-size:13px;font-weight:650;color:var(--ink);line-height:1.45}
+.drp .drp-feature-detail{display:block;color:var(--muted);font-size:12px;line-height:1.55;margin-top:4px}
+.drp .drp-value-list li svg{margin-top:2px}
+.drp .drp-essentials ul.drp-value-list{padding-top:6px;gap:13px}
+@media(max-width:1150px),(pointer:coarse) and (max-width:1200px){.drp .drp-value-list strong{font-size:15px}.drp .drp-feature-detail{font-size:13px;line-height:1.6}.drp .drp-plan ul.drp-value-list{gap:18px}.drp .drp-included-heading{font-size:13px}}
+
+/* Commitment totals: fluid type and wrapping keep even annual Max figures inside their cards. */
+.drp .drp-tenure label span{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:58px;line-height:1.2;white-space:nowrap}
+.drp .drp-tenure label small{font-size:10px;font-weight:650;color:#326947;letter-spacing:0}
+.drp .drp-tenure-message{font-size:14px;font-weight:600;color:#326947;margin:12px auto 7px;max-width:640px;animation:drp-price-reveal .22s ease-out}
+.drp .drp-price-stack{container-type:inline-size;width:100%;max-width:100%;min-width:0;margin:0;isolation:isolate}
+.drp .drp-price-reveal{min-width:0;animation:drp-price-reveal .22s ease-out both}
+.drp .drp-price-stack[data-months="1"] .drp-price-reveal{animation:none}
+.drp .drp-original-total{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 9px;margin:0 0 7px;color:var(--muted);font-size:12px}
+.drp .drp-original-total del{font-size:clamp(13px,5cqi,17px);font-weight:550;font-variant-numeric:tabular-nums;text-decoration-thickness:1.5px;overflow-wrap:anywhere}
+.drp .drp-price-stack .drp-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;max-width:100%;min-width:0;margin:0!important}
+.drp .drp-price-stack .drp-price strong{font-size:clamp(24px,10cqi,42px);line-height:1.15;letter-spacing:-.045em;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;max-width:100%;min-width:0}
+.drp .drp-price-stack:not([data-months="1"]) .drp-price strong{font-size:clamp(23px,9.2cqi,39px)}
+.drp .drp-price-stack .drp-price small{font-size:12px;color:var(--muted);margin:0;white-space:nowrap}
+.drp .drp-savings{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 5px;color:#326947;font-size:12px;font-weight:650;line-height:1.55;margin:9px 0 0!important;overflow-wrap:anywhere}
+.drp .drp-effective{font-size:12px;color:var(--muted);margin:4px 0 0!important;line-height:1.5}
+.drp .drp-summary .drp-price-stack{margin:8px 0}
+.drp .drp-summary .drp-price-stack .drp-price strong{font-size:clamp(24px,8cqi,36px)}
+.drp .drp-essentials .drp-price-stack .drp-price strong{font-size:clamp(23px,9cqi,32px)}
+.drp .drp-plan-top,.drp .drp-summary>div,.drp .drp-plan-panel{min-width:0}
+@keyframes drp-price-reveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:360px){.drp .drp-tenure label span{padding-inline:7px;font-size:12px}.drp .drp-tenure label small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.drp .drp-price-reveal,.drp .drp-tenure-message{animation:none!important}}
+
+/* Service storefront: lightweight original category illustrations, SpaceUI cards, native cart dialog. */
+.drp .drp-store{position:relative;container-type:inline-size}
+.drp .store-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:22px}
+.drp .store-heading h2{font-size:clamp(32px,4.3vw,52px);font-weight:600;letter-spacing:-.045em;line-height:1.12;margin:10px 0}
+.drp .store-heading p{color:var(--muted);max-width:650px;font-size:16px}
+.drp .store-cart-button{display:flex;align-items:center;gap:9px;white-space:nowrap;background:#221c35;color:white;min-height:48px;border-radius:12px;padding:12px 16px;font-weight:650;font-size:14px}
+.drp .store-cart-button span{display:grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:#fff;color:#221c35;font-size:12px}
+.drp .store-steps{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:15px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;margin:0 0 22px}
+.drp .store-steps span{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.drp .store-steps b{color:var(--accent);font-weight:700;font-size:12px}
+.drp .store-controls{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px}
+.drp .store-categories{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.drp .store-categories button{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);background:white;border-radius:10px;padding:8px 13px;font-size:13px;color:var(--ink)}
+.drp .store-categories button[aria-pressed=true]{background:#221c35;color:white;border-color:#221c35}
+.drp .store-categories button span{font-size:11px;opacity:.85}
+.drp .store-count{font-size:13px;color:var(--muted);margin:16px 0 10px}
+.drp .store-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.drp .store-card[data-slot=card]{display:flex;flex-direction:column;align-items:stretch;justify-content:start;gap:0;padding:0;overflow:hidden;min-width:0;border:1px solid var(--line);border-radius:16px;background:white;box-shadow:0 2px 7px #221c3508;transition:border-color .15s}
+.drp .store-card:hover{border-color:#b4a4ce}
+.drp .store-art{position:relative;aspect-ratio:2.2;min-height:100px;background:linear-gradient(140deg,#e8e3f5,#f7f4fb);overflow:hidden;display:grid;place-items:center}
+.drp .store-art[data-wing=Technology]{background:linear-gradient(140deg,#dfebf7,#f2f7fc)}
+.drp .store-art[data-wing=Automation]{background:linear-gradient(140deg,#e6dcfa,#f5f1fc)}
+.drp .store-art[data-wing=Intelligence]{background:linear-gradient(140deg,#f3e5c9,#faf5e8)}
+.drp .store-art[data-wing=Media]{background:linear-gradient(140deg,#f4dfe9,#fbf1f5)}
+.drp .store-art[data-wing=Partners]{background:linear-gradient(140deg,#d8eeea,#f0f8f5)}
+.drp .store-art svg{height:84%;width:100%;max-height:140px}
+.drp .store-art-index,.drp .store-art-label{position:absolute;font-size:9px;letter-spacing:.07em;font-weight:650;color:#51495e}
+.drp .store-art-index{top:10px;left:12px}.drp .store-art-label{bottom:9px;right:12px}
+.drp .store-card-body{display:flex;flex:1;flex-direction:column;align-items:start;padding:16px;min-width:0;gap:7px}
+.drp .store-billing{font-size:11px;color:#62556e;font-weight:600}
+.drp .store-card h3{font-size:19px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.drp .store-card .store-description{font-size:13px;line-height:1.55;color:var(--muted);flex:1;margin:0 0 8px}
+.drp .store-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;margin-top:auto;width:100%}
+.drp .store-price>span{flex-basis:100%;font-size:11px;color:var(--muted)}
+.drp .store-price strong{font-size:clamp(20px,3cqi,26px);font-weight:650;letter-spacing:-.035em;overflow-wrap:anywhere}
+.drp .store-price small{font-size:11px;color:var(--muted)}
+.drp .store-add{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:46px;background:#221c35;color:white;border:1px solid #221c35;border-radius:10px;font-size:13px;font-weight:650;margin-top:8px;padding:8px}
+.drp .store-add svg{width:17px;height:17px;flex-shrink:0}
+.drp .store-add[aria-pressed=true]{background:#eeebf5;border-color:#c5b8da;color:#443368}
+.drp .store-summary{background:white;align-items:center}
+.drp .store-floating{position:sticky;bottom:12px;z-index:8;margin:14px auto 0;max-width:540px;padding:10px 12px 10px 16px;border-radius:14px;background:#221c35;color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 5px 18px #221c3528}
+.drp .store-floating>div{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.drp .store-floating button{min-height:44px;background:white;color:#221c35;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:650}
+.drp .store-drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,460px);max-width:100%;height:100dvh;max-height:100dvh;border:0;padding:0;background:white;color:var(--ink);box-shadow:-10px 0 40px #17152225;overflow:hidden}
+.drp .store-drawer[open]{display:flex;flex-direction:column;animation:store-slide .2s ease-out}
+.drp .store-drawer::backdrop{background:#17152266}
+.drp .store-drawer-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px;border-bottom:1px solid var(--line)}
+.drp .store-drawer-header h2{font-size:25px;letter-spacing:-.04em;font-weight:650}
+.drp .store-drawer-header button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;font-size:25px}
+.drp .store-drawer-items{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:0 22px}
+.drp .store-drawer-items article{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:16px 0}
+.drp .store-drawer-items h3{font-size:16px;font-weight:650;line-height:1.4}
+.drp .store-drawer-items article button{font-size:12px;min-height:44px;color:#654981;padding:8px}
+.drp .store-empty{padding:45px 0;text-align:center;display:grid;justify-items:center;gap:12px}
+.drp .store-drawer-footer{padding:20px 22px max(20px,env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;gap:10px}
+.drp .store-drawer-footer>p:not(.drp-fine){display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.drp .store-drawer-footer strong{white-space:nowrap}
+@keyframes store-slide{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@media(max-width:900px){.drp .store-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.drp .store-heading{display:block}.drp .store-cart-button{margin-top:16px}.drp .store-steps{gap:9px;padding:12px}.drp .store-steps span{font-size:11px}.drp .store-controls{grid-template-columns:1fr}.drp .store-select-label{display:none!important}.drp .store-categories{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px 8px;max-width:100%}.drp .store-categories button{flex-shrink:0}.drp .store-grid{gap:9px}.drp .store-card-body{padding:12px;gap:6px}.drp .store-card h3{font-size:15px}.drp .store-card .store-description{font-size:12px}.drp .store-art-index,.drp .store-art-label{font-size:7px;letter-spacing:0}.drp .store-art-index{top:6px;left:7px}.drp .store-art-label{bottom:6px;right:7px}.drp .store-art{min-height:90px}.drp .store-add{font-size:12px;padding:7px 4px}.drp .store-add svg{width:14px}.drp .store-price strong{font-size:20px}.drp .store-drawer-footer>p:not(.drp-fine){font-size:12px}.drp .store-steps b{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.drp .store-drawer[open]{animation:none}.drp .store-card{transition:none}}
+
+/* Dark intro only: catalog, filters and cart retain their light surfaces. */
+.drp .store-hero-dark{background:#09090b;color:#fff;border-radius:22px;padding:clamp(20px,3vw,38px);margin-bottom:24px;min-width:0}
+.drp .store-hero-dark .drp-eyebrow{color:#e0d9ed}
+.drp .store-hero-dark .store-heading h2{color:#fff}
+.drp .store-hero-dark .store-heading p{color:#dedee4}
+.drp .store-hero-dark .store-cart-button{background:#24212b;color:#fff;border:1px solid #55515f}
+.drp .store-hero-dark .store-cart-button:hover{background:#34303d}
+.drp .store-hero-dark .store-cart-button span{background:#fff;color:#171522}
+.drp .store-hero-dark .store-steps{background:#19191d;border-color:#39393f;margin-bottom:0}
+.drp .store-hero-dark .store-steps span{color:#f3f3f5}
+.drp .store-hero-dark .store-steps b{color:#d5c6ff}
+@media(max-width:600px){.drp .store-hero-dark{padding:18px;border-radius:18px}.drp .store-hero-dark .store-cart-button{width:100%;justify-content:center}.drp .store-hero-dark .store-heading h2{font-size:clamp(28px,8vw,38px);overflow-wrap:anywhere}}
