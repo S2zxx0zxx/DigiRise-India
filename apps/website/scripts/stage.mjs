@@ -9,7 +9,10 @@ const index=resolve(target,"index.html");let home=await readFile(index,"utf8");
 if(!home.includes("DigiRise")||!home.includes("nexto-section")||home.includes("css/redesign.css"))throw Error("Nexto cutover missing");
 function secureHtml(home){
 const hashes=[...new Set([...home.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/(?:^|\s)src\s*=/.test(m[1])&&m[2].length).map(m=>"'sha256-"+createHash("sha256").update(m[2],"utf8").digest("base64")+"'"))];
-const csp=["default-src 'self'","script-src 'self' "+hashes.join(" "),"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' https://fonts.gstatic.com","img-src 'self' data:","connect-src 'self'","object-src 'none'","base-uri 'self'","form-action 'self'"].join("; ");
+const measurement=/^GTM-[A-Z0-9]{4,16}$/.test(process.env.NEXT_PUBLIC_DR_GTM_ID||"");
+const scripts=measurement?" https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms":"";
+const connections=measurement?" https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.clarity.ms https://clarity.ms":"";
+const csp=["default-src 'self'","script-src 'self' "+hashes.join(" ")+scripts,"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' https://fonts.gstatic.com","img-src 'self' data:"+connections,"connect-src 'self'"+connections,"object-src 'none'","base-uri 'self'","form-action 'self'"].join("; ");
 if(!home.includes("<head>"))throw Error("Cannot insert CSP into static head");
 // Keep the character encoding within the first 1024 bytes, before the CSP hash list.
 const charset=home.match(/<meta\s+charset=["'][^"']+["']\s*\/?\s*>/i);

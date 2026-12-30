@@ -1,0 +1,9 @@
+# DR-GRIS-MEASUREMENT-001 — consent-gated public measurement
+Source candidate only. No real GTM container, analytics account or live conversion has been configured by this commit.
+
+- Set the public build variable NEXT_PUBLIC_DR_GTM_ID to the owner's verified GTM web container; empty/invalid disables the entire integration and leaves existing CSP restrictive. Build/stage with the same value.
+- In GTM use a GA4 Google tag and approved custom event triggers. Disable automatic page views and enhanced form/click/search events until privacy reviewed; map dr_page_view to page_view using a canonical page_location without query/fragment, and never transmit form contents, mailto URL, click text, user identifiers or search terms. Audit default referrer and data redaction settings. Advertising consent remains denied; no advertising tags.
+- Optional Clarity via approved GTM template only after consent; configure strict masking, no identity enrichment, and no capture on sensitive/private routes. Verify regional consent settings and withdrawal. Do not deploy unreviewed custom HTML or any other vendor. CSP permits the listed analytics domains only for configured builds.
+- Cart events: add_to_cart, remove_from_cart, view_cart; quote intent and prepared email draft are NOT successful lead or purchase events. Do not mark them as paid conversions. Mixed billing units have no cart total event value.
+- Verify on owner-approved preview with Tag Assistant, GA4 DebugView, Clarity dashboard and network inspection: no vendor requests pre-consent/denied; grant, events, opt-out, refresh, no PII, no duplicate pageviews. Existing static pages outside the Nexto homepage and pricing remain outside this first batch. No admin/partner/auth or payment mutations.
+- Run npm ci, npm run build, npm run typecheck, npm test and existing browser CI. Do not merge until checks and applicable privacy/production acceptance pass.
