@@ -8,6 +8,7 @@ import {stageLegacyMeasurement,releaseFiles} from "./stage-measurement.mjs";
 import {reconcilePublicIntegrity} from "./public-integrity.mjs";
 import {helpCenterConfig} from "../lib/support-links.mjs";
 import {stageSupport} from "./stage-support.mjs";
+import {previewIndexingHeaders} from "./preview-indexing.mjs";
 const source=resolve("../../public"),target=resolve("release");
 await rm(target,{recursive:true,force:true});await cp(source,target,{recursive:true});
 for(const name of await readdir("out"))if(name==="index.html"||name==="index.txt"||name==="_next"||name.startsWith("__next"))await cp(resolve("out",name),resolve(target,name),{recursive:true,force:true});
@@ -58,6 +59,10 @@ const helpCenter=helpCenterConfig(process.env.NEXT_PUBLIC_DR_KB_VERIFIED,process
 if(process.env.NEXT_PUBLIC_DR_KB_VERIFIED==="1"&&!helpCenter)throw Error("Invalid verified support help center");
 const supportPages=await stageSupport(target,helpCenter,communication.tawk);
 console.log("Public legacy support staged on",supportPages.length,"eligible HTML files");
+const headersPath=resolve(target,"_headers");
+const currentHeaders=await readFile(headersPath,"utf8");
+const previewHeaders=previewIndexingHeaders(currentHeaders,process.env);
+if(previewHeaders!==currentHeaders)await writeFile(headersPath,previewHeaders);
 // Preserve the existing PWA route tree; cache the exported hashed resources for offline first return.
 const sw=resolve(target,"sw.js");const original=await readFile(sw,"utf8");if(!original.includes("const CACHE_VERSION = 21;"))throw Error("Reconcile PWA cache version");async function paths(dir){const result=[];for(const entry of await readdir(dir,{withFileTypes:true})){const full=resolve(dir,entry.name);if(entry.isDirectory())result.push(...await paths(full));else result.push(full);}return result;}
 const nextAssets=(await paths(resolve(target,"_next/static"))).filter(p=>/\.(js|css|woff2?)$/.test(p)).map(p=>p.slice(target.length));

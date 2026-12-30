@@ -80,7 +80,7 @@ export async function reconcilePublicIntegrity(root) {
     const output=reconcileHtml(original,relative(root,path));
     if(output!==original) await writeFile(path,output);
   }
-  for(const name of ["sitemap.xml","robots.txt","meta/feed.xml","meta/mcp.json","meta/ai.txt"]) {
+  for(const name of ["sitemap.xml","robots.txt","meta/feed.xml","meta/mcp.json","meta/ai.txt","llms.txt"]) {
     const path=join(root,name);
     let value=await readFile(path,"utf8");
     value=value.replace(/https:\/\/digiriseindia\.tech(?=\/|\s|["'<])/g,CANONICAL);

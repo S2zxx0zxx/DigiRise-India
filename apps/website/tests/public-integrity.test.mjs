@@ -24,3 +24,15 @@ test("tool policies hash embedded JS, deny inline handlers and keep scripts self
  assert.match(out,/script-src-attr 'none'/);
  assert.match(out,/connect-src 'self' https:\/\/www\.googleapis\.com/);
 });
+
+import {previewIndexingHeaders} from "../scripts/preview-indexing.mjs";
+test("Cloudflare preview indexing guard is preview-only and preserves scoped headers",()=>{
+ const h="/*\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n\n/leads/*\n  X-Robots-Tag: noindex, nofollow\n";
+ assert.equal(previewIndexingHeaders(h,{}),h);
+ assert.equal(previewIndexingHeaders(h,{CF_PAGES:"1",CF_PAGES_BRANCH:"main"}),h);
+ const p=previewIndexingHeaders(h,{CF_PAGES:"1",CF_PAGES_BRANCH:"feat/example"});
+ assert.match(p,/\/\*\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n  X-Robots-Tag: noindex, nofollow/);
+ assert.match(p,/\/leads\/\*\n  X-Robots-Tag: noindex, nofollow/);
+ assert.throws(()=>previewIndexingHeaders(h,{CF_PAGES:"1"}),/branch missing/);
+ assert.equal(previewIndexingHeaders(p,{CF_PAGES:"1",CF_PAGES_BRANCH:"feat/example"}),p);
+});
