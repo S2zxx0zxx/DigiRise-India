@@ -1,0 +1,38 @@
+// Deterministic public support knowledge; no account credentials, customer records, or provider writes.
+const PUBLIC_PRICING = "https://www.digiriseindia.tech/pricing/";
+const WING_DESCRIPTIONS=Object.freeze({
+ Digital:"Advertising, search visibility, social media and lead-generation management.",
+ Technology:"Websites, e-commerce, UI/UX, business applications and technical care.",
+ Automation:"AI assistants, CRM, WhatsApp and workflow implementations and maintenance.",
+ Intelligence:"Audits, market and competitor research, analytics and reporting.",
+ Media:"Design, video, identity, packaging, motion and 3D production.",
+ Partners:"Influencer, marketplace, creator and strategic partner coordination."
+});
+function safeText(value){if(typeof value!=="string"||!value.trim())throw new TypeError("Invalid public catalog text");return value;}
+function money(n){if(!Number.isSafeInteger(n)||n<0)throw new TypeError("Invalid public catalog price");return "₹"+n.toLocaleString("en-IN");}
+function article(slug,title,category,sections){
+ return Object.freeze({slug,title,category,body:[...sections,"Official service and pricing reference: "+PUBLIC_PRICING].join("\n\n")});
+}
+function lines(values){return values.map(v=>"• "+safeText(v)).join("\n");}
+export function createSupportKnowledge(registry){
+ if(!registry||registry.currency!=="INR"||typeof registry.version!=="string"||!Array.isArray(registry.wings)||!Array.isArray(registry.plans)||!Array.isArray(registry.catalog)||!Array.isArray(registry.faqs)||!Array.isArray(registry.tenureDiscounts)||!registry.essentials)throw new TypeError("Expected approved public pricing catalog");
+ if(registry.wings.some(w=>!Object.hasOwn(WING_DESCRIPTIONS,w)))throw new TypeError("Unreviewed support wing");
+ const entries=registry.catalog;
+ if(new Set(entries.map(e=>e.id)).size!==entries.length||entries.some(e=>!registry.wings.includes(e.wing)))throw new TypeError("Invalid catalog identifiers/wings");
+ const allPlans=[registry.essentials,...registry.plans];
+ const sourceNote="Amounts are the public standard rates in catalog "+registry.version+". Confirm the current pricing page, written scope and availability before agreeing to work. Taxes and external costs are separate.";
+ const Articles=[
+  article("about-digirise","About DigiRise India","Getting started",[ "DigiRise coordinates six specialist service areas:", lines(registry.wings.map(w=>w+" — "+WING_DESCRIPTIONS[w])), "Choose a managed plan or build an individual service stack. We agree capacity, deliverables and acceptance criteria in a written proposal before work."]),
+  article("managed-plans","Managed plan pricing and what is included","Pricing and billing",[...allPlans.map(p=>p.name+" — "+money(p.price)+"/month\n"+safeText(p.desc)+"\n"+lines(p.features)), sourceNote]),
+  article("tenure","Engagement length and discounts","Pricing and billing",[lines(registry.tenureDiscounts.map(t=>t.months+" month"+(t.months===1?"":"s")+": "+t.percent+"% discount on the standard full-term plan total.")),"A fixed-term discount applies to managed plans, including Foundation Essentials, not individual services, applicable tax or external expenses. Displayed discounted totals are for the full commitment, not one month. Monthly installments and rounding reconciliation are agreed in writing; early exit and renewal are confirmed in your proposal.",sourceNote]),
+  article("quote","How to request a proposal","Getting started",["1. Open the official pricing page and select a managed plan or relevant individual services.\n2. Prepare an inquiry: business sector, website/public social links, objectives, desired deliverables, budget range and timeline.\n3. The team reviews the request and confirms availability, scope, deliverables, acceptance criteria and written quote.\n4. Agree the scope and payment schedule before work starts.","Preparing a quote inquiry does not automatically send it, place an order or charge your account. Use the current official contact option; if a form is unavailable, prepare an email inquiry. Never send a password, OTP or payment card in chat."]),
+  article("onboarding","What information helps us start work?","Getting started",["Share your business goal, target audience/market, public website or public channel links, brand preferences, deliverable priorities and intended timing. Where appropriate, provide only approved brand materials that you are entitled to share.","After written scope approval, the team will confirm responsibilities, required assets, access method, review process and milestones. Use least-privilege collaborator access where supported; never send account passwords, recovery codes, private keys or customer files in chat. Do not grant more access than the task requires."]),
+  article("payments","Billing, external costs and scope changes","Pricing and billing",["Managed plans are billed monthly in advance under the agreed engagement. The proposed one-time project schedule is 50% advance, 30% milestone and 20% handover, subject to written agreement.","Advertising spend, applicable taxes, domains, hosting, licenses, AI API usage, WhatsApp messaging, vendors and production expenses are separate and approved before spending.","Equivalent delivery capacity may be reallocated by mutual agreement. Additional scope needs a written change order; unused capacity does not automatically roll over. Never pay through a link or account not confirmed in your written quote."]),
+  article("support","How to get technical support and escalate a concern","Support and privacy",["For an issue, describe the affected page or feature, steps to reproduce, expected and observed result, browser/device and approximate time. If a screenshot is helpful, redact personal or financial information first.","For billing, payment discrepancy, account access/security, private records, unusual requests or uncertain scope, ask for human review rather than sharing sensitive data or making another payment. An initial response target is not a resolution guarantee. Max has an initial response target of 2 business hours within agreed support conditions; other targets and revision rounds are scoped per plan during business hours.","Never share OTPs, passwords, payment cards, API tokens, bank statements or customer contact lists through support chat. We do not promise 24/7 staffing or guaranteed outcomes."]),
+  article("service-boundaries","What retainers cover and what they do not","Support and privacy",["Retainers cover the bounded maintenance and improvements of compatible existing systems included in the plan. New websites, stores, brand identities and custom automation implementations are separately scoped and quoted.","We commit to agreed deliverables and quality checks, not guaranteed sales, search rankings, lead volumes, ROAS or other business outcomes. Scope, acceptance and revision terms must be written before delivery."]),
+  ...registry.wings.map(w=>article("catalog-"+w.toLowerCase(),w+" services and public rates","Service catalog",[WING_DESCRIPTIONS[w],lines(entries.filter(e=>e.wing===w).map(e=>safeText(e.name)+" — "+money(e.price)+" / "+safeText(e.unit))),sourceNote])),
+  article("faq","Frequently asked questions","Support and privacy",registry.faqs.map(row=>{if(!Array.isArray(row)||row.length!==2)throw new TypeError("Invalid public FAQ");return safeText(row[0])+"\n"+safeText(row[1]);}))
+ ];
+ if(new Set(Articles.map(a=>a.slug)).size!==Articles.length)throw new Error("Duplicate knowledge article");
+ return Object.freeze({schemaVersion:1,sourceVersion:registry.version,currency:registry.currency,source:PUBLIC_PRICING,publication:"draft-review-required",articles:Articles});
+}
