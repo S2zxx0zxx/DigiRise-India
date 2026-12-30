@@ -84,8 +84,17 @@ async def main():
             await page.get_by_role("button",name="Show more services").click()
             assert await page.locator(".drp-service").count()==24
             assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
-            await page.locator('input[name="tenure"][value="6"]').check()
-            assert "₹2,99,994" in await page.locator(".drp-summary").inner_text()
+            assert await page.locator('input[name="tenure"][value="1"]').is_checked()
+            for duration,total,savings in [(3,"₹1,37,997","₹12,000"),(6,"₹2,63,995","₹35,999"),(12,"₹4,91,990","₹1,07,998")]:
+                await page.locator(f'input[name="tenure"][value="{duration}"]').check()
+                assert total in await page.locator(".drp-summary .drp-payable").inner_text()
+                assert savings in await page.locator(".drp-summary .drp-savings").inner_text()
+                assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+                proposal=await page.get_by_role("link",name="Request a proposal").get_attribute("href")
+                body=parse_qs(urlsplit(proposal).query)["body"][0]
+                assert "Discounted engagement total: "+total in body
+                assert "Tenure savings: "+savings in body
+            await page.locator('input[name="tenure"][value="1"]').check()
             await page.locator("#allocation-plan").select_option("max")
             assert "₹1,60,000" in await page.locator(".drp-invest-price").inner_text()
             await page.locator("#service-wing").select_option("Automation")
@@ -122,7 +131,21 @@ async def main():
                 assert await page.locator(".drp-plan:visible").count()==4
                 await page.get_by_role("button",name="Select Foundation",exact=True).click()
             await page.locator(".drp-essentials:visible summary").click()
-            assert await page.locator(".drp-essentials:visible").get_by_text("₹8,999 / month",exact=True).is_visible()
+            assert await page.locator(".drp-essentials:visible .drp-payable").get_by_text("₹8,999",exact=True).is_visible()
+            await page.locator('input[name="tenure"][value="12"]').check()
+            assert "₹88,550" in await page.locator(".drp-essentials:visible .drp-payable").inner_text()
+            if width<=1150:
+                await tabs.get_by_role("tab",name="Max",exact=True).click()
+            else:
+                await page.get_by_role("button",name="Select Max",exact=True).click()
+            assert "₹15,74,400" in await page.locator(".drp-summary .drp-payable").inner_text()
+            assert "₹19,20,000" in await page.locator(".drp-summary .drp-original-total").inner_text()
+            assert "₹3,45,600" in await page.locator(".drp-summary .drp-savings").inner_text()
+            assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+            assert await page.locator(".drp-plan:visible .drp-price-stack").evaluate_all("(nodes)=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)")
+            await page.evaluate("window.scrollTo(0,0)")
+            await page.screenshot(path=str(DIR/f"pricing-annual-{width}.png"),full_page=True,animations="disabled")
+            await page.locator('input[name="tenure"][value="1"]').check()
             assert not errors, errors
             assert not failures, failures
             await page.evaluate("window.scrollTo(0,0)")

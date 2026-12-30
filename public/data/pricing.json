@@ -13,7 +13,38 @@
       "Website Care & Improvements — Maintain one existing website, monitor performance and provide 2 hours of technical improvements.",
       "Performance Insights & Strategy — Monthly performance report, tracking of 2 competitors and one strategy meeting."
     ],
-    "proposalRequired": true
+    "proposalRequired": true,
+    "tenureOptions": [
+      {
+        "months": 1,
+        "percent": 0,
+        "original": 24999,
+        "savings": 0,
+        "total": 24999
+      },
+      {
+        "months": 3,
+        "percent": 8,
+        "original": 74997,
+        "savings": 6000,
+        "total": 68997
+      },
+      {
+        "months": 6,
+        "percent": 12,
+        "original": 149994,
+        "savings": 17999,
+        "total": 131995
+      },
+      {
+        "months": 12,
+        "percent": 18,
+        "original": 299988,
+        "savings": 53998,
+        "total": 245990
+      }
+    ],
+    "billingTerms": "Monthly advance; fixed-term commitment for discounted plans; taxes and external expenses excluded."
   },
   {
     "id": "growth",
@@ -30,7 +61,38 @@
       "AI & Workflow Support — Monitor one existing automation workflow, with one basic improvement and CRM support.",
       "Growth Intelligence & Strategy — Track 3 competitors, receive monthly reporting and meet twice monthly to review strategy."
     ],
-    "proposalRequired": true
+    "proposalRequired": true,
+    "tenureOptions": [
+      {
+        "months": 1,
+        "percent": 0,
+        "original": 49999,
+        "savings": 0,
+        "total": 49999
+      },
+      {
+        "months": 3,
+        "percent": 8,
+        "original": 149997,
+        "savings": 12000,
+        "total": 137997
+      },
+      {
+        "months": 6,
+        "percent": 12,
+        "original": 299994,
+        "savings": 35999,
+        "total": 263995
+      },
+      {
+        "months": 12,
+        "percent": 18,
+        "original": 599988,
+        "savings": 107998,
+        "total": 491990
+      }
+    ],
+    "billingTerms": "Monthly advance; fixed-term commitment for discounted plans; taxes and external expenses excluded."
   },
   {
     "id": "scale",
@@ -47,7 +109,38 @@
       "AI & Business Workflow Optimization — Monitor 2 existing workflows and make up to 2 basic improvements, with CRM and WhatsApp support.",
       "Growth Intelligence & Coordination — Track 5 competitors, review performance fortnightly and hold 2 strategy meetings, with limited partner coordination."
     ],
-    "proposalRequired": true
+    "proposalRequired": true,
+    "tenureOptions": [
+      {
+        "months": 1,
+        "percent": 0,
+        "original": 74999,
+        "savings": 0,
+        "total": 74999
+      },
+      {
+        "months": 3,
+        "percent": 8,
+        "original": 224997,
+        "savings": 18000,
+        "total": 206997
+      },
+      {
+        "months": 6,
+        "percent": 12,
+        "original": 449994,
+        "savings": 53999,
+        "total": 395995
+      },
+      {
+        "months": 12,
+        "percent": 18,
+        "original": 899988,
+        "savings": 161998,
+        "total": 737990
+      }
+    ],
+    "billingTerms": "Monthly advance; fixed-term commitment for discounted plans; taxes and external expenses excluded."
   },
   {
     "id": "max",
@@ -65,7 +158,38 @@
       "Business Intelligence & Strategic Reviews — Track 8 competitors, review performance weekly and hold 4 strategy meetings monthly.",
       "Priority Partner & Client Support — Priority partner coordination and an initial response target of 2 business hours."
     ],
-    "proposalRequired": true
+    "proposalRequired": true,
+    "tenureOptions": [
+      {
+        "months": 1,
+        "percent": 0,
+        "original": 160000,
+        "savings": 0,
+        "total": 160000
+      },
+      {
+        "months": 3,
+        "percent": 8,
+        "original": 480000,
+        "savings": 38400,
+        "total": 441600
+      },
+      {
+        "months": 6,
+        "percent": 12,
+        "original": 960000,
+        "savings": 115200,
+        "total": 844800
+      },
+      {
+        "months": 12,
+        "percent": 18,
+        "original": 1920000,
+        "savings": 345600,
+        "total": 1574400
+      }
+    ],
+    "billingTerms": "Monthly advance; fixed-term commitment for discounted plans; taxes and external expenses excluded."
   },
   {
     "id": "essentials",
@@ -79,6 +203,37 @@
       "Short-Form Video Editing — 2 reel edits using your supplied footage.",
       "Monthly Activity Summary — A clear overview of the work delivered."
     ],
-    "proposalRequired": true
+    "proposalRequired": true,
+    "tenureOptions": [
+      {
+        "months": 1,
+        "percent": 0,
+        "original": 8999,
+        "savings": 0,
+        "total": 8999
+      },
+      {
+        "months": 3,
+        "percent": 8,
+        "original": 26997,
+        "savings": 2160,
+        "total": 24837
+      },
+      {
+        "months": 6,
+        "percent": 12,
+        "original": 53994,
+        "savings": 6479,
+        "total": 47515
+      },
+      {
+        "months": 12,
+        "percent": 18,
+        "original": 107988,
+        "savings": 19438,
+        "total": 88550
+      }
+    ],
+    "billingTerms": "Monthly advance; fixed-term commitment for discounted plans; taxes and external expenses excluded."
   }
 ]

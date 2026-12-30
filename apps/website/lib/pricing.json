@@ -929,7 +929,7 @@
     ],
     [
       "Does a longer engagement reduce the price?",
-      "No. The monthly fee is unchanged across 1, 3, 6 and 12 months. Longer terms can protect the contracted rate for the agreed scope."
+      "Yes. A fixed 3-month engagement receives 8% off the standard plan total, 6 months receives 12%, and 12 months receives 18%. The displayed discounted total is for the full commitment, not a single month. Monthly advance installments are agreed in writing; rounding is reconciled in the payment schedule. Discounts apply to managed plans, including Foundation Essentials, not individual services, taxes or external costs. Early exit and renewal terms are confirmed in the proposal."
     ],
     [
       "Are ad budgets and software fees included?",
@@ -953,7 +953,7 @@
     ],
     [
       "What are the payment terms?",
-      "Proposed retainers are billed monthly in advance. For one-time projects, the proposed milestone schedule is 50% advance, 30% at the agreed milestone and 20% at handover. Final terms are written in the proposal."
+      "Managed plans are billed monthly in advance under the agreed engagement. Longer-term savings require the corresponding fixed-term commitment. The payment schedule reconciles any rounding in the contract total. One-time projects follow the proposed 50% advance, 30% milestone and 20% handover schedule by agreement."
     ],
     [
       "Can the scope change without reducing the fee?",
@@ -965,5 +965,23 @@
     3,
     6,
     12
+  ],
+  "tenureDiscounts": [
+    {
+      "months": 1,
+      "percent": 0
+    },
+    {
+      "months": 3,
+      "percent": 8
+    },
+    {
+      "months": 6,
+      "percent": 12
+    },
+    {
+      "months": 12,
+      "percent": 18
+    }
   ]
 }

@@ -96,3 +96,26 @@
 .drp .drp-value-list li svg{margin-top:2px}
 .drp .drp-essentials ul.drp-value-list{padding-top:6px;gap:13px}
 @media(max-width:1150px),(pointer:coarse) and (max-width:1200px){.drp .drp-value-list strong{font-size:15px}.drp .drp-feature-detail{font-size:13px;line-height:1.6}.drp .drp-plan ul.drp-value-list{gap:18px}.drp .drp-included-heading{font-size:13px}}
+
+/* Commitment totals: fluid type and wrapping keep even annual Max figures inside their cards. */
+.drp .drp-tenure label span{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:58px;line-height:1.2;white-space:nowrap}
+.drp .drp-tenure label small{font-size:10px;font-weight:650;color:#326947;letter-spacing:0}
+.drp .drp-tenure-message{font-size:14px;font-weight:600;color:#326947;margin:12px auto 7px;max-width:640px;animation:drp-price-reveal .22s ease-out}
+.drp .drp-price-stack{container-type:inline-size;width:100%;max-width:100%;min-width:0;margin:0;isolation:isolate}
+.drp .drp-price-reveal{min-width:0;animation:drp-price-reveal .22s ease-out both}
+.drp .drp-price-stack[data-months="1"] .drp-price-reveal{animation:none}
+.drp .drp-original-total{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 9px;margin:0 0 7px;color:var(--muted);font-size:12px}
+.drp .drp-original-total del{font-size:clamp(13px,5cqi,17px);font-weight:550;font-variant-numeric:tabular-nums;text-decoration-thickness:1.5px;overflow-wrap:anywhere}
+.drp .drp-price-stack .drp-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;max-width:100%;min-width:0;margin:0!important}
+.drp .drp-price-stack .drp-price strong{font-size:clamp(24px,10cqi,42px);line-height:1.15;letter-spacing:-.045em;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;max-width:100%;min-width:0}
+.drp .drp-price-stack:not([data-months="1"]) .drp-price strong{font-size:clamp(23px,9.2cqi,39px)}
+.drp .drp-price-stack .drp-price small{font-size:12px;color:var(--muted);margin:0;white-space:nowrap}
+.drp .drp-savings{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 5px;color:#326947;font-size:12px;font-weight:650;line-height:1.55;margin:9px 0 0!important;overflow-wrap:anywhere}
+.drp .drp-effective{font-size:12px;color:var(--muted);margin:4px 0 0!important;line-height:1.5}
+.drp .drp-summary .drp-price-stack{margin:8px 0}
+.drp .drp-summary .drp-price-stack .drp-price strong{font-size:clamp(24px,8cqi,36px)}
+.drp .drp-essentials .drp-price-stack .drp-price strong{font-size:clamp(23px,9cqi,32px)}
+.drp .drp-plan-top,.drp .drp-summary>div,.drp .drp-plan-panel{min-width:0}
+@keyframes drp-price-reveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:360px){.drp .drp-tenure label span{padding-inline:7px;font-size:12px}.drp .drp-tenure label small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.drp .drp-price-reveal,.drp .drp-tenure-message{animation:none!important}}
