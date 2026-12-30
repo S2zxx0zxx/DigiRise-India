@@ -24,6 +24,10 @@ async def main():
             await page.get_by_role("heading",level=1).wait_for()
             assert await page.evaluate("getComputedStyle(document.querySelector('h1')).opacity") == "1"
             assert await page.locator("h1").count() == 1
+            assert "Build your brand." in await page.locator("h1").inner_text()
+            assert "Move your business forward." in await page.locator("h1").inner_text()
+            assert await page.locator("main > section.aurora-glow").count() == 1
+            assert await page.locator(".premium-hero").count() == 0
             headings = await page.locator("h1,h2,h3,h4,h5,h6").evaluate_all("(els)=>els.map(e=>Number(e.tagName.slice(1)))")
             assert all(y<=x+1 for x,y in zip(headings,headings[1:])), headings
             assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
