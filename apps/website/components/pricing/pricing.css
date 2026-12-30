@@ -194,3 +194,12 @@
 .drp .store-hero-dark .store-steps span{color:#f3f3f5}
 .drp .store-hero-dark .store-steps b{color:#d5c6ff}
 @media(max-width:600px){.drp .store-hero-dark{padding:18px;border-radius:18px}.drp .store-hero-dark .store-cart-button{width:100%;justify-content:center}.drp .store-hero-dark .store-heading h2{font-size:clamp(28px,8vw,38px);overflow-wrap:anywhere}}
+
+/* Service-specific compressed photography; stable 2.2:1 framing. */
+.drp .store-art.store-art--photo{min-height:0;aspect-ratio:2.2;display:block}
+.drp .store-art--photo img{display:block;width:100%;height:100%;object-fit:cover}
+
+.drp .store-art--photo .store-photo-index{color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000}
+.drp .store-art--photo .store-photo-brand{color:#151515;text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 6px #fff}
+.drp .store-photo-brand b{font-family:Impact,"Arial Black",sans-serif;font-weight:900;letter-spacing:-.025em}
+.drp .store-photo-brand b span{color:#be151a}
