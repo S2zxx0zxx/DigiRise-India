@@ -2,7 +2,7 @@
 "use client";
 // Pricing composition adapted from MIT Velora UI pricing page; mobile selection inspired by FinCoPilot.
 // Source/license provenance: THIRD-PARTY-NOTICES.md. No paid components or FinCo billing code.
-import {useEffect,useState} from "react";
+import {useState} from "react";
 import Logo from "@/components/Logo";
 import {pricing,money,planInquiry,proposalHref} from "@/lib/pricing";
 const allPlans=[...pricing.plans,pricing.essentials];
@@ -25,13 +25,11 @@ const [months,setMonths]=useState(3);
 const [selectedId,setSelectedId]=useState("growth");
 const [allocationId,setAllocationId]=useState("growth");
 const [limit,setLimit]=useState(12);
-const [interactive,setInteractive]=useState(false);
 const [wing,setWing]=useState("All");
 const [query,setQuery]=useState("");
 const [items,setItems]=useState<string[]>([]);
 const [budget,setBudget]=useState("50000");
 const [goal,setGoal]=useState("growth");
-useEffect(()=>setInteractive(true),[]);
 const plan=pricing.plans.find(p=>p.id===selectedId)||pricing.plans[1];
 const allocationPlan=allPlans.find(p=>p.id===allocationId)||pricing.plans[1];
 const index=pricing.plans.findIndex(p=>p.id===selectedId);
@@ -42,7 +40,7 @@ const oneTime=selectedServices.filter(s=>s.unit!=="month").reduce((n,s)=>n+s.pri
 const desired=goal==="presence"&&Number(budget)<pricing.plans[0].price?pricing.essentials:goal==="presence"?pricing.plans[0]:goal==="growth"?pricing.plans[1]:goal==="scale"?pricing.plans[2]:pricing.plans[3];
 const recommendation=Number(budget)>=desired.price?desired:undefined;
 const customHref=proposalHref("DigiRise individual service proposal",["Selected services (starting prices; one unit each):",...selectedServices.map(s=>s.name+" — "+money(s.price)+" / "+s.unit),"Monthly starting subtotal: "+money(recurring),"One-time / per-unit starting subtotal: "+money(oneTime),"Please confirm scope, availability, taxes and external costs."].join("\n"));
-return <div className="drp" data-interactive={interactive}>
+return <div className="drp">
 <a className="nexto-skip" href="#pricing-main">Skip to content</a>
 <header className="drp-nav"><div className="drp-container drp-nav-inner"><Logo/><nav aria-label="Pricing navigation"><a href="/#solutions">Services</a><a href="/#showcase">Work</a><a aria-current="page" href="/pricing/">Pricing</a></nav><a className="drp-button drp-secondary drp-help" href="/#contact">Let's connect <Arrow/></a></div></header>
 <main id="pricing-main" className="drp-container">

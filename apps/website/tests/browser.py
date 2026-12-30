@@ -111,6 +111,14 @@ async def main():
             await page.evaluate("window.scrollTo(0,0)")
             await page.screenshot(path=str(DIR/f"pricing-{width}.png"),full_page=True,animations="disabled")
             await context.close()
+        # The pricing first paint remains usable without JavaScript and all four plans are readable.
+        context=await browser.new_context(viewport={"width":390,"height":900},java_script_enabled=False,service_workers="block")
+        page=await context.new_page()
+        await page.goto(ROOT+"/pricing/")
+        assert await page.locator(".drp-plan:visible").count()==4
+        assert await page.get_by_role("link",name="Request Max",exact=True).is_visible()
+        assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        await context.close()
         # The new inquiry form prepares a local draft; it never sends a network request.
         context=await browser.new_context(service_workers="block")
         page=await context.new_page()
