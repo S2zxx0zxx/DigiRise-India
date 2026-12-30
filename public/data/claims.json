@@ -5,14 +5,20 @@
     "source": "Filesystem verification of industry landing pages",
     "verified": true,
     "lastVerified": "2026-08-29",
-    "placements": ["index.html", "hero", "FAQ"]
+    "placements": [
+      "index.html",
+      "hero",
+      "FAQ"
+    ]
   },
   {
     "id": "c-002",
-    "wording": "Starter package at ₹7,999",
-    "source": "Standardized pricing registry",
+    "wording": "Foundation Essentials at ₹8,999/month, subject to proposal confirmation",
+    "source": "DR-PRICING-MASTER-001 pricing registry",
     "verified": true,
-    "lastVerified": "2026-08-29",
-    "placements": ["Pricing Tables", "JSON-LD"]
+    "lastVerified": "2026-12-30",
+    "placements": [
+      "/pricing/"
+    ]
   }
 ]

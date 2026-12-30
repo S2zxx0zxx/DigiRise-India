@@ -1,6 +1,7 @@
 import {cp,rm,readdir,readFile,writeFile,mkdir} from "node:fs/promises";
 import {resolve} from "node:path";
 import {createHash} from "node:crypto";
+import {reconcileLegacyPricing} from "./legacy-pricing.mjs";
 const source=resolve("../../public"),target=resolve("release");
 await rm(target,{recursive:true,force:true});await cp(source,target,{recursive:true});
 for(const name of await readdir("out"))if(name==="index.html"||name==="index.txt"||name==="_next"||name.startsWith("__next"))await cp(resolve("out",name),resolve(target,name),{recursive:true,force:true});
@@ -41,6 +42,7 @@ lead=lead.slice(0,start)+`document.getElementById('auditForm').addEventListener(
 });`+lead.slice(end);
 lead=lead.replace("100% Privacy Guaranteed. No spam, ever.","Review your inquiry before sending it.").replace("Get My Free Audit →","Prepare email inquiry →").replace('<form id="auditForm"', '<p role="note">This form prepares an email in your mail app; it does not submit data to a server.</p><form id="auditForm"');
 await writeFile(leadPath,lead);
+await reconcileLegacyPricing(target);
 // Preserve the existing PWA route tree; cache the exported hashed resources for offline first return.
 const sw=resolve(target,"sw.js");const original=await readFile(sw,"utf8");if(!original.includes("const CACHE_VERSION = 21;"))throw Error("Reconcile PWA cache version");async function paths(dir){const result=[];for(const entry of await readdir(dir,{withFileTypes:true})){const full=resolve(dir,entry.name);if(entry.isDirectory())result.push(...await paths(full));else result.push(full);}return result;}
 const nextAssets=(await paths(resolve(target,"_next/static"))).filter(p=>/\.(js|css|woff2?)$/.test(p)).map(p=>p.slice(target.length));

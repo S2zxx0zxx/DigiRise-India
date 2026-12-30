@@ -80,7 +80,9 @@ async def main():
             reports.append({"width":width,"anchors":len(set(anchors)),"local_links":len(set(local)),"errors":errors,"failures":failures})
             await page.goto(ROOT+"/pricing/",wait_until="networkidle")
             assert await page.locator(".drp-plan").count()==4
-            assert await page.locator(".drp-service").count()==60
+            assert await page.locator(".drp-service").count()==12
+            await page.get_by_role("button",name="Show more services").click()
+            assert await page.locator(".drp-service").count()==24
             assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
             await page.locator('input[name="tenure"][value="6"]').check()
             assert "₹3,00,000" in await page.locator(".drp-summary").inner_text()
@@ -95,7 +97,13 @@ async def main():
             assert (await page.get_by_role("link",name="Request custom quote").get_attribute("href")).startswith("mailto:digiriseindia@gmail.com?")
             await page.locator("#service-search").fill("")
             await page.locator("#service-wing").select_option("All")
-            await page.locator("#allocation-plan").select_option("foundation")
+            await page.locator("#allocation-plan").select_option("essentials")
+            assert "₹8,999" in await page.locator(".drp-invest-price").inner_text()
+            assert "Growth" in await page.locator("#selection-heading").inner_text()
+            if width<=700:
+                await page.locator("#mobile-plan").select_option("foundation")
+            else:
+                await page.get_by_role("button",name="Select Foundation",exact=True).click()
             await page.locator(".drp-essentials summary").click()
             assert await page.locator(".drp-essentials").get_by_text("₹8,999 / month",exact=True).is_visible()
             assert not errors, errors
@@ -148,6 +156,9 @@ async def main():
         await page.evaluate("navigator.serviceWorker.ready")
         await page.wait_for_function("navigator.serviceWorker.controller !== null",timeout=15000)
         await context.set_offline(True)
+        await page.goto(ROOT+"/pricing/",wait_until="domcontentloaded")
+        assert await page.get_by_role("heading",level=1).is_visible()
+        await page.goto(ROOT+"/",wait_until="domcontentloaded")
         await page.reload(wait_until="domcontentloaded")
         assert await page.get_by_role("heading",level=1).is_visible()
         await context.close()
