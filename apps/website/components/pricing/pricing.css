@@ -82,3 +82,7 @@
 }
 @media(max-width:620px){.drp .drp-summary[data-slot=card]{padding:23px;gap:20px}.drp .drp-plan-tabs [data-slot=tabs-tab]{font-size:clamp(11px,3.3vw,14px)}}
 @media(prefers-reduced-motion:reduce){.drp .drp-plan-tabs [data-slot=tab-indicator]{transition:none!important}}
+
+/* Hide outgoing panels immediately; Base UI may retain them during exit lifecycle. */
+.drp .drp-space-tabs .drp-plan-panel[data-current=false]{display:none!important}
+.drp .drp-space-tabs .drp-plan-panel[data-current=true]:not([hidden]){display:block}

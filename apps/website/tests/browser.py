@@ -109,7 +109,8 @@ async def main():
                     tab=tabs.get_by_role("tab",name=name,exact=True)
                     await tab.click()
                     assert await tab.get_attribute("aria-selected")=="true"
-                    assert await page.locator(".drp-plan:visible").count()==1
+                    await page.locator(".drp-space-tabs .drp-plan-panel[data-current=true] .drp-plan").wait_for(state="visible")
+                    assert await page.locator(".drp-plan:visible").count()==1, await page.locator(".drp-plan:visible").evaluate_all("(cards)=>cards.map(c=>c.outerHTML.slice(0,250))")
                     assert price in await page.locator(".drp-plan:visible .drp-price").inner_text()
                     assert name in await page.locator("#selection-heading").inner_text()
                     assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
