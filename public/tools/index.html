@@ -51,7 +51,7 @@
       </div>
       <div class="cmd-controls-row">
         <div class="cmd-left">
-          <button class="cmd-pill icon-only" title="More options" aria-label="More Options" onclick="alert('Suggest a tool: digiriseindia@gmail.com\nRepo: Private')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+          <button class="cmd-pill icon-only" title="More options" aria-label="More Options" id="suggestTool"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
           
           <select class="cmd-pill cmd-select" id="toolSelect" title="Select Tool">
             <option value="auto" selected>Tool: Auto ▾</option>
@@ -180,7 +180,7 @@
 
 <script src="/tools/js/engines/speed.js"></script>
 <script src="/tools/js/engines/budget.js"></script>
-<script src="/tools/js/engines/roi.js"></script>
+<script src="/tools/js/roi-core.js"></script><script src="/tools/js/engines/roi.js"></script>
 <script src="/tools/js/engines/copy.js"></script>
 <script src="/tools/js/engines/meta-tag.js"></script>
 <script src="/tools/js/engines/hashtag.js"></script>

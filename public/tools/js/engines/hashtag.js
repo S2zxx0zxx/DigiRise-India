@@ -50,7 +50,7 @@ window.DigiRiseEngines['hashtag-generator'] = {
     
     let html = `
       <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Found ${data.tags.length} tags for "${data.niche}"</div>
-      <div class="copy-card" onclick="navigator.clipboard.writeText(this.innerText); alert('Copied!')" style="background:rgba(255,255,255,0.04); padding:15px; border-radius:12px; cursor:pointer; font-size:14px; line-height:1.6; color:var(--accent);">
+      <div class="copy-card" tabindex="0" role="button" style="background:rgba(255,255,255,0.04); padding:15px; border-radius:12px; cursor:pointer; font-size:14px; line-height:1.6; color:var(--accent);">
         ${text}
       </div>
     `;
@@ -60,5 +60,6 @@ window.DigiRiseEngines['hashtag-generator'] = {
     }
     
     container.innerHTML = html;
+    for(const card of container.querySelectorAll(".copy-card")){const copy=()=>navigator.clipboard.writeText(card.textContent.trim()).then(()=>alert("Copied!")).catch(()=>alert("Clipboard unavailable."));card.addEventListener("click",copy);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();copy();}});}
   }
 };

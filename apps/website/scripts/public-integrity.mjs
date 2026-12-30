@@ -1,4 +1,5 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
+import {createHash} from "node:crypto";
 import { join, relative } from "node:path";
 
 const CANONICAL = "https://www.digiriseindia.tech";
@@ -46,6 +47,21 @@ export function reconcileHtml(html, file) {
     out = out.replace(/<\/head>/i, `<meta name="description" content="${descriptions[file]}"></head>`);
   if (noIndex.has(file) && !/<meta\b[^>]*\bname\s*=\s*["']robots["']/i.test(out))
     out = out.replace(/<\/head>/i, '<meta name="robots" content="noindex, nofollow"></head>');
+  // Legacy tool/error pages are independent HTML, not Nexto output. Block inline
+  // scripts except exact embedded blocks; no inline event attributes permitted.
+  if ((file.startsWith("tools/") || file==="offline.html" || file==="404.html") &&
+      !/<meta\b[^>]*\bhttp-equiv\s*=\s*["']Content-Security-Policy["']/i.test(out)) {
+    const hashes=[...new Set([...out.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+      .filter(m=>!/(?:^|\s)src\s*=/.test(m[1])&&m[2].length)
+      .map(m=>"'sha256-"+createHash("sha256").update(m[2],"utf8").digest("base64")+"'"))];
+    // Public metadata analyzer explicitly fetches a visitor-selected URL; omit
+    // credentials in its handler. Restrict other pages to needed API hosts.
+    const connect=file==="tools/index.html"?" https:":file==="tools/website-speed-checker/index.html"?" https://www.googleapis.com":"";
+    const csp=["default-src 'self'","script-src 'self' "+hashes.join(" "),"script-src-attr 'none'","style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' https://fonts.gstatic.com","img-src 'self' data:","connect-src 'self'"+connect,"object-src 'none'","base-uri 'none'","form-action 'self'"].join("; ");
+    const charset=out.match(/<meta\s+charset=["'][^"']+["']\s*\/?\s*>/i);
+    if(charset)out=out.replace(charset[0],charset[0]+'<meta http-equiv="Content-Security-Policy" content="'+csp+'">');
+    else out=out.replace(/<head(?:\s[^>]*)?>/i,m=>m+'<meta http-equiv="Content-Security-Policy" content="'+csp+'">');
+  }
   return out;
 }
 async function allFiles(root, dir=root) {

@@ -6,15 +6,15 @@ const acceptedRef=/^[A-Za-z0-9_:.\/-]{1,240}$/;
 export async function leaseJob(db,destination,now=Date.now()) {
   if(!destinations.includes(destination))throw new Error('invalid_destination');
   const token=crypto.randomUUID();
-  const row=await db.prepare(`UPDATE integration_outbox SET status='leased',lease_token=?,lease_expires_at=?,attempt_count=attempt_count+1 WHERE id=(SELECT id FROM integration_outbox WHERE destination=? AND attempt_count<? AND ((status='pending' AND next_retry_at<=?) OR (status='leased' AND lease_expires_at<=?)) ORDER BY next_retry_at,id LIMIT 1) RETURNING id,lead_id,entity_version,destination,attempt_count,lease_token`).bind(token,now+LEASE_MS,destination,MAX_ATTEMPTS,now,now).first();
+  const row=await db.prepare(`UPDATE integration_outbox SET status='leased',lease_token=?,lease_expires_at=?,attempt_count=attempt_count+1 WHERE id=(SELECT id FROM integration_outbox WHERE destination=? AND attempt_count<? AND ((status='pending' AND next_retry_at<=?) OR (status='leased' AND lease_expires_at<=?)) ORDER BY next_retry_at,id LIMIT 1) RETURNING id,lead_id,entity_version,destination,attempt_count,lease_token,first_attempt_at`).bind(token,now+LEASE_MS,destination,MAX_ATTEMPTS,now,now).first();
   return row||null;
 }
 export async function settleJob(db,job,result,now=Date.now()) {
   if(result?.ok===true&&typeof result.reference==='string'&&acceptedRef.test(result.reference)) {
     return db.prepare("UPDATE integration_outbox SET status='done',lease_token=NULL,lease_expires_at=NULL,last_outcome='acknowledged',completed_at=?,provider_reference=? WHERE id=? AND status='leased' AND lease_token=?").bind(now,result.reference,job.id,job.lease_token).run();
   }
-  let reason=['quota','unavailable','invalid_response','permanent','timeout'].includes(result?.code)?result.code:'invalid_response';
-  const dead=reason==='permanent'||job.attempt_count>=MAX_ATTEMPTS;
+  let reason=['quota','unavailable','invalid_response','permanent','timeout','manual_review'].includes(result?.code)?result.code:'invalid_response';
+  const dead=reason==='permanent'||reason==='manual_review'||job.attempt_count>=MAX_ATTEMPTS;
   const base=Math.min(3_600_000,60_000*2**Math.max(0,job.attempt_count-1));
   const jitter=crypto.getRandomValues(new Uint32Array(1))[0]%15_000;
   let retryAfter=Number.isFinite(result?.retryAfterMs)?Math.min(86_400_000,Math.max(0,result.retryAfterMs)):0;
@@ -32,7 +32,7 @@ export async function sweepOutbox(db,adapters,now=Date.now()) {
     try {
       const row=await db.prepare('SELECT public_reference, contact_id, payload_json, estimate_json, status, version, created_at FROM leads WHERE id=?').bind(job.lead_id).first();
       if(!row||row.version!==job.entity_version) result={ok:false,code:'permanent'};
-      else result=await adapter({jobId:job.id,reference:row.public_reference,contactId:row.contact_id,data:JSON.parse(row.payload_json),estimate:row.estimate_json?JSON.parse(row.estimate_json):null,status:row.status,createdAt:row.created_at});
+      else result=await adapter({jobId:job.id,leaseToken:job.lease_token,firstAttemptAt:job.first_attempt_at,attemptCount:job.attempt_count,reference:row.public_reference,contactId:row.contact_id,data:JSON.parse(row.payload_json),estimate:row.estimate_json?JSON.parse(row.estimate_json):null,status:row.status,createdAt:row.created_at});
     }catch{result={ok:false,code:'unavailable'}}
     await settleJob(db,job,result,Date.now());processed++;
   }

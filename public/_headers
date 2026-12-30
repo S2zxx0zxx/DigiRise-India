@@ -1,0 +1,18 @@
+# Cloudflare Pages candidate only; verify actual response headers on authorized staging.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+
+/leads/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/share.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/sw.js
+  Cache-Control: no-cache, must-revalidate

@@ -4,6 +4,7 @@ on:
     paths:
       - 'apps/gateway/**'
       - 'apps/website/lib/pricing.json'
+      - 'integrations/google-apps-script/**'
       - '.github/workflows/gris-gateway.yml'
 permissions:
   contents: read
@@ -23,4 +24,5 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run test:runtime
+      - run: node --test ../../integrations/google-apps-script/projection.test.mjs
       - run: npm audit --omit=dev --audit-level=high

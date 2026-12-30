@@ -18,3 +18,9 @@ test("canonical host normalizes existing tag with no duplicate and metadata is h
  assert.equal((out.match(/rel="canonical"/g)||[]).length,1);
  assert.match(out,/www\.digiriseindia\.tech/);assert.match(out,/name="description"/);
 });
+test("tool policies hash embedded JS, deny inline handlers and keep scripts self-scoped",()=>{
+ const out=reconcileHtml('<head><meta charset="utf-8"><script>window.example=1;</script></head>',"tools/website-speed-checker/index.html");
+ assert.match(out,/script-src 'self' 'sha256-[^']+'/);
+ assert.match(out,/script-src-attr 'none'/);
+ assert.match(out,/connect-src 'self' https:\/\/www\.googleapis\.com/);
+});

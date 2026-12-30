@@ -1,0 +1,173 @@
+// Server-only provider adapters. No remote operation unless a destination-specific gate,
+// verified deployment settings and explicit quota budget have all been supplied.
+import {keyedHash} from './store.mjs';
+const encoder=new TextEncoder();
+const HUB='https://api.hubapi.com';
+const BREVO='https://api.brevo.com/v3/smtp/email';
+const uuidRx=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const externalRefRx=/^DR-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const emailRx=/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u;
+const providerIdRx=/^\d{1,32}$/;
+const failed=(code,retryAfterMs)=>({ok:false,code,...(Number.isFinite(retryAfterMs)?{retryAfterMs}:{})});
+function isRecord(value){return value!==null&&typeof value==='object'&&!Array.isArray(value)}
+function goodJob(job){
+  return externalRefRx.test(job?.reference||'')&&uuidRx.test(job?.contactId||'')&&typeof job.jobId==='string'&&isRecord(job.data)&&typeof job.data.email==='string'&&job.data.email.length<=180&&emailRx.test(job.data.email);
+}
+function retryAfter(header,now=Date.now()){
+  if(!header)return undefined;
+  const value=/^\d+$/.test(header)?Number(header)*1000:Date.parse(header)-now;
+  return Number.isFinite(value)?Math.max(0,Math.min(86_400_000,value)):undefined;
+}
+async function boundedJson(response,max=131_072){
+  if(!response.body||!/^application\/(?:[a-z0-9.+-]*\+)?json(?:;|$)/i.test(response.headers.get('Content-Type')||''))return null;
+  const reader=response.body.getReader();let count=0;const chunks=[];
+  try{
+    while(true){const {value,done}=await reader.read();if(done)break;count+=value.byteLength;if(count>max){await reader.cancel();return null;}chunks.push(value);}
+    const bytes=new Uint8Array(count);let index=0;for(const c of chunks){bytes.set(c,index);index+=c.byteLength}
+    return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  } catch{return null}
+}
+async function request(fetcher,url,{method='GET',headers={},body}={}){
+  try{
+    const res=await fetcher(url,{method,redirect:'manual',headers:{Accept:'application/json',...headers,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(8000)});
+    if([301,302,303,307,308].includes(res.status))return {status:res.status,location:res.headers.get('Location'),value:null};
+    return {status:res.status,retryAfterMs:retryAfter(res.headers.get('Retry-After')),value:await boundedJson(res)};
+  }catch(e){return {status:0,code:e?.name==='TimeoutError'||e?.name==='AbortError'?'timeout':'unavailable'}}
+}
+function httpError(r){
+  if(r.status===429)return failed('quota',r.retryAfterMs);
+  if(r.status===0)return failed(r.code||'unavailable');
+  if(r.status===408||r.status>=500)return failed('unavailable',r.retryAfterMs);
+  if(r.status>=400&&r.status<500)return failed('permanent');
+  return failed('invalid_response');
+}
+function idOf(row){return typeof row?.id==='string'&&providerIdRx.test(row.id)&&row.archived===false?row.id:null}
+function hasContact(row,id){return Array.isArray(row?.associations?.contacts?.results)&&row.associations.contacts.results.some(x=>x?.id===id)}
+// Existing contacts/deals are intentionally not overwritten. HubSpot keeps the sales stage
+// authoritative. The verified unique deal property supplies conflict-safe creation on retries.
+export function hubspotAdapter(config,{fetcher=fetch}={}){
+  const prop=config.leadProperty;
+  const headers={Authorization:'Bearer '+config.token};
+  const call=(path,options={})=>request(fetcher,HUB+path,{headers,...options});
+  return async job=>{
+    if(!goodJob(job)||job.jobId!==job.reference.slice(3)+':1:hubspot'||typeof prop!=='string'||!/^dr_[a-z0-9_]{3,60}$/.test(prop))return failed('permanent');
+    // Enforce the actual provider unique-property schema before allowing any creation.
+    let schema=await call('/crm/v3/properties/deals/'+encodeURIComponent(prop));
+    if(schema.status!==200)return httpError(schema);
+    if(schema.value?.name!==prop||schema.value?.hasUniqueValue!==true||schema.value?.type!=='string'||schema.value?.archived===true)return failed('permanent');
+    const email=job.data.email.toLowerCase();
+    const contactPath='/crm/v3/objects/contacts/'+encodeURIComponent(email)+'?idProperty=email&properties=email';
+    let contact=await call(contactPath);
+    if(contact.status===404){
+      // No arbitrary update, no marketing enrollment, no free-text inquiry forwarded.
+      const [firstname,...rest]=String(job.data.name||'').split(/\s+/).filter(Boolean);
+      const created=await call('/crm/v3/objects/contacts',{method:'POST',body:{properties:{email,...(firstname?{firstname}:{}),...(rest.length?{lastname:rest.join(' ')}:{}),...(job.data.phone?{phone:job.data.phone}:{})}}});
+      if(created.status!==201&&created.status!==409)return httpError(created);
+      contact=await call(contactPath); // verify provider-owned identity after success/conflict
+      if(contact.status===404)return failed('unavailable');
+    }
+    if(contact.status!==200)return httpError(contact);
+    const contactProviderId=idOf(contact.value);
+    if(!contactProviderId||contact.value.properties?.email?.toLowerCase()!==email)return failed('manual_review');
+    const dealPath='/crm/v3/objects/deals/'+encodeURIComponent(job.reference)+'?'+new URLSearchParams({idProperty:prop,properties:prop,associations:'contacts'}).toString();
+    let deal=await call(dealPath);
+    if(deal.status===404){
+      const created=await call('/crm/v3/objects/deals',{method:'POST',body:{properties:{dealname:'DigiRise inquiry '+job.reference,pipeline:config.pipeline,dealstage:config.stage,[prop]:job.reference},associations:[{to:{id:contactProviderId},types:[{associationCategory:'HUBSPOT_DEFINED',associationTypeId:3}]}]}});
+      if(created.status!==201&&created.status!==409)return httpError(created);
+      deal=await call(dealPath); // no duplicate charge/stage mutation; verify actual association
+      if(deal.status===404)return failed('unavailable');
+    }
+    if(deal.status!==200)return httpError(deal);
+    const dealId=idOf(deal.value);
+    if(!dealId||deal.value.properties?.[prop]!==job.reference||!hasContact(deal.value,contactProviderId))return failed('manual_review');
+    return {ok:true,reference:'hubspot:deal:'+dealId};
+  };
+}
+function b64url(bytes){let ascii='';for(const b of bytes)ascii+=String.fromCharCode(b);return btoa(ascii).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function hex(bytes){return [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function hmac(secret,input){const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);return hex(new Uint8Array(await crypto.subtle.sign('HMAC',key,encoder.encode(input))))}
+function validScriptURL(value){
+  try{const url=new URL(value);return url.origin==='https://script.google.com'&&!url.username&&!url.password&&!url.search&&!url.hash&&/^\/macros\/s\/[A-Za-z0-9_-]{10,512}\/exec$/.test(url.pathname)?url.href:null}catch{return null}
+}
+function validRedirect(value){
+  try{const url=new URL(value);return url.origin==='https://script.googleusercontent.com'&&!url.username&&!url.password&&url.pathname==='/macros/echo'&&!url.hash?url.href:null}catch{return null}
+}
+export function sheetsAdapter(config,{fetcher=fetch,clock=Date.now}={}){
+  const endpoint=validScriptURL(config.endpoint);
+  return async job=>{
+    if(!endpoint||!goodJob(job)||job.jobId!==job.reference.slice(3)+':1:sheets')return failed('permanent');
+    const data={kind:job.data.kind,name:job.data.name,email:job.data.email,...(job.data.phone?{phone:job.data.phone}:{}),...(job.data.planId?{planId:job.data.planId}:{}),...(job.data.tenure?{tenure:job.data.tenure}:{}),...(job.data.serviceIds?{serviceIds:job.data.serviceIds}:{}),marketingConsent:job.data.marketingConsent,noticeVersion:job.data.noticeVersion};
+    const payload=b64url(encoder.encode(JSON.stringify({jobId:job.jobId,reference:job.reference,contactId:job.contactId,kind:data.kind,data,estimate:null,status:job.status,createdAt:job.createdAt})));
+    const timestamp=Math.floor(clock()/1000);
+    const signature=await hmac(config.secret,String(timestamp)+'\n'+payload);
+    let r=await request(fetcher,endpoint,{method:'POST',body:{version:1,timestamp,payload,signature}});
+    // GAS ContentService returns a one-time Google-hosted result. Follow exactly one vetted
+    // 302/303 with GET, never forward signed payload or auth credentials to the redirect.
+    if(r.status===302||r.status===303){const next=validRedirect(r.location);if(!next)return failed('invalid_response');r=await request(fetcher,next);}
+    if(r.status!==200)return httpError(r);
+    if(r.value?.ok!==true){
+      if(r.value?.error==='quota')return failed('quota',Number.isFinite(r.value.retryAfterMs)?Math.min(86_400_000,Math.max(0,r.value.retryAfterMs)):undefined);
+      if(r.value?.error==='unavailable')return failed('unavailable');
+      return failed('manual_review');
+    }
+    if(r.value.reference!==job.reference||r.value.jobId!==job.jobId)return failed('invalid_response');
+    return {ok:true,reference:'sheets:'+job.reference};
+  };
+}
+async function sha256(value){return new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(value)))}
+async function jobUuid(value){
+  const bytes=(await sha256(value)).slice(0,16);bytes[6]=(bytes[6]&15)|128;bytes[8]=(bytes[8]&63)|128;const s=hex(bytes);
+  return s.slice(0,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20);
+}
+// Transactional email only: every duplicated/uncertain send is held for manual
+// reconciliation once the provider-defined idempotency window cannot safely cover it.
+export function brevoAdapter(config,{fetcher=fetch,fence,clock=Date.now}={}){
+  return async job=>{
+    if(!goodJob(job)||job.jobId!==job.reference.slice(3)+':1:'+config.destination||typeof fence!=='function')return failed('permanent');
+    const recipient=config.destination==='founder_alert'?config.ownerEmail:job.data.email;
+    if(!emailRx.test(recipient||''))return failed('permanent');
+    const key=await jobUuid('DR-BREVO:'+job.jobId);
+    const payload={to:[{email:recipient}],templateId:config.templateId,params:{reference:job.reference,kind:job.data.kind},headers:{idempotencyKey:key}};
+    const first=await fence(job,payload);
+    if(!Number.isFinite(first)||first<=0||clock()-first>=25*60_000||first>clock()+1000)return failed('manual_review');
+    const r=await request(fetcher,BREVO,{method:'POST',headers:{'api-key':config.token},body:payload});
+    // Brevo returns duplicate_parameter for a previous accepted key but not the original
+    // message ID. Do not call that success or resend under a different key.
+    if(r.value?.code==='duplicate_parameter')return failed('manual_review');
+    if(r.status!==201)return httpError(r);
+    const messageId=r.value?.messageId;
+    if(typeof messageId!=='string'||messageId.length>250||!/^<[^<>\s]+@[^<>\s]+>$/.test(messageId))return failed('manual_review');
+    // Store a stable opaque digest to correlate the actual provider ID without logging it.
+    return {ok:true,reference:'brevo:sha256:'+hex(await sha256(messageId))};
+  };
+}
+async function reserveDaily(db,provider,cap,now){
+  const day=86_400_000,window=Math.floor(now/day),expires=(window+1)*day;
+  const result=await db.prepare('INSERT INTO provider_daily_quota(bucket,attempts,expires_at) VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET attempts=attempts+1 WHERE provider_daily_quota.attempts<? RETURNING attempts').bind(provider+':'+window,expires,cap).first();
+  return result?null:failed('quota',expires-now);
+}
+function boundedInteger(value,max){const n=typeof value==='string'&&/^\d+$/.test(value)?Number(value):0;return Number.isSafeInteger(n)&&n>=1&&n<=max?n:null}
+function token(value){return typeof value==='string'&&value.length>=12&&value.length<=4096&&!/\s/.test(value)}
+function configuredID(value){return typeof value==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(value)}
+export function createProviderAdapters(env,{fetcher=fetch,clock=Date.now}={}){
+  const adapters={};if(env.OUTBOX_ENABLED!=='true'||!env.DB)return adapters;
+  const guard=(provider,cap,adapter)=>async job=>{const blocked=await reserveDaily(env.DB,provider,cap,clock());return blocked||adapter(job)};
+  const hubCap=boundedInteger(env.HUBSPOT_DAILY_JOBS,200);
+  if(env.HUBSPOT_ENABLED==='true'&&hubCap&&token(env.HUBSPOT_ACCESS_TOKEN)&&/^dr_[a-z0-9_]{3,60}$/.test(env.HUBSPOT_LEAD_PROPERTY||'')&&configuredID(env.HUBSPOT_PIPELINE_ID)&&configuredID(env.HUBSPOT_NEW_STAGE_ID))adapters.hubspot=guard('hubspot',hubCap,hubspotAdapter({token:env.HUBSPOT_ACCESS_TOKEN,leadProperty:env.HUBSPOT_LEAD_PROPERTY,pipeline:env.HUBSPOT_PIPELINE_ID,stage:env.HUBSPOT_NEW_STAGE_ID},{fetcher}));
+  const sheetCap=boundedInteger(env.SHEETS_DAILY_JOBS,200);
+  if(env.SHEETS_ENABLED==='true'&&sheetCap&&validScriptURL(env.SHEETS_PROJECTION_URL)&&typeof env.SHEETS_PROJECTION_SECRET==='string'&&env.SHEETS_PROJECTION_SECRET.length>=32)adapters.sheets=guard('sheets',sheetCap,sheetsAdapter({endpoint:env.SHEETS_PROJECTION_URL,secret:env.SHEETS_PROJECTION_SECRET},{fetcher,clock}));
+  const brevoCap=boundedInteger(env.BREVO_DAILY_ATTEMPTS,200);
+  const fence=async(job,payload)=>{
+    const fingerprint=await keyedHash(env.INTAKE_HMAC_KEY,'brevo-message',JSON.stringify(payload));
+    const row=await env.DB.prepare("UPDATE integration_outbox SET first_attempt_at=COALESCE(first_attempt_at,?),request_fingerprint=COALESCE(request_fingerprint,?) WHERE id=? AND status='leased' AND lease_token=? AND lease_expires_at>? AND (request_fingerprint IS NULL OR request_fingerprint=?) RETURNING first_attempt_at").bind(clock(),fingerprint,job.jobId,job.leaseToken,clock(),fingerprint).first();
+    return row?.first_attempt_at;
+  };
+  if(env.BREVO_ENABLED==='true'&&brevoCap&&token(env.BREVO_API_KEY)&&typeof env.INTAKE_HMAC_KEY==='string'&&env.INTAKE_HMAC_KEY.length>=32){
+    for(const [destination,flag,template] of [['founder_alert','BREVO_FOUNDER_ALERT_ENABLED','BREVO_FOUNDER_TEMPLATE_ID'],['customer_ack','BREVO_CUSTOMER_ACK_ENABLED','BREVO_CUSTOMER_TEMPLATE_ID']]){
+      const templateId=boundedInteger(env[template],1_000_000_000);
+      if(env[flag]!=='true'||!templateId||(destination==='founder_alert'&&!emailRx.test(env.BREVO_FOUNDER_EMAIL||'')))continue;
+      adapters[destination]=guard('brevo',brevoCap,brevoAdapter({destination,token:env.BREVO_API_KEY,templateId,ownerEmail:env.BREVO_FOUNDER_EMAIL},{fetcher,fence,clock}));
+    }
+  }
+  return adapters;
+}

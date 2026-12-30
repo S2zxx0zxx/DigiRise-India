@@ -66,6 +66,7 @@ window.DigiRiseWorkbench = {
   },
 
   bindEvents() {
+    document.getElementById("suggestTool")?.addEventListener("click",()=>alert("Suggest a tool: digiriseindia@gmail.com"));
     this.cmdSubmit.addEventListener('click', () => this.handleCommand());
     this.cmdInput.addEventListener('keypress', (e) => {
       if (e.key === 'Enter') this.handleCommand();

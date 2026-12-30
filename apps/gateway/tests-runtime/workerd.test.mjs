@@ -20,6 +20,8 @@ test('actual workerd D1 binding accepts an atomic lead, deduplicates retries and
   const sql=await readFile(new URL('../migrations/0001_intake.sql',import.meta.url),'utf8');
   const statements=sql.replace(/^--.*$/gm,'').trim().split(/(?<=;)\s*\n(?=(?:CREATE|PRAGMA)\s)/).filter(Boolean);
   for(const stmt of statements)await db.prepare(stmt).run();
+  const providerSql=await readFile(new URL('../migrations/0002_provider_attempt.sql',import.meta.url),'utf8');
+  for(const stmt of providerSql.replace(/^--.*$/gm,'').trim().split(/(?<=;)\s*\n(?=(?:ALTER|CREATE)\s)/).filter(Boolean))await db.prepare(stmt).run();
   const base={kind:'project',name:'Synthetic',email:'synthetic@example.invalid',message:'Synthetic workerd test',marketingConsent:false,noticeVersion:'DR-LEADS-001',turnstileToken:'ok-token'};
   const id=crypto.randomUUID();
   const submit=(body=base,key=id)=>mf.dispatchFetch('https://api.digiriseindia.tech/api/v1/leads',{method:'POST',headers:{Origin:origin,'CF-Connecting-IP':'192.0.2.55','Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify(body)});

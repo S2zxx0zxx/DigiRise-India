@@ -10,7 +10,7 @@ export function useIntake(){
   let alive=true;
   loadChallenge().then(api=>{
    if(!alive||!mount.current)return;
-   const id=api.render(mount.current,{sitekey:config.siteKey,action:"lead_intake",theme:"auto",appearance:"interaction-only",callback:(value:string)=>{if(alive){setToken(value);setError("")}},"expired-callback":()=>{if(alive)setToken("")},"error-callback":()=>{if(alive){setToken("");setError("Security check unavailable. Use the email option or try again.")}}});
+   const id=api.render(mount.current,{sitekey:config.siteKey,action:"lead_intake",theme:"auto",appearance:"interaction-only",callback:(value:string)=>{if(alive){setToken(value)}},"expired-callback":()=>{if(alive)setToken("")},"error-callback":()=>{if(alive){setToken("");setError("Security check unavailable. Use the email option or try again.")}}});
    widget.current={api,id};
   }).catch(()=>{if(alive)setError("Security check unavailable. Use the email option or try again.")});
   return()=>{alive=false;if(widget.current){widget.current.api.remove(widget.current.id);widget.current=null;}};

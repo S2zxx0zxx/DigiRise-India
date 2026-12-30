@@ -14,11 +14,11 @@ window.DigiRiseEngines['ad-budget-calculator'] = {
   
   async run(inputs, ctx) {
     // Extract numbers from the query
-    const match = inputs.q.match(/\d+(?:,\d+)*(?:\.\d+)?/);
+    const match = inputs.q.match(/-?\d+(?:,\d+)*(?:\.\d+)?/);
     let budget = match ? parseFloat(match[0].replace(/,/g, '')) : 0;
     
-    if (!budget || budget <= 0) throw new Error("Could not detect a valid budget amount in your command.");
-    budget = Math.max(500, budget); // Enforce minimum budget of 500 INR
+    if (!Number.isFinite(budget) || budget <= 0 || budget>1e10) throw new Error("Could not detect a valid budget amount in your command.");
+
     
     // Fetch benchmarks
     let benchmarks;
@@ -26,12 +26,7 @@ window.DigiRiseEngines['ad-budget-calculator'] = {
       const res = await fetch('/tools/data/benchmarks.json');
       benchmarks = await res.json();
     } catch(e) {
-      console.warn("Failed to fetch benchmarks, using fallback data:", e);
-      // Fallback deterministic data if fetch fails
-      benchmarks = {
-        industries: [{ name: "Food & Sweets", cpc_range: [8, 15], cvr_range: [3.0, 5.5] }],
-        goals: { "Leads": { cpc_multiplier: 1.5, cvr_multiplier: 1.0 } }
-      };
+      throw new Error("Assumption data unavailable. Try again later.");
     }
     
     // Auto-detect industry from query
@@ -66,7 +61,7 @@ window.DigiRiseEngines['ad-budget-calculator'] = {
     const conversions = Math.floor(clicks * (avgCvr / 100));
     const cpa = conversions > 0 ? (budget / conversions) : 0;
     
-    return { budget, clicks, conversions, avgCpc, cpa };
+    return { budget, clicks, conversions, avgCpc, avgCvr, cpa };
   },
   
   renderResult(container, data, ctx) {
@@ -82,14 +77,14 @@ window.DigiRiseEngines['ad-budget-calculator'] = {
         </div>
       </div>
       <div style="font-size:13px; color:#aaa; text-align:center;">
-        Avg CPC: ₹${data.avgCpc.toFixed(2)} &nbsp;&bull;&nbsp; Target CPA: ₹${data.cpa > 0 ? data.cpa.toFixed(0) : 'N/A'}
+        Illustrative assumptions, not verified market data or guaranteed results. CVR: ${data.avgCvr.toFixed(2)}%. Avg CPC: ₹${data.avgCpc.toFixed(2)} &nbsp;&bull;&nbsp; Target CPA: ₹${data.cpa > 0 ? data.cpa.toFixed(0) : 'N/A'}
       </div>
     `;
     
     if (ctx.isVerbose) {
       html += `
         <div style="margin-top:15px; padding:12px; background:rgba(240,168,37,0.1); border:1px solid rgba(240,168,37,0.3); border-radius:8px; font-size:13px; color:#eee;">
-          <strong>Agent Tip:</strong> To improve these numbers, focus on increasing your landing page conversion rate. A 1% increase in CVR could yield ${Math.floor(data.clicks * ((3+1)/100)) - data.conversions} more conversions for the same ₹${data.budget} spend.
+          <strong>Agent Tip:</strong> To improve these numbers, focus on increasing your landing page conversion rate. A 1% increase in CVR could yield ${Math.floor(data.clicks * Math.min(100,data.avgCvr+1)/100) - data.conversions} more conversions for the same ₹${data.budget} spend.
         </div>
       `;
     }

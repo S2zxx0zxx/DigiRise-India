@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     page.evaluate("localStorage.setItem('dr_tools_history', JSON.stringify([{tool:'meta-tag-analyzer',inputSummary:'OLD PRIVATE FIXTURE'}]))")
     page.reload(wait_until="domcontentloaded")
     assert page.evaluate("localStorage.getItem('dr_tools_history')") is None
-    page.select_option("#toolSelect","meta-tag-analyzer")
+    page.locator(".rail-btn[data-id=meta-tag-analyzer]").click()
     marker='<title>&lt;b id="dr-marker"&gt;Synthetic markup&lt;/b&gt;</title>'
     page.fill("#cmdInput",marker)
     page.click("#cmdSubmit")
@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     assert page.locator("#dr-marker").count()==0
     assert "Synthetic markup" in page.locator(".user-card").last.inner_text()
     page.evaluate("DigiRiseWorkbench.loadRecent()")
-    assert page.locator("#recentList").inner_text().find("Synthetic markup")>=0
+    assert page.locator("#recentList").text_content().find("Synthetic markup")>=0
     page.goto(url("/share.html?text="+urllib.parse.quote('<b id="dr-marker">Private fixture</b>')),wait_until="domcontentloaded")
     assert page.locator("#share-preview").inner_text()=='<b id="dr-marker">Private fixture</b>'
     assert page.locator("#dr-marker").count()==0

@@ -1,0 +1,124 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createHmac} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {hubspotAdapter,sheetsAdapter,brevoAdapter,createProviderAdapters} from '../src/providers.mjs';
+
+const uid='c45a2cc8-44ce-4c1c-bef8-487805abc002';
+const reference='DR-'+uid;
+const contactId='c45a2cc8-44ce-4c1c-bef8-487805abc003';
+const base={reference,contactId,data:{kind:'project',name:'Synthetic Only',email:'synthetic@example.invalid',phone:'+1 5555555',company:'DO NOT PROJECT',website:'https://example.invalid',message:'PRIVATE REQUIREMENTS',budget:'₹ 12,345 approximation',wings:['Digital'],marketingConsent:false,noticeVersion:'DR-LEADS-001'},estimate:null,status:'new',createdAt:'2026-12-31T00:00:00.000Z',leaseToken:'synthetic-lease'};
+const job=destination=>({...base,jobId:uid+':1:'+destination});
+const cfg={token:'fake-secret-provider-token',pipeline:'pipeline',stage:'new',leadProperty:'dr_lead_reference'};
+const schema=()=>Response.json({name:cfg.leadProperty,hasUniqueValue:true,type:'string',archived:false});
+const missing=()=>Response.json({message:'synthetic not found'},{status:404});
+function contact(){return Response.json({id:'42',archived:false,properties:{email:base.data.email}})}
+function deal(){return Response.json({id:'91',archived:false,properties:{[cfg.leadProperty]:reference,dealstage:'later'},associations:{contacts:{results:[{id:'42'}]}}})}
+function headers(init){return new Headers(init.headers)}
+
+test('HubSpot creates contact and unique deal, re-reads identity and association, and never overwrites advanced stage on retry',async()=>{
+  const calls=[];let contactCreated=false,dealCreated=false;
+  const fetcher=async(url,init)=>{
+    const u=new URL(url);assert.equal(u.origin,'https://api.hubapi.com');assert.equal(init.redirect,'manual');assert.equal(headers(init).get('Authorization'),'Bearer '+cfg.token);
+    const body=init.body?JSON.parse(init.body):null;calls.push({path:u.pathname,method:init.method,body});
+    if(u.pathname.startsWith('/crm/v3/properties/deals/')) return schema();
+    if(u.pathname==='/crm/v3/objects/contacts'&&init.method==='POST'){assert.equal(body.properties.email,base.data.email);assert.ok(!('message' in body.properties));contactCreated=true;return Response.json({id:'42'},{status:201})}
+    if(u.pathname.startsWith('/crm/v3/objects/contacts/'))return contactCreated?contact():missing();
+    if(u.pathname==='/crm/v3/objects/deals'&&init.method==='POST'){assert.equal(body.properties.dr_lead_reference,reference);assert.equal(body.properties.dealstage,'new');assert.equal(body.associations[0].to.id,'42');assert.equal(body.associations[0].types[0].associationTypeId,3);assert.ok(!('amount' in body.properties));dealCreated=true;return Response.json({id:'91'},{status:201})}
+    if(u.pathname.startsWith('/crm/v3/objects/deals/'))return dealCreated?deal():missing();
+    throw Error('unexpected outbound');
+  };
+  const adapter=hubspotAdapter(cfg,{fetcher});
+  assert.deepEqual(await adapter(job('hubspot')),{ok:true,reference:'hubspot:deal:91'});
+  assert.deepEqual(await adapter(job('hubspot')),{ok:true,reference:'hubspot:deal:91'});
+  assert.equal(calls.filter(x=>x.method==='POST').length,2);assert.equal(calls.some(x=>x.method==='PATCH'),false);
+});
+test('HubSpot fails closed without verified unique property, treats mismatched association as manual review and handles 429',async()=>{
+  let calls=0;
+  const a=hubspotAdapter(cfg,{fetcher:async()=>{calls++;return Response.json({name:cfg.leadProperty,type:'string',hasUniqueValue:false})}});
+  assert.deepEqual(await a(job('hubspot')),{ok:false,code:'permanent'});assert.equal(calls,1);
+  const b=hubspotAdapter(cfg,{fetcher:async(url)=>url.includes('/properties/')?schema():url.includes('/contacts/')?contact():Response.json({id:'91',archived:false,properties:{dr_lead_reference:reference},associations:{contacts:{results:[{id:'OTHER'}]}}})});
+  assert.deepEqual(await b(job('hubspot')),{ok:false,code:'manual_review'});
+  const c=hubspotAdapter(cfg,{fetcher:async()=>Response.json({error:'quota'},{status:429,headers:{'Retry-After':'120'}})});
+  assert.deepEqual(await c(job('hubspot')),{ok:false,code:'quota',retryAfterMs:120000});
+});
+test('HubSpot conflict re-reads provider existing record rather than retrying create blindly',async()=>{
+  let inserted=false,posted=0;
+  const a=hubspotAdapter(cfg,{fetcher:async(url,init)=>{
+    if(url.includes('/properties/'))return schema();
+    if(url.includes('/contacts/'))return contact();
+    if(init.method==='POST'){posted++;inserted=true;return Response.json({error:'conflict'},{status:409})}
+    return inserted?deal():missing();
+  }});
+  assert.deepEqual(await a(job('hubspot')),{ok:true,reference:'hubspot:deal:91'});assert.equal(posted,1);
+});
+const sheetConfig={endpoint:'https://script.google.com/macros/s/synthetic-test-deployment/exec',secret:'synthetic-secret-that-is-not-real-012345'};
+test('Sheets signs explicit minimal payload and follows only unauthenticated vetted ContentService redirect',async()=>{
+  const clock=()=>1_800_000_000_000;let calls=0;
+  const a=sheetsAdapter(sheetConfig,{clock,fetcher:async(url,init)=>{
+    calls++;
+    if(calls===1){
+      assert.equal(url,sheetConfig.endpoint);assert.equal(init.method,'POST');
+      const outer=JSON.parse(init.body),payload=JSON.parse(Buffer.from(outer.payload,'base64url').toString('utf8'));
+      assert.equal(outer.version,1);assert.equal(outer.timestamp,clock()/1000);
+      assert.equal(outer.signature,createHmac('sha256',sheetConfig.secret).update(String(outer.timestamp)+'\n'+outer.payload).digest('hex'));
+      assert.equal(payload.reference,reference);assert.equal(payload.jobId,job('sheets').jobId);assert.equal(payload.data.email,base.data.email);assert.equal(payload.data.noticeVersion,'DR-LEADS-001');
+      assert.equal(payload.estimate,null);assert.ok(!('message' in payload.data)&&!('budget' in payload.data)&&!('company' in payload.data)&&!('website' in payload.data));
+      return new Response(null,{status:302,headers:{Location:'https://script.googleusercontent.com/macros/echo?synthetic=1'}});
+    }
+    assert.equal(url,'https://script.googleusercontent.com/macros/echo?synthetic=1');assert.equal(init.method,'GET');assert.equal(init.body,undefined);assert.equal(headers(init).get('Authorization'),null);
+    return Response.json({ok:true,reference,jobId:job('sheets').jobId});
+  }});
+  assert.deepEqual(await a(job('sheets')),{ok:true,reference:'sheets:'+reference});assert.equal(calls,2);
+});
+test('Sheets denies malicious redirect and refuses generic HTTP200/mismatched acknowledgments',async()=>{
+  let count=0;
+  const a=sheetsAdapter(sheetConfig,{fetcher:async()=>{count++;return new Response(null,{status:302,headers:{Location:'https://evil.example.invalid/macros/echo'}})}});
+  assert.deepEqual(await a(job('sheets')),{ok:false,code:'invalid_response'});assert.equal(count,1);
+  const b=sheetsAdapter(sheetConfig,{fetcher:async()=>Response.json({ok:true,reference,jobId:'wrong'})});
+  assert.deepEqual(await b(job('sheets')),{ok:false,code:'invalid_response'});
+  const c=sheetsAdapter(sheetConfig,{fetcher:async()=>Response.json({ok:false,error:'quota',retryAfterMs:60000})});
+  assert.deepEqual(await c(job('sheets')),{ok:false,code:'quota',retryAfterMs:60000});
+});
+const bc={destination:'customer_ack',token:'fake-key-123456789',templateId:1};
+test('Brevo uses stable UUID idempotency key; accepted provider ID hashed; no free-text data or marketing',async()=>{
+  const first=Date.now();let previous,attempts=0;
+  const a=brevoAdapter(bc,{clock:()=>first+1000,fence:async(_,payload)=>{assert.equal(payload.to[0].email,base.data.email);return first},fetcher:async(url,init)=>{
+    attempts++;assert.equal(url,'https://api.brevo.com/v3/smtp/email');assert.equal(headers(init).get('api-key'),bc.token);
+    const body=JSON.parse(init.body);assert.equal(body.templateId,1);assert.deepEqual(body.params,{reference,kind:'project'});
+    assert.match(body.headers.idempotencyKey,/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    if(previous)assert.equal(body.headers.idempotencyKey,previous);previous=body.headers.idempotencyKey;
+    return Response.json({messageId:'<message@provider.invalid>'},{status:201});
+  }});
+  const result1=await a(job('customer_ack'));const result2=await a(job('customer_ack'));assert.match(result1.reference,/^brevo:sha256:[a-f0-9]{64}$/);assert.deepEqual(result2,result1);assert.equal(attempts,2);
+});
+test('Brevo duplicate, ambiguous acknowledgement, and expired idempotency window are manual review, never a fresh send',async()=>{
+  const now=Date.now();let calls=0;
+  const a=brevoAdapter(bc,{clock:()=>now,fence:async()=>now-26*60_000,fetcher:async()=>{calls++;throw Error('must never send')}});
+  assert.deepEqual(await a(job('customer_ack')),{ok:false,code:'manual_review'});assert.equal(calls,0);
+  const b=brevoAdapter(bc,{clock:()=>now,fence:async()=>now,fetcher:async()=>Response.json({code:'duplicate_parameter'},{status:400})});
+  assert.deepEqual(await b(job('customer_ack')),{ok:false,code:'manual_review'});
+  const c=brevoAdapter(bc,{clock:()=>now,fence:async()=>now,fetcher:async()=>Response.json({ok:true},{status:201})});
+  assert.deepEqual(await c(job('customer_ack')),{ok:false,code:'manual_review'});
+});
+test('production adapter factory remains disabled without all verified settings and shared daily limits',()=>{
+  assert.deepEqual(createProviderAdapters({}),{});assert.deepEqual(createProviderAdapters({OUTBOX_ENABLED:'true',DB:{}}),{});
+  const env={OUTBOX_ENABLED:'true',DB:{},BREVO_ENABLED:'true',BREVO_DAILY_ATTEMPTS:'999',BREVO_API_KEY:'fake-key-123456789',INTAKE_HMAC_KEY:'fake-not-real-32-chars-secret-12345',BREVO_FOUNDER_ALERT_ENABLED:'true',BREVO_FOUNDER_EMAIL:'owner@example.invalid',BREVO_FOUNDER_TEMPLATE_ID:'12'};
+  assert.deepEqual(createProviderAdapters(env),{});
+  assert.deepEqual(Object.keys(createProviderAdapters({...env,BREVO_DAILY_ATTEMPTS:'20'})),['founder_alert']);
+});
+test('email attempt fence persists exact immutable payload and daily quota before network; config changes cannot resend',async()=>{
+  const db=new DatabaseSync(':memory:');for(const name of ['0001_intake.sql','0002_provider_attempt.sql'])db.exec(readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
+  // Minimal synthetic fixture, not remote or production data.
+  db.prepare("INSERT INTO contacts VALUES (?,?,?,?,?)").run(contactId,'synthetic-email-hash',base.data.email,base.data.name,base.createdAt);
+  db.prepare("INSERT INTO leads (id,public_reference,contact_id,kind,request_key,request_fingerprint,turnstile_key,payload_json,created_at) VALUES (?,?,?,?,?,?,?,?,?)").run(uid,reference,contactId,'project','request','fp','token',JSON.stringify(base.data),base.createdAt);
+  const now=Date.now();db.prepare("UPDATE integration_outbox SET status='leased',lease_token=?,lease_expires_at=? WHERE id=?").run(base.leaseToken,now+120000,job('customer_ack').jobId);
+  const D1={prepare(sql){const stmt=db.prepare(sql);return {bind(...args){return {first:async()=>stmt.get(...args)??null}}}}};
+  const env={OUTBOX_ENABLED:'true',DB:D1,BREVO_ENABLED:'true',BREVO_DAILY_ATTEMPTS:'2',BREVO_API_KEY:'fake-key-123456789',INTAKE_HMAC_KEY:'fake-not-real-32-chars-secret-12345',BREVO_CUSTOMER_ACK_ENABLED:'true',BREVO_CUSTOMER_TEMPLATE_ID:'13'};
+  let calls=0;const fetcher=async()=>{calls++;return Response.json({messageId:'<message@provider.invalid>'},{status:201})};
+  const a=createProviderAdapters(env,{fetcher,clock:()=>now});assert.equal((await a.customer_ack(job('customer_ack'))).ok,true);assert.equal(calls,1);
+  const row=db.prepare('SELECT first_attempt_at,request_fingerprint FROM integration_outbox WHERE id=?').get(job('customer_ack').jobId);assert.equal(row.first_attempt_at,now);assert.match(row.request_fingerprint,/^[a-f0-9]{64}$/);
+  const b=createProviderAdapters({...env,BREVO_CUSTOMER_TEMPLATE_ID:'14'},{fetcher,clock:()=>now+1000});assert.deepEqual(await b.customer_ack(job('customer_ack')),{ok:false,code:'manual_review'});assert.equal(calls,1);
+  const c=createProviderAdapters(env,{fetcher,clock:()=>now+2000});const result=await c.customer_ack(job('customer_ack'));assert.equal(result.code,'quota');assert.equal(calls,1);
+});

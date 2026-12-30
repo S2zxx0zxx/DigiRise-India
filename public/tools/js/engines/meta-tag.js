@@ -23,7 +23,10 @@ window.DigiRiseEngines['meta-tag-analyzer'] = {
     if (q.startsWith('http') || q.match(/^[a-z\d]+([-.][a-z\d]+)*\.[a-z]{2,5}(:\d{1,5})?(\/.*)?$/i)) {
       url = q.startsWith('http') ? q : 'https://' + q;
       try {
-        const res = await fetch(url);
+        const parsed=new URL(url);
+        if(!["https:","http:"].includes(parsed.protocol)||parsed.username||parsed.password||!parsed.hostname.includes(".")||/^(?:\d+\.){3}\d+$/.test(parsed.hostname)||/\.(?:local|internal|localhost)$/i.test(parsed.hostname))throw Error("Public URL required");
+        const res = await fetch(parsed.href,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000)});
+        if(!res.ok)throw Error("Request unavailable");
         htmlStr = await res.text();
       } catch(e) {
         throw new Error("Could not fetch URL due to CORS or network error. Please paste the HTML source code instead.", { cause: e });

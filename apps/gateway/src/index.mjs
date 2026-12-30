@@ -1,6 +1,7 @@
 import {ACTION, InvalidInput, readJson, validateLead, estimate} from './contract.mjs';
 import {keyedHash, findAccepted, claimRate, persistLead} from './store.mjs';
 import {sweepOutbox} from './outbox.mjs';
+import {createProviderAdapters} from './providers.mjs';
 
 const LEADS='/api/v1/leads';
 const HEALTH='/api/v1/health';
@@ -90,6 +91,9 @@ export default {
     // No verified provider bindings means jobs stay pending, never fabricate sync.
     if(env.INTAKE_ENABLED!=='true'||!env.DB)return;
     await env.DB.prepare('DELETE FROM intake_rate WHERE bucket IN (SELECT bucket FROM intake_rate WHERE expires_at < ? LIMIT 200)').bind(Date.now()-86_400_000).run();
-    if(env.OUTBOX_ENABLED==='true')await sweepOutbox(env.DB,{});
+    if(env.OUTBOX_ENABLED==='true'){
+      await env.DB.prepare('DELETE FROM provider_daily_quota WHERE bucket IN (SELECT bucket FROM provider_daily_quota WHERE expires_at < ? LIMIT 100)').bind(Date.now()-86_400_000).run();
+      await sweepOutbox(env.DB,createProviderAdapters(env));
+    }
   }
 };
