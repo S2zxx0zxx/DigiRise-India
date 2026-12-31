@@ -16,14 +16,33 @@ async def main():
         for width in (390,1440):
             ctx=await browser.new_context(viewport={"width":width,"height":900},service_workers="block")
             requested=[]
+            crm_fixture=False
+            crm_posts=[]
             async def route(request_route):
                 url=request_route.request.url
                 parts=urlsplit(url)
-                if parts.scheme=="https" and parts.netloc=="www.digiriseindia.tech":
+                if url=="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit":
+                    assert crm_fixture
+                    requested.append(url)
+                    await request_route.fulfill(content_type="application/javascript",body="window.turnstile={render:(e,c)=>{window.fixtureCallback=c.callback;c.callback('synthetic-challenge');return 'fixture';},reset:()=>window.fixtureCallback('synthetic-challenge')};")
+                elif url==HOST+"/api/v1/leads":
+                    assert crm_fixture and request_route.request.method=="POST"
+                    data=request_route.request.post_data_json
+                    assert data=={"kind":"audit","name":"Synthetic Person","email":"fixture@example.invalid","message":"Synthetic studio","marketingConsent":False,"noticeVersion":"DR-LEADS-002","turnstileToken":"synthetic-challenge"}
+                    crm_posts.append(request_route.request.headers["idempotency-key"])
+                    if len(crm_posts)==1:
+                        await request_route.fulfill(status=503,json={"error":"unavailable"})
+                    else:
+                        await request_route.fulfill(status=201,json={"status":"accepted","reference":"DR-01234567-89ab-cdef-0123-456789abcdef"})
+                elif parts.scheme=="https" and parts.netloc=="www.digiriseindia.tech":
                     # Fetch generated static artifact only; never reach the real canonical domain.
                     local=LOCAL+parts.path+("?" + parts.query if parts.query else "")
                     response=await request_route.fetch(url=local,max_redirects=0)
-                    await request_route.fulfill(response=response)
+                    if crm_fixture and parts.path=="/leads/":
+                        html=(await response.text()).replace('data-dr-crm-enabled="false"','data-dr-crm-enabled="true"')
+                        await request_route.fulfill(content_type="text/html",body=html)
+                    else:
+                        await request_route.fulfill(response=response)
                 elif url in (CHAT,HELP):
                     requested.append(url)
                     await request_route.fulfill(content_type="text/html",body="<html><body>Synthetic Tawk support fixture</body></html>")
@@ -111,7 +130,25 @@ async def main():
                     await expect(footer.get_by_role("link",name=policy_name,exact=True)).to_have_attribute("href",policy_href)
                 assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 assert len(requested)==before_policy
-            print(f"PASS narrow support/booking, all nine policy routes {width}px (no real provider traffic)",flush=True)
+            # Synthetic enabled build on exact canonical route; network fully intercepted.
+            crm_fixture=True
+            before_crm=len(requested)
+            await page.goto(HOST+"/leads/",wait_until="domcontentloaded")
+            await expect(page.locator("#dr-secure-inquiry")).to_be_visible()
+            assert len(requested)==before_crm and not crm_posts
+            await page.locator("#leadName").fill("Synthetic Person")
+            await page.locator("#leadEmail").fill("fixture@example.invalid")
+            await page.locator("#leadBiz").fill("Synthetic studio")
+            await page.locator("#dr-inquiry-consent").check()
+            await page.locator("#dr-verify-inquiry").click()
+            await expect(page.locator("#formMsg")).to_contain_text("Verification ready")
+            await page.locator("#submitBtn").click()
+            await expect(page.locator("#formMsg")).to_contain_text("not been confirmed")
+            await expect(page.locator("#leadName")).to_have_value("Synthetic Person")
+            await page.locator("#submitBtn").click()
+            await expect(page.locator("#formMsg")).to_contain_text("DR-01234567-89ab-cdef-0123-456789abcdef")
+            assert len(crm_posts)==2 and crm_posts[0]==crm_posts[1]
+            print(f"PASS narrow support/booking, all nine policy routes and synthetic CRM retry {width}px (no real provider traffic)",flush=True)
             await ctx.close()
         await browser.close()
 
