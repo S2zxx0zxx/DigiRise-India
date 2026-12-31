@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
+import {previewNoindexHeaders} from "../scripts/narrow-support-privacy.mjs";
 import {isCanonicalSupportHost,isNextoSupportPath,isLegacySupportPath,WIDGET_URL,HELP_URL} from "../lib/narrow-public-support.mjs";
 test("only exact canonical HTTPS is admitted, no preview or alternate host",()=>{
  assert.ok(isCanonicalSupportHost(new URL("https://www.digiriseindia.tech/")));
@@ -22,4 +23,11 @@ test("home/pricing staged privacy link and exact conditional frame origin; legac
  for(const path of ["release/index.html","release/pricing/index.html"]){const html=await readFile(path,"utf8");assert.match(html,/href="\/privacy\/"/);assert.match(html,/frame-src https:\/\/tawk\.to/);assert.doesNotMatch(html,/<iframe\b[^>]+src=["']https:\/\/tawk\.to|<script\b[^>]+src=["'][^"']*tawk\.to/i);}
  for(const path of ["release/leads/index.html","release/blog/index.html","release/tools/index.html"]){const html=await readFile(path,"utf8");assert.match(html,/href="\/privacy\/"/);assert.match(html,/src="\/js\/dr-narrow-support\.mjs"/);assert.doesNotMatch(html,/<script\b[^>]+src=["'][^"']*tawk\.to|<iframe\b/i);}
  const privatePage=await readFile("release/share.html","utf8");assert.doesNotMatch(privatePage,/dr-narrow-support/);
+});
+
+test("preview noindex preserves existing global and path security headers",()=>{
+ const existing="/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n/legacy/*\n  X-Frame-Options: DENY\n";const out=previewNoindexHeaders(existing);
+ for(const line of ["X-Content-Type-Options: nosniff","Referrer-Policy: no-referrer","/legacy/*","X-Frame-Options: DENY","X-Robots-Tag: noindex, nofollow, noarchive"])assert.ok(out.includes(line));
+ assert.equal(previewNoindexHeaders(out),out);
+ assert.match(previewNoindexHeaders(""),/^\/\*\n/);
 });

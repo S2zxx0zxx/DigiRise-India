@@ -17,3 +17,11 @@ return `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name
 <section><h2>Scope and changes</h2><p>This notice describes the current email-inquiry website and voluntary support service. It does not activate public CRM intake, Tally submissions, optional analytics or replay, live payment checkout or account creation. We will update the notice before material changes to these data flows. This is not a commercial service or payment agreement.</p></section>
 </article></main><footer class="wrap meta">DigiRise India</footer></body></html>`;
 }
+
+// Preserve existing preview response headers; insert noindex into an existing global block or append one.
+export function previewNoindexHeaders(existing){
+ const line="  X-Robots-Tag: noindex, nofollow, noarchive";
+ if(existing.split(/\r?\n/).some(value=>value.trim()===line.trim()))return existing;
+ if(/(^|\r?\n)\/\*\r?\n/.test(existing))return existing.replace(/(^|\r?\n)\/\*\r?\n/,match=>match+line+"\n");
+ return (existing?existing.trimEnd()+"\n\n":"")+"/*\n"+line+"\n";
+}

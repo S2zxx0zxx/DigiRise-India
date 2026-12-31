@@ -2,7 +2,7 @@ import {cp,rm,readdir,readFile,writeFile,mkdir} from "node:fs/promises";
 import {resolve,relative,sep} from "node:path";
 import {createHash} from "node:crypto";
 import {reconcileLegacyPricing} from "./legacy-pricing.mjs";
-import {renderNarrowPrivacy} from "./narrow-support-privacy.mjs";
+import {renderNarrowPrivacy,previewNoindexHeaders} from "./narrow-support-privacy.mjs";
 import {isLegacySupportPath} from "../lib/narrow-public-support.mjs";
 const source=resolve("../../public"),target=resolve("release");
 await rm(target,{recursive:true,force:true});await cp(source,target,{recursive:true});
@@ -62,7 +62,10 @@ for(const file of await paths(target)){
  html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/css/dr-narrow-support.css"></head>').replace(/<\/body>/i,support+'<script type="module" src="/js/dr-narrow-support.mjs"></script></body>');await writeFile(file,html);
 }
 // Non-main Cloudflare previews must not be indexed; runtime host check independently prevents provider traffic.
-if(process.env.CF_PAGES_BRANCH&&process.env.CF_PAGES_BRANCH!=="main")await writeFile(resolve(target,"_headers"),'/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n');
+if(process.env.CF_PAGES_BRANCH&&process.env.CF_PAGES_BRANCH!=="main"){
+ const previewPath=resolve(target,"_headers");const existing=await readFile(previewPath,"utf8").catch(e=>{if(e.code==="ENOENT")return "";throw e;});
+ await writeFile(previewPath,previewNoindexHeaders(existing));
+}
 // Preserve the existing PWA route tree; cache the exported hashed resources for offline first return.
 const sw=resolve(target,"sw.js");const original=await readFile(sw,"utf8");if(!original.includes("const CACHE_VERSION = 21;"))throw Error("Reconcile PWA cache version");async function paths(dir){const result=[];for(const entry of await readdir(dir,{withFileTypes:true})){const full=resolve(dir,entry.name);if(entry.isDirectory())result.push(...await paths(full));else result.push(full);}return result;}
 const nextAssets=(await paths(resolve(target,"_next/static"))).filter(p=>/\.(js|css|woff2?)$/.test(p)).map(p=>p.slice(target.length));
