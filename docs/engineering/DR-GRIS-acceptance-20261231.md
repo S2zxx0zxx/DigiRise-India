@@ -17,13 +17,13 @@ Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5
 | TEST-A11 | PARTIAL | Actual Tawk preview message, AI response and closed historical transcript verified; floating chat home/pricing browser passed. | Verified WhatsApp actual and production chat acceptance. |
 | TEST-A12 | PARTIAL | Calendly existing free consultation, provider-confirmed booking settings/optional preparation question, public booking page, cancellation guidance and canonical confirmation link; actual Home/Pricing/Leads voluntary CTA and lead click verified; account-wide automatic Notetaker joining disabled and read back; restricted token approved but not generated; signed webhook synthetic. | Controlled real create, cancel, reschedule and webhook. |
 | TEST-A13 | PARTIAL | Actual D1 migrations, staged atomic synthetic lead and five destinations; Worker disabled. | Real HTTPS staging intake acceptance. |
-| TEST-A14 | BLOCKED | HubSpot exact account and unique dr_lead_reference created/checked, no records; existing pipeline style read-only, prior unsafe update denied. | Valid approved pipeline/stage mapping, secure scoped token and actual sync. |
+| TEST-A14 | BLOCKED | HubSpot exact account and unique dr_lead_reference created/checked, no records; existing pipeline style read-only, prior unsafe update denied. | Valid approved pipeline/stage mapping, secure scoped token (owner approved five scopes; masked handoff prepared, actual key not entered), and actual sync. |
 | TEST-A15 | CANDIDATE | Actual D1 unique duplicate rollback; source idempotency verified. | End-to-end provider dedupe. |
 | TEST-A16 | BLOCKED | Brevo Free workspace and empty opt-in list. | Verified sender/template and controlled actual founder alert. |
 | TEST-A17 | BLOCKED | Outbox acknowledgment adapter source. | Verified customer template and actual bounded acknowledgment. |
 | TEST-A18 | PARTIAL | Opt-in stop/suppression source and synthetic callback tests. | Actual provider stop feed and opt-out. |
 | TEST-A19 | CANDIDATE | Portal pinned server quote calculation and hosted emulator tests. | Actual founder review and staged binding. |
-| TEST-A20 | BLOCKED | Isolated checkout source and synthetic capture; actual owner-selected Razorpay merchant signed in, Test Mode confirmed; no live activation. | Secure staging merchant test credential, actual test payment/webhook and identity/cutover gates. |
+| TEST-A20 | BLOCKED | Isolated checkout source and synthetic capture; actual owner-selected Razorpay merchant signed in, Test Mode confirmed; no live activation. | Exact intended merchant/site association required; existing unrelated approved Shopify site and provider KYC gate prevent DigiRise association. Secure isolated test credential and actual test payment/webhook pending. |
 | TEST-A21 | PARTIAL | Hosted test checkout failure/cancel fixtures. | Real test-mode failure and cancellation. |
 | TEST-A22 | PARTIAL | Signed synthetic duplicate callbacks rejected/deduped. | Actual provider callback replay. |
 | TEST-A23 | CANDIDATE | Hosted synthetic guest access isolation and scoped checkout. | Real staged identities/guest project. |
