@@ -10,6 +10,7 @@ import {helpCenterConfig,tallyFormConfig} from "../lib/support-links.mjs";
 import {stageSupport} from "./stage-support.mjs";
 import {previewIndexingHeaders} from "./preview-indexing.mjs";
 import {assertNoPendingPolicyArtifact} from "./pending-policy-guard.mjs";
+import {prepareApprovedNarrowPrivacy,stageApprovedNarrowPrivacy,assertStagedPolicyArtifact} from "./narrow-privacy-release.mjs";
 const source=resolve("../../public"),target=resolve("release");
 await rm(target,{recursive:true,force:true});await cp(source,target,{recursive:true});
 for(const name of await readdir("out"))if(name==="index.html"||name==="index.txt"||name==="_next"||name.startsWith("__next"))await cp(resolve("out",name),resolve(target,name),{recursive:true,force:true});
@@ -63,6 +64,8 @@ const tallyFeedback=tallyFormConfig(process.env.NEXT_PUBLIC_DR_TALLY_FEEDBACK_VE
 for(const [kind,value] of [["PARTNER",tallyPartner],["FEEDBACK",tallyFeedback]])if(process.env[`NEXT_PUBLIC_DR_TALLY_${kind}_VERIFIED`]==="1"&&!value)throw Error("Invalid or unapproved verified Tally form: "+kind);
 const supportPages=await stageSupport(target,helpCenter,communication.tawk,communication.calendly,tallyPartner,tallyFeedback);
 console.log("Public legacy support staged on",supportPages.length,"eligible HTML files");
+const approvedPrivacy=prepareApprovedNarrowPrivacy({origin:intakeConfig?.origin,turnstileSiteKey:intakeConfig?.siteKey,calendlyUrl:communication.calendly,tawk:communication.tawk,whatsapp:communication.whatsapp,helpCenter,tallyPartner,tallyFeedback,measurement:measurementPages.length>0||/^GTM-[A-Z0-9]{4,16}$/.test(process.env.NEXT_PUBLIC_DR_GTM_ID||"")});
+await stageApprovedNarrowPrivacy(target,approvedPrivacy);
 const headersPath=resolve(target,"_headers");
 const currentHeaders=await readFile(headersPath,"utf8");
 const previewHeaders=previewIndexingHeaders(currentHeaders,process.env);
@@ -75,7 +78,7 @@ const portfolioAssets=["proj-3.webp","proj-2.webp","proj-lalsweets.webp","proj-5
 for(const path of portfolioAssets)await readFile(resolve(target,"."+path));
 const releaseDigest=createHash("sha256");
 // Deterministic full staged closure, including the original worker, every legacy HTML/config/asset and exported bundle.
-for(const file of await releaseFiles(target)){const path=relative(target,file).split("\\").join("/"),bytes=await readFile(file);assertNoPendingPolicyArtifact(path,bytes);releaseDigest.update(path);releaseDigest.update("\0");releaseDigest.update(createHash("sha256").update(bytes).digest());}
+for(const file of await releaseFiles(target)){const path=relative(target,file).split("\\").join("/"),bytes=await readFile(file);if(approvedPrivacy)assertStagedPolicyArtifact(path,bytes,approvedPrivacy);else assertNoPendingPolicyArtifact(path,bytes);releaseDigest.update(path);releaseDigest.update("\0");releaseDigest.update(createHash("sha256").update(bytes).digest());}
 const cacheVersion="22-"+releaseDigest.digest("hex").slice(0,12);
 console.log("Measurement staged on",measurementPages.length,"eligible HTML files (zero when disabled)");
 let worker=original.replace("const SHELL_ASSETS = [","const SHELL_ASSETS = [\n  '/pricing/',\n  '/pricing.html',").replace("const CACHE_VERSION = 21;","const CACHE_VERSION = "+JSON.stringify(cacheVersion)+";").replace("const STATIC_ASSETS = [","const STATIC_ASSETS = ["+[...nextAssets,...premiumAssets,...portfolioAssets].map(a=>JSON.stringify(a)).join(",")+",");
