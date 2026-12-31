@@ -14,7 +14,7 @@ test("Tally exact distinct public paths, no generic inquiry or PII query",()=>{
  assert.equal(isCanonicalSupportHost(new URL("https://digirise-india.pages.dev/")),false);
 });
 test("Privacy explicitly discloses manual Tally retention, no transfer",()=>{
- const h=renderNarrowPrivacy();assert.equal(PRIVACY_VERSION,"DR-PRIVACY-004");
+ const h=renderNarrowPrivacy();assert.equal(PRIVACY_VERSION,"DR-PRIVACY-005");
  for(const value of ["Voluntary Tally partner enquiries and feedback","Europe","India","manually review it every 90 days","Tally's free plan does not automatically delete submissions","No Tally webhook or automatic CRM transfer is activated","https://tally.so/help/privacy-policy"])assert.ok(h.includes(value),value);
  assert.doesNotMatch(h,/<iframe|<script|<form\b/);assert.match(h,/Optional secure inquiry and contact management/);assert.match(h,/does not activate CRM transfer from Tally/);
  const pack=renderPublicLegalPack();assert.match(pack.get("legal/cookies/index.html"),/Optional Tally feedback and partner forms open only when you choose/);
