@@ -135,3 +135,30 @@ test('actual workerd D1 binding accepts an atomic lead, deduplicates retries and
   assert.equal((await mf.dispatchFetch('https://api.digiriseindia.tech/api/v1/health')).status,200);
 
 });
+
+test('private owner QA on actual local Workerd/D1 is one-shot and never activates ordinary destinations',async(t)=>{
+  const {outputFiles}=await build({entryPoints:['src/index.mjs'],bundle:true,platform:'browser',format:'esm',write:false});
+  const now=Date.now(),origin='http://127.0.0.1:8765',owner='qa-owner@example.invalid',secret='synthetic-runtime-qa-secret-only-00000000000000000001';
+  const calls=[];let created=false;
+  const bindings={INTAKE_ENABLED:'false',OUTBOX_ENABLED:'false',HUBSPOT_ENABLED:'false',ALLOWED_ORIGINS:'',TURNSTILE_SECRET:'synthetic-only',INTAKE_HMAC_KEY:'synthetic-runtime-key-only-32-bytes-000',QA_OWNER_ENABLED:'true',QA_OWNER_SECRET:secret,QA_OWNER_EMAIL:owner,QA_OWNER_ORIGIN:origin,QA_OWNER_HOST:'digirise-intake-candidate.qa-example.workers.dev',QA_OWNER_START:new Date(now-1000).toISOString(),QA_OWNER_END:new Date(now+300000).toISOString(),HUBSPOT_ACCESS_TOKEN:'synthetic-hubspot-token-only'};
+  const mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:outputFiles[0].text,compatibilityDate:'2026-12-17',d1Databases:{DB:'gateway-qa-runtime-test'},bindings,outboundService:async(request)=>{
+    const url=new URL(request.url);calls.push({path:url.pathname,origin:url.origin,method:request.method});
+    if(url.origin==='https://challenges.cloudflare.com')return Response.json({success:true,hostname:'127.0.0.1',action:'lead_intake',challenge_ts:new Date().toISOString()});
+    assert.equal(url.origin,'https://api.hubapi.com');assert.ok(url.pathname.startsWith('/crm/v3/objects/contacts'));
+    if(request.method==='POST'){const properties=(await request.json()).properties;assert.equal(properties.email,owner);created=true;return Response.json({id:'7'},{status:201})}
+    return created?Response.json({id:'7',archived:false,properties:{email:owner}}):Response.json({message:'no contact'},{status:404});
+  }}));
+  t.after(()=>mf.dispose());const db=await mf.getD1Database('DB');
+  const migrations=['0001_intake.sql','0002_provider_attempt.sql','0003_portal_projection.sql','0004_signed_webhooks.sql','0005_followup_queue.sql','0006_privacy_review.sql'];
+  for(const [i,file] of migrations.entries()){const sql=await readFile(new URL('../migrations/'+file,import.meta.url),'utf8');const statements=i===0?sql.replace(/^--.*$/gm,'').trim().split(/(?<=;)\s*\n(?=(?:CREATE|PRAGMA)\s)/):i===1?sql.replace(/^--.*$/gm,'').trim().split(/(?<=;)\s*\n(?=(?:ALTER|CREATE)\s)/):sql.split(/^-- step \d+\s*$/gm).slice(1);await db.batch(statements.filter(Boolean).map(stmt=>db.prepare(stmt.trim())));}
+  const submitted=(auth=secret,extra={})=>mf.dispatchFetch('https://digirise-intake-candidate.qa-example.workers.dev/api/internal/qa/website-inquiry',{method:'POST',headers:{Origin:origin,'CF-Connecting-IP':'192.0.2.55','Content-Type':'application/json',Authorization:'Bearer '+auth},body:JSON.stringify({turnstileToken:'synthetic-runtime-qa',consent:true,...extra})});
+  assert.equal((await submitted('x'.repeat(43))).status,404);assert.equal((await submitted(secret,{email:'other@example.invalid'})).status,400);assert.equal(calls.length,0);
+  const response=await submitted();assert.equal(response.status,201,await response.clone().text());const receipt=await response.json();assert.equal(receipt.crm,'contact_verified');
+  const repeated=await submitted();assert.equal(repeated.status,200);assert.deepEqual(await repeated.json(),receipt);
+  assert.equal(calls.filter(x=>x.origin==='https://challenges.cloudflare.com').length,1);assert.equal(calls.filter(x=>x.origin==='https://api.hubapi.com'&&x.method==='POST').length,1);
+  assert.equal(await db.prepare('SELECT COUNT(*) n FROM leads').first('n'),1);assert.equal(await db.prepare("SELECT COUNT(*) n FROM integration_outbox WHERE status='dead'").first('n'),5);
+  const partial=await db.prepare("SELECT status,last_outcome,provider_reference,completed_at FROM integration_outbox WHERE destination='hubspot'").first();assert.deepEqual(partial,{status:'dead',last_outcome:'contact_only',provider_reference:'hubspot:contact:7',completed_at:null});
+  assert.equal(await sweepOutbox(db,{hubspot:async()=>{throw Error('must not lease QA')},sheets:async()=>{throw Error('must not lease QA')}},Date.now()),0);
+  assert.equal((await mf.dispatchFetch('https://private-qa.example.invalid/api/v1/health')).status,503);
+  const normal=await mf.dispatchFetch('https://private-qa.example.invalid/api/v1/leads',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'});assert.equal(normal.status,403);
+});

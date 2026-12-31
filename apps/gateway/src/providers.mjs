@@ -62,12 +62,14 @@ function validHubspotJob(job){
 // Read the current accepted receipt, lease and immutable notice before each outbound call.
 // Any privacy review for this contact conservatively holds future CRM work for manual
 // reconciliation. An external call already in flight cannot be recalled atomically.
-export async function hubspotPermit(db,job,eligibleFrom,now){
+export async function hubspotPermit(db,job,eligibleFrom,now,{qaRequestKey=null}={}){
+  if(qaRequestKey!==null&&!/^qa:[a-f0-9]{64}$/.test(qaRequestKey))return false;
   if(!validHubspotJob(job)||typeof job.leaseToken!=='string'||!job.leaseToken||canonicalTime(eligibleFrom)===null||job.createdAt<eligibleFrom||canonicalTime(job.createdAt)>now)return false;
   const row=await db.prepare(`SELECT 1 AS admitted FROM integration_outbox o JOIN leads l ON l.id=o.lead_id JOIN lead_consent c ON c.lead_id=l.id JOIN contacts k ON k.id=l.contact_id
     WHERE o.id=? AND o.destination='hubspot' AND o.status='leased' AND o.lease_token=? AND o.lease_expires_at>? AND o.entity_version=1 AND l.version=1 AND l.status='new'
     AND l.public_reference=? AND l.contact_id=? AND l.payload_json=? AND l.created_at=? AND c.notice_version=? AND c.marketing=? AND c.accepted_at=l.created_at AND k.email=?
-    AND NOT EXISTS(SELECT 1 FROM privacy_requests p WHERE p.contact_id=l.contact_id)`).bind(job.jobId,job.leaseToken,now,job.reference,job.contactId,JSON.stringify(job.data),job.createdAt,NOTICE_VERSION,Number(job.data.marketingConsent),job.data.email.toLowerCase()).first();
+    AND ((? IS NULL AND l.request_key NOT LIKE 'qa:%') OR l.request_key=?)
+    AND NOT EXISTS(SELECT 1 FROM privacy_requests p WHERE p.contact_id=l.contact_id)`).bind(job.jobId,job.leaseToken,now,job.reference,job.contactId,JSON.stringify(job.data),job.createdAt,NOTICE_VERSION,Number(job.data.marketingConsent),job.data.email.toLowerCase(),qaRequestKey,qaRequestKey).first();
   return row?.admitted===1;
 }
 // Contact-only is an explicitly selected partial projection, never a deal ACK.

@@ -29,12 +29,17 @@ export async function persistLead(db, entry) {
   // All statements execute in one D1 transaction. Conditional contact insertion avoids orphan contacts on concurrent conflicting retries.
   if(!['native','tally'].includes(source))throw new Error('invalid_intake_source');
   const absent='NOT EXISTS(SELECT 1 FROM leads WHERE request_key=? OR turnstile_key=?)';
+  const qa=/^qa:[a-f0-9]{64}$/.test(requestKey);
   const result=await db.batch([
     db.prepare(`INSERT INTO contacts (id,email_key,email,name,created_at) SELECT ?,?,?,?,? WHERE ${absent} ON CONFLICT(email_key) DO NOTHING`).bind(contactId,emailKey,data.email,data.name,createdAt,requestKey,tokenKey),
     db.prepare(`INSERT INTO leads (id,public_reference,contact_id,kind,request_key,request_fingerprint,turnstile_key,payload_json,estimate_json,created_at,intake_source) SELECT ?,?,id,?,?,?,?,?,?,?,? FROM contacts WHERE email_key=? AND ${absent} ON CONFLICT(request_key) DO NOTHING`).bind(id,reference,data.kind,requestKey,fingerprint,tokenKey,JSON.stringify(data),estimate?JSON.stringify(estimate):null,createdAt,source,emailKey,requestKey,tokenKey),
-    db.prepare('SELECT public_reference,request_fingerprint FROM leads WHERE request_key=?').bind(requestKey)
+    db.prepare('SELECT public_reference,request_fingerprint FROM leads WHERE request_key=?').bind(requestKey),
+    ...(qa?[
+      db.prepare("UPDATE integration_outbox SET status='dead',last_outcome='manual_review' WHERE lead_id=(SELECT id FROM leads WHERE request_key=?) AND destination<>'hubspot' AND status='pending'").bind(requestKey),
+      db.prepare("UPDATE lead_audit SET actor='private_owner_qa' WHERE lead_id=(SELECT id FROM leads WHERE request_key=?) AND action='accepted'").bind(requestKey)
+    ]:[])
   ]);
-  if(result.length!==3||result.some(x=>!x.success))throw new Error('storage_failed');
+  if(result.length!==(qa?5:3)||result.some(x=>!x.success))throw new Error('storage_failed');
   const row=result[2].results?.[0];
   if(!row){if(result[1].meta?.changes===0)return {status:'replay'};throw new Error('storage_uncertain')}
   if(row.request_fingerprint!==fingerprint)return {status:'conflict'};

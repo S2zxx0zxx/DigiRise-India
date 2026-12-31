@@ -121,3 +121,54 @@ test('outbox only marks acknowledged job done, retries quota, ignores stale leas
   const processed=await sweepOutbox(f.db,{sheets:async job=>{assert.equal(job.data.email,data.email);assert.ok(job.contactId);return {ok:true,reference:'synthetic_sheet_reference'}}},now+700000);assert.equal(processed,1);
   assert.equal(f.db.db.prepare("SELECT COUNT(*) AS n FROM integration_outbox WHERE status='pending'").get().n,3);
 });
+
+const qaOrigin='http://127.0.0.1:8765',qaToken='synthetic-only-qa-key-000000000000000000000000000001',qaEmail='owner-test@example.invalid';
+function qaFixture(){
+  const f=fixture();
+  f.db.db.exec(readFileSync(new URL('../migrations/0006_privacy_review.sql',import.meta.url),'utf8'));
+  const now=Date.now(),env={...f.env,INTAKE_ENABLED:'false',OUTBOX_ENABLED:'false',HUBSPOT_ENABLED:'false',ALLOWED_ORIGINS:'',QA_OWNER_ENABLED:'true',QA_OWNER_ORIGIN:qaOrigin,QA_OWNER_HOST:'digirise-intake-candidate.qa-example.workers.dev',QA_OWNER_EMAIL:qaEmail,QA_OWNER_SECRET:qaToken,QA_OWNER_START:new Date(now-1000).toISOString(),QA_OWNER_END:new Date(now+120000).toISOString(),HUBSPOT_ACCESS_TOKEN:'synthetic-crm-token-only'};
+  const calls=[];let exists=false;
+  const mock=async(url,init)=>{
+    calls.push({url,method:init.method});
+    if(url.includes('siteverify'))return Response.json({success:true,hostname:'127.0.0.1',action:'lead_intake',challenge_ts:new Date().toISOString()});
+    assert.ok(url.startsWith('https://api.hubapi.com/crm/v3/objects/contacts'));if(init.method==='POST'){const data=JSON.parse(init.body).properties;assert.equal(data.email,qaEmail);assert.deepEqual(Object.keys(data).sort(),['email','firstname','lastname']);exists=true;return Response.json({id:'99'},{status:201});}
+    return exists?Response.json({id:'99',archived:false,properties:{email:qaEmail}}):Response.json({message:'not found'},{status:404});
+  };
+  const submit=(changes={},opts={})=>handle(new Request('https://digirise-intake-candidate.qa-example.workers.dev/api/internal/qa/website-inquiry',{method:'POST',headers:{Origin:qaOrigin,'CF-Connecting-IP':'192.0.2.55','Content-Type':'application/json',Authorization:'Bearer '+qaToken,...opts.headers},body:JSON.stringify({turnstileToken:'synthetic-qa-challenge',consent:true,...opts.body})}),{...env,...changes},{logger:f.logger,fetcher:opts.fetcher??mock});
+  return {...f,env,submit,calls,setExisting:()=>{exists=true}};
+}
+test('private QA rejects wrong key, origin, expired or oversized window, default-off and other provider flags before egress',async()=>{
+  const f=qaFixture();
+  for(const [changes,opts] of [[{QA_OWNER_ENABLED:'false'},{}],[{}, {headers:{Authorization:'Bearer '+ 'x'.repeat(43)}}],[{}, {headers:{Origin:'https://other.example.invalid'}}],[{QA_OWNER_START:new Date(Date.now()-120000).toISOString(),QA_OWNER_END:new Date(Date.now()-1000).toISOString()},{}],[{QA_OWNER_END:new Date(Date.now()+3600000).toISOString()},{}],[{INTAKE_ENABLED:'true'},{}],[{BREVO_ENABLED:'true'},{}],[{HUBSPOT_NOTICE_VERIFIED:'true'},{}],[{ALLOWED_ORIGINS:'https://public.example.invalid'},{}]])assert.equal((await f.submit(changes,opts)).status,404);
+  assert.equal((await f.submit({}, {body:{email:'other@example.invalid'}})).status,400);
+  assert.equal((await f.submit({}, {body:{consent:false}})).status,400);
+  assert.equal(f.calls.length,0);assert.equal(f.db.count('leads'),0);assert.equal(f.db.count('intake_rate'),0);
+});
+test('private QA requires valid real challenge hostname/action and does not write rejected lead',async()=>{
+  const f=qaFixture();let called=0;
+  const bad=async()=>{called++;return Response.json({success:true,hostname:'other.example.invalid',action:'lead_intake',challenge_ts:new Date().toISOString()})};
+  assert.equal((await f.submit({}, {fetcher:bad})).status,403);assert.equal(called,1);assert.equal(f.db.count('leads'),0);
+});
+test('one private owner QA accepts a labeled lead, verifies one contact only, never sends other jobs or replays',async()=>{
+  const f=qaFixture();
+  // A historical ordinary lead in the same staging D1 must not be leased or transmitted by QA.
+  await f.post();const old=f.db.db.prepare("SELECT * FROM integration_outbox ORDER BY id").all();
+  const first=await f.submit();assert.equal(first.status,201,await first.clone().text());const receipt=await first.json();assert.equal(receipt.crm,'contact_verified');
+  const repeat=await f.submit();assert.equal(repeat.status,200);assert.deepEqual(await repeat.json(),receipt);
+  assert.equal(f.calls.filter(x=>x.url.includes('siteverify')).length,1);assert.equal(f.calls.filter(x=>x.method==='POST'&&x.url.includes('hubapi')).length,1);
+  assert.ok(f.calls.every(x=>x.url.includes('siteverify')||x.url.includes('/objects/contacts')));
+  const lead=f.db.db.prepare("SELECT id,request_key,payload_json FROM leads WHERE request_key LIKE 'qa:%'").get();assert.equal(lead.id,receipt.reference.slice(3));assert.match(lead.request_key,/^qa:[a-f0-9]{64}$/);assert.equal(JSON.parse(lead.payload_json).marketingConsent,false);
+  const rows=f.db.db.prepare("SELECT destination,status,last_outcome,provider_reference FROM integration_outbox WHERE lead_id=? ORDER BY destination").all(lead.id);
+  assert.equal(rows.length,5);assert.ok(rows.every(x=>x.status==='dead'));assert.equal(rows.find(x=>x.destination==='hubspot').provider_reference,'hubspot:contact:99');assert.equal(rows.find(x=>x.destination==='hubspot').last_outcome,'contact_only');assert.ok(rows.filter(x=>x.destination!=='hubspot').every(x=>x.provider_reference===null&&x.last_outcome==='manual_review'));
+  assert.deepEqual(f.db.db.prepare("SELECT * FROM integration_outbox WHERE lead_id<>? ORDER BY id").all(lead.id),old);
+  assert.equal(f.db.db.prepare("SELECT actor FROM lead_audit WHERE lead_id=?").get(lead.id).actor,'private_owner_qa');
+  assert.equal(await leaseJob(f.db,'hubspot',Date.now(),{contactOnly:true,qaRequestKey:lead.request_key}),null);
+});
+test('private owner QA reuses existing exact CRM identity without update or POST',async()=>{
+  const f=qaFixture();f.setExisting();const response=await f.submit();assert.equal(response.status,201,await response.clone().text());assert.equal((await response.json()).crm,'contact_verified');assert.deepEqual(f.calls.filter(x=>x.url.includes('hubapi')).map(x=>x.method),['GET']);
+});
+test('private owner QA ambiguous CRM response remains visibly pending review and never retries provider',async()=>{
+  const f=qaFixture();let attempts=0;const fetcher=async(url)=>{if(url.includes('siteverify'))return Response.json({success:true,hostname:'127.0.0.1',action:'lead_intake',challenge_ts:new Date().toISOString()});attempts++;return Response.json({bad:true},{status:500})};
+  const first=await f.submit({}, {fetcher});assert.equal(first.status,201);assert.equal((await first.json()).crm,'pending_review');
+  const second=await f.submit({}, {fetcher});assert.equal(second.status,200);assert.equal((await second.json()).crm,'pending_review');assert.equal(attempts,1);
+});

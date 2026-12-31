@@ -3,10 +3,10 @@
 const destinations=['hubspot','sheets','founder_alert','customer_ack','portal'];
 const MAX_ATTEMPTS=8, LEASE_MS=120_000;
 const acceptedRef=/^[A-Za-z0-9_:.\/-]{1,240}$/;
-export async function leaseJob(db,destination,now=Date.now(),{contactOnly=false}={}) {
-  if(!destinations.includes(destination))throw new Error('invalid_destination');
+export async function leaseJob(db,destination,now=Date.now(),{contactOnly=false,qaRequestKey=null}={}) {
+  if(!destinations.includes(destination)||qaRequestKey!==null&&(!contactOnly||destination!=='hubspot'||!/^qa:[a-f0-9]{64}$/.test(qaRequestKey)))throw new Error('invalid_destination');
   const token=crypto.randomUUID();
-  const row=await db.prepare(`UPDATE integration_outbox SET status='leased',lease_token=?,lease_expires_at=?,attempt_count=attempt_count+1 WHERE id=(SELECT id FROM integration_outbox WHERE destination=? AND attempt_count<CASE WHEN destination='hubspot' AND provider_reference LIKE 'hubspot:contact:%' THEN ? ELSE ? END AND (?=0 OR COALESCE(provider_reference,'') NOT LIKE 'hubspot:contact:%') AND ((status='pending' AND next_retry_at<=?) OR (status='leased' AND lease_expires_at<=?)) ORDER BY next_retry_at,id LIMIT 1) RETURNING id,lead_id,entity_version,destination,attempt_count,lease_token,first_attempt_at,provider_reference`).bind(token,now+LEASE_MS,destination,MAX_ATTEMPTS*2,MAX_ATTEMPTS,Number(contactOnly),now,now).first();
+  const row=await db.prepare(`UPDATE integration_outbox SET status='leased',lease_token=?,lease_expires_at=?,attempt_count=attempt_count+1 WHERE id=(SELECT id FROM integration_outbox WHERE destination=? AND ((? IS NULL AND NOT EXISTS(SELECT 1 FROM leads l WHERE l.id=integration_outbox.lead_id AND l.request_key LIKE 'qa:%')) OR (? IS NOT NULL AND lead_id=(SELECT id FROM leads WHERE request_key=?))) AND (? IS NULL OR attempt_count=0) AND attempt_count<CASE WHEN destination='hubspot' AND provider_reference LIKE 'hubspot:contact:%' THEN ? ELSE ? END AND (?=0 OR COALESCE(provider_reference,'') NOT LIKE 'hubspot:contact:%') AND ((status='pending' AND next_retry_at<=?) OR (status='leased' AND lease_expires_at<=?)) ORDER BY next_retry_at,id LIMIT 1) RETURNING id,lead_id,entity_version,destination,attempt_count,lease_token,first_attempt_at,provider_reference`).bind(token,now+LEASE_MS,destination,qaRequestKey,qaRequestKey,qaRequestKey,qaRequestKey,MAX_ATTEMPTS*2,MAX_ATTEMPTS,Number(contactOnly),now,now).first();
   return row||null;
 }
 export async function settleJob(db,job,result,now=Date.now()) {
