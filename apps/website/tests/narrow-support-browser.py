@@ -34,12 +34,13 @@ async def main():
             for surface in ("/","/pricing/"):
                 preview_count=len(requested)
                 await page.goto(LOCAL+surface,wait_until="domcontentloaded")
-                await expect(page.get_by_role("button",name="Open DigiRise live chat")).to_have_count(0)
+                await expect(page.get_by_role("button",name="Open DigiRise Assistant")).to_have_count(0)
                 await expect(page.locator("a[href='/privacy/']").first).to_be_visible()
                 assert len(requested)==preview_count
                 await page.goto(HOST+surface,wait_until="domcontentloaded")
-                chat=page.get_by_role("button",name="Open DigiRise live chat")
+                chat=page.get_by_role("button",name="Open DigiRise Assistant")
                 await expect(chat).to_be_visible()
+                await expect(chat).to_have_text("DigiRise Assistant")
                 count=len(requested)
                 await expect(page.locator("iframe[title='DigiRise chat provided by tawk.to']")).to_have_count(0)
                 assert len(requested)==count
@@ -57,8 +58,9 @@ async def main():
                 assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             count=len(requested)
             await page.goto(HOST+"/leads/",wait_until="domcontentloaded")
-            legacy=page.get_by_role("link",name="Open DigiRise live chat")
+            legacy=page.get_by_role("link",name="Open DigiRise Assistant")
             await expect(legacy).to_be_visible()
+            await expect(legacy).to_have_text("DigiRise Assistant ↗")
             await expect(legacy).to_have_attribute("href",CHAT)
             assert len(requested)==count
             async with ctx.expect_page() as popup_info:

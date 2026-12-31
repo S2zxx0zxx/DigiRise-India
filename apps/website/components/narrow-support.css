@@ -25,3 +25,6 @@
 @media(max-width:680px){.dr-public-chat-fab{bottom:max(84px,calc(env(safe-area-inset-bottom) + 76px))}.dr-public-chat-dialog{inset:auto 8px 8px auto;width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}.dr-public-chat-frame{height:min(440px,49dvh)}}
 
 .premium-privacy-note{font-size:12px;color:#e0d9ea;line-height:1.5}
+
+/* Readable assistant avatar; no availability indicator or online-status claim. */
+.dr-public-chat-fab svg,.dr-public-chat-fab:is(a)::before{box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 28px;width:28px;height:28px;padding:3px;border-radius:50%;background:#5943ae;color:#fff}.dr-public-chat-fab:is(a)::before{content:"✦";font-size:17px;font-weight:700}
