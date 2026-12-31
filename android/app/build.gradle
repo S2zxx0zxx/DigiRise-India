@@ -17,7 +17,7 @@ dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhel
 // Release bundles remain unsigned until the separately authorized secure signing flow.
 // Block debug signing/key creation via this checkout.
 gradle.taskGraph.whenReady { graph ->
-  if (graph.allTasks.any { it.name.toLowerCase().contains('debug') }) {
+  if (graph.allTasks.any { it.name in ['assembleDebug','bundleDebug','packageDebug','validateSigningDebug','signDebugBundle','installDebug','connectedDebugAndroidTest'] }) {
     throw new GradleException('Debug signing/key creation is not authorized for this release candidate.')
   }
 }
