@@ -8,7 +8,7 @@ Complete each mandatory row using the **DigiRise** merchant and business records
 
 | Owner input | Exact decision needed | Status |
 |---|---|---|
-| Contracting business | Exact legal business name matching PayU, legal entity type, public business/registered address and applicable business/tax registration disclosure, if required. | Pending verified owner input |
+| Contracting business | Exact legal business name matching PayU, legal entity type, public business/registered address and applicable business/tax registration disclosure, if required. | Owner confirmed individual business, not corporation (31 Dec 2026); legal operator name, registrations and public address still unverified. |
 | Support and grievances | Confirm existing `digiriseindia@gmail.com` as public support email; supply approved public customer-support telephone and grievance/escalation contact, availability and response process. Do not use a login-only phone number. | Pending owner approval; email verified in website source |
 | Terms and delivery | Approve contracting party, effective date, service acceptance/delivery milestones, dependencies, renewal/early exit, tax/external expense treatment, signed-change process, disputes and applicable jurisdiction after qualified review. | Pending owner approval |
 | Cancellation and refunds | Decide when a customer may cancel, before/after work begins, partial/undelivered services, recurring/milestone prepayments, amount calculation, duplicate/failed payments, approved refund method, processing and customer update timelines, escalation, and compliance with applicable mandatory consumer rights. | Pending concrete owner decisions and provider verification |
