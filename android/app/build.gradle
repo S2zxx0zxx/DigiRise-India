@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'tech.digiriseindia.app'
+  compileSdk 36
+  defaultConfig {
+    applicationId 'tech.digiriseindia.app' // Owner-approved Android package, 2027-01-01.
+    minSdk 23
+    targetSdk 36
+    versionCode 1 // First-release version code; Play account presently has no apps.
+    versionName '1.0.0'
+  }
+  buildTypes {
+    release { minifyEnabled false } // unsigned; no private signing details in the source.
+  }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }
+// Release bundles remain unsigned until the separately authorized secure signing flow.
+// Block debug signing/key creation via this checkout.
+gradle.taskGraph.whenReady { graph ->
+  if (graph.allTasks.any { it.name.toLowerCase().contains('debug') }) {
+    throw new GradleException('Debug signing/key creation is not authorized for this release candidate.')
+  }
+}
