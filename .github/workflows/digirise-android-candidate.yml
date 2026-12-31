@@ -1,6 +1,8 @@
 name: DigiRise Android unsigned candidate
 on:
-  pull_request:
+  push:
+    branches:
+      - 'feat/digirise-android-twa-001'
     paths:
       - 'android/**'
       - '.github/workflows/digirise-android-candidate.yml'
