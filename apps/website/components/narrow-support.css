@@ -23,3 +23,5 @@
 .dr-public-chat-footer a{color:#201b2c;min-height:44px;display:inline-flex;align-items:center;font:inherit;font-size:13px;text-decoration:underline}
 .dr-public-chat-fallback{position:fixed;z-index:41;bottom:75px;right:14px;max-width:min(310px,calc(100vw - 28px));padding:12px;color:#201b2c;background:white;border:1px solid #82798f;border-radius:12px}
 @media(max-width:680px){.dr-public-chat-fab{bottom:max(84px,calc(env(safe-area-inset-bottom) + 76px))}.dr-public-chat-dialog{inset:auto 8px 8px auto;width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}.dr-public-chat-frame{height:min(440px,49dvh)}}
+
+.premium-privacy-note{font-size:12px;color:#e0d9ea;line-height:1.5}
