@@ -701,7 +701,7 @@ if(nav && !_isToolsHub){
     {ico:'💬', lbl:'WhatsApp', bg:'#25d366', href:'mailto:digiriseindia@gmail.com?subject=Hi%20DigiRise!%20Baat%20karni%20hai!'},
     {ico:'📞', lbl:'Call Now', bg:'linear-gradient(145deg,#ffffff,#b3b3b3)', href:'mailto:digiriseindia@gmail.com'},
     {ico:'📸', lbl:'Instagram', bg:'linear-gradient(135deg,#f09433,#dc2743,#bc1888)', href:'https://www.instagram.com/digiriseindia/'},
-    {ico:'🎁', lbl:'Free Audit ₹3,499', bg:'linear-gradient(145deg,#1d4ed8,#3b82f6)', href:'#audit'}
+    {ico:'🎁', lbl:'Audit inquiry', bg:'linear-gradient(145deg,#1d4ed8,#3b82f6)', href:'#audit'}
   ];
   cluster.innerHTML = ACTIONS.map(function(a){
     return '<a class="fab-item" href="'+a.href+'"'+(a.href.charAt(0)==='#'?'':' target="_blank" rel="noopener"')+'>'
