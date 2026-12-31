@@ -3,4 +3,5 @@
   <string name="app_name">DigiRise India</string>
   <string name="asset_statements" translatable="false">[{\&quot;relation\&quot;:[\&quot;delegate_permission/common.handle_all_urls\&quot;],\&quot;target\&quot;:{\&quot;namespace\&quot;:\&quot;web\&quot;,\&quot;site\&quot;:\&quot;https://www.digiriseindia.tech\&quot;}}]</string>
   <color name="digirise_black">#000000</color>
+  <color name="digirise_icon_cream">#FDE6B0</color>
 </resources>
