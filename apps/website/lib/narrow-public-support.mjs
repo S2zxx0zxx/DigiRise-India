@@ -6,7 +6,7 @@ export const HELP_URL="https://digiriseindia.tawk.help/";
 export const BOOKING_URL="https://calendly.com/theliquidlounge-co/30min";
 export const SUPPORT_EMAIL="digiriseindia@gmail.com";
 export const PRIVACY_PATH="/privacy/";
-export const PRIVACY_VERSION="DR-PRIVACY-002";
+export const PRIVACY_VERSION="DR-PRIVACY-003";
 export function isCanonicalSupportHost(location){
  return Boolean(location&&location.protocol==="https:"&&location.hostname===PUBLIC_HOST&&(!location.port||location.port==="443"));
 }
