@@ -1,3 +1,4 @@
+import PrivacyNoticeLink from "@/components/PrivacyNoticeLink";
 import Logo from "@/components/Logo";
 const socials=[{label:"Instagram",icon:"camera_alt",href:"https://www.instagram.com/digiriseindia/"}];
 
@@ -39,7 +40,7 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="nexto-dashed" />
+        <PrivacyNoticeLink className="premium-text-link mb-4"/><div className="nexto-dashed" />
 
         <div className="flex items-center justify-between pt-6 text-[12.5px] premium-footer-copyright gap-4 flex-wrap">
           <span>© 2026 DigiRise India</span>

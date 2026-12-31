@@ -1,4 +1,5 @@
 "use client";
+import PrivacyNoticeLink from "@/components/PrivacyNoticeLink";
 import {useId,useRef,useState,type FormEvent} from "react";
 import {useIntake} from "./useIntake";
 import {IntakeResult,IntakeSecurity} from "./IntakeFeedback";
@@ -16,7 +17,7 @@ export default function GuestRequestForm({context,emailHref,summary}:{context:Re
   <div className="intake-context"><span className="intake-kicker">YOUR REQUEST</span><p>{summary}</p></div>
   <p className="guest-helper">Share a few details so we can discuss the right scope. Required fields are marked.</p>
   <fieldset disabled={intake.pending||Boolean(intake.reference)}><div className="guest-contact-grid"><label><span>Full name <small className="intake-required">(required)</small></span><input name="name" autoComplete="name" maxLength={100} placeholder="Your name" required/></label><label><span>Email <small className="intake-required">(required)</small></span><input name="email" type="email" autoComplete="email" maxLength={180} placeholder="you@example.com" required/></label></div><label><span>Phone number <small>(optional)</small></span><input name="phone" type="tel" autoComplete="tel" maxLength={32} pattern={"\\+?[0-9 \\(\\)\\-]{5,32}"} placeholder="+91 98765 43210" title="Include the country code for international numbers" aria-describedby={id+"-phone"}/></label><p id={id+"-phone"} className="guest-helper intake-count">Any country code is welcome.</p><label><span>Requirements <small>(optional)</small></span><textarea name="message" maxLength={1500} rows={3} placeholder="Your goals, timeline or questions" aria-describedby={id} onChange={e=>setLength(e.currentTarget.value.length)}/></label><p id={id} className="guest-helper intake-count">{length}/1500 characters</p><p className="drp-fine">We use these details to review and respond to your request. No account, order or payment is created.</p><label className="guest-consent"><span><input type="checkbox" name="marketing"/> Optional: send me relevant updates by email.</span></label></fieldset>
-  <IntakeSecurity intake={intake} buttonClass="drp-button drp-secondary"/>
+  <PrivacyNoticeLink className="drp-fine"/><IntakeSecurity intake={intake} buttonClass="drp-button drp-secondary"/>
   <button type="submit" className="drp-button" disabled={intake.pending||Boolean(intake.reference)}>{intake.pending?"Sending…":"Send request"}</button>
   <IntakeResult intake={intake} commercial={commercial} buttonClass="drp-button drp-secondary"/>
   {!intake.reference&&<><button type="button" className="drp-button drp-secondary" disabled={intake.pending} onClick={prepare}>Prepare an email instead</button><p className="drp-fine">Nothing is sent automatically. If an earlier send is uncertain, verify its status before sending another request.</p></>}
