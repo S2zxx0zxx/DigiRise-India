@@ -73,7 +73,10 @@ async def main():
                 await page.goto(HOST+surface,wait_until="domcontentloaded")
                 chat=page.get_by_role("button",name="Open DigiRise Assistant")
                 await expect(chat).to_be_visible()
-                await expect(chat).to_have_text("DigiRise Assistant")
+                await expect(chat).to_have_text("")
+                rect=await chat.bounding_box()
+                assert 48<=rect["width"]<=60 and abs(rect["width"]-rect["height"])<1
+                await expect(chat).to_have_attribute("aria-expanded","false")
                 booking=page.get_by_role("link",name="Book a complimentary 30-minute consultation")
                 await expect(booking).to_have_attribute("href",BOOKING)
                 await expect(booking).to_have_attribute("referrerpolicy","no-referrer")
@@ -86,12 +89,29 @@ async def main():
                 await expect(dialog.frame_locator("iframe").get_by_text("Synthetic Tawk support fixture")).to_be_visible()
                 assert requested[count:]==[CHAT]
                 await expect(dialog.locator("iframe")).to_have_attribute("referrerpolicy","no-referrer")
+                toggle=page.get_by_role("button",name="Close DigiRise Assistant")
+                await expect(toggle).to_have_attribute("aria-expanded","true")
+                frame_box=await dialog.locator("iframe").bounding_box()
+                footer_box=await dialog.locator("footer").bounding_box()
+                assert frame_box["y"]<footer_box["y"]
+                assert (await dialog.bounding_box())["y"]+(await dialog.bounding_box())["height"]<=(await toggle.bounding_box())["y"]
+                await toggle.click()
+                await expect(dialog).not_to_be_visible()
+                await expect(chat).to_be_focused()
+                await expect(page.locator("iframe[title='DigiRise chat provided by tawk.to']")).to_have_count(0)
+                await page.emulate_media(color_scheme="dark",reduced_motion="reduce")
+                await chat.click()
+                await expect(dialog.frame_locator("iframe").get_by_text("Synthetic Tawk support fixture")).to_be_visible()
+                assert requested[count:]==[CHAT,CHAT]
+                assert await dialog.evaluate("(e)=>getComputedStyle(e).animationName==='none'")
                 await expect(dialog.get_by_role("link",name="Help center")).to_have_attribute("href",HELP)
                 await expect(dialog.get_by_role("link",name="Privacy notice")).to_have_attribute("href","/privacy/")
+                await dialog.get_by_role("button",name="Close chat").focus()
                 await page.keyboard.press("Escape")
                 await expect(dialog).not_to_be_visible()
                 await expect(chat).to_be_focused()
                 await expect(page.locator("iframe[title='DigiRise chat provided by tawk.to']")).to_have_count(0)
+                await page.emulate_media(color_scheme="light",reduced_motion="no-preference")
                 count_booking=len(requested)
                 async with ctx.expect_page() as booking_popup_info:
                     await booking.click()
@@ -115,6 +135,8 @@ async def main():
             legacy=page.get_by_role("link",name="Open DigiRise Assistant")
             await expect(legacy).to_be_visible()
             await expect(legacy).to_have_text("DigiRise Assistant ↗")
+            legacy_rect=await legacy.bounding_box()
+            assert 48<=legacy_rect["width"]<=60 and abs(legacy_rect["width"]-legacy_rect["height"])<1
             await expect(legacy).to_have_attribute("href",CHAT)
             assert len(requested)==count
             async with ctx.expect_page() as popup_info:
