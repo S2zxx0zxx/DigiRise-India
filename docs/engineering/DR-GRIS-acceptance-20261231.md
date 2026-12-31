@@ -1,12 +1,12 @@
 # DR-GRIS-DOT-FINAL-001 — acceptance checkpoint
 
-Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5f. This is evidence status, not final acceptance; 21 candidate-verified, 25 partial, 8 blocked (54 total). No mandatory row is marked final production accepted by this snapshot. Candidate means relevant isolated/source/hosted evidence exists; partial means actual behavior or scope remains unverified; blocked means specific provider, owner, legal, migration, or final release dependency prevents completion. Reassess with exact actual results, do not infer success from deployment preview or tests.
+Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5f. This is evidence status, not final acceptance; 21 candidate-verified, 26 partial, 7 blocked (54 total). No mandatory row is marked final production accepted by this snapshot. Candidate means relevant isolated/source/hosted evidence exists; partial means actual behavior or scope remains unverified; blocked means specific provider, owner, legal, migration, or final release dependency prevents completion. Reassess with exact actual results, do not infer success from deployment preview or tests.
 
 | Contract gate | Status | Current evidence | Remaining acceptance |
 |---|---|---|---|
 | TEST-A01 | CANDIDATE | Existing UI preserved; exact hosted candidate + public preview actual Chrome. | Final production regression. |
 | TEST-A02 | CANDIDATE | Five hosted responsive viewports and actual desktop preview. | Final production/device comparison. |
-| TEST-A03 | PARTIAL | 37 route source events; canonical GTM page-view drafts only. | Complete actual retained-event GA4/Clarity traces. |
+| TEST-A03 | PARTIAL | Source event allowlist; actual GTM unpublished base/page-view/generic 22/cart 3 and eight optional DLVs verified. | Actual retained-event GA4/Clarity consent/network traces. |
 | TEST-A04 | PARTIAL | Source/mock deduplication and optional DLV clearing tested. | Real GTM/GA4 no duplicate events. |
 | TEST-A05 | PARTIAL | Source/browser consent and withdrawal pass; providers uninstalled. | Actual provider consent trace. |
 | TEST-A06 | PARTIAL | Strict Clarity masking, sanitized source and mock checks. | Real network/PII review. |
@@ -14,7 +14,7 @@ Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5
 | TEST-A08 | CANDIDATE | Pinned 60 catalog rates and managed plan arithmetic; actual preview amounts. | Production reconciliation. |
 | TEST-A09 | CANDIDATE | Hosted cart persistence tests. | Production regression. |
 | TEST-A10 | PARTIAL | Native form code and synthetic browser; disabled Worker now deployed. | Actual staged Turnstile + durable form submission. |
-| TEST-A11 | PARTIAL | Actual Tawk live message + AI response; floating chat preview and mock browser. | Historical Inbox retrieval, verified WhatsApp actual. |
+| TEST-A11 | PARTIAL | Actual Tawk preview message, AI response and closed historical transcript verified; floating chat home/pricing browser passed. | Verified WhatsApp actual and production chat acceptance. |
 | TEST-A12 | PARTIAL | Calendly event/free availability and signed webhook synthetic. | Controlled real create, cancel, reschedule and webhook. |
 | TEST-A13 | PARTIAL | Actual D1 migrations, staged atomic synthetic lead and five destinations; Worker disabled. | Real HTTPS staging intake acceptance. |
 | TEST-A14 | BLOCKED | HubSpot account, existing pipeline metadata; rejected unsafe change. | Valid pipeline, unique lead property, secure token and actual sync. |
@@ -49,7 +49,7 @@ Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5
 | TEST-E13 | CANDIDATE | Signed webhook invalid signature source/local tests. | Actual provider signature rejection. |
 | TEST-E14 | PARTIAL | Synthetic settlement/refund/ordering reconciliation. | Verified test-mode provider order/refund reconciliation. |
 | TEST-E15 | PARTIAL | Actual D1 atomic integrity, source queue/retry/quota. | Actual staged provider fault tests. |
-| TEST-E16 | BLOCKED | No actual restore proof. | Encrypted backup and isolated restore rehearsal. |
+| TEST-E16 | PARTIAL | Actual staging D1 SQL export restored into isolated SQLite, six migrations, 16 business tables and zero violations/records. | Actual production data backup and isolated restore rehearsal. |
 | TEST-E17 | CANDIDATE | Source and browser private-cache protections tested. | Actual staging identity/cache inspection. |
 | TEST-E18 | CANDIDATE | Actual hosted synthetic cross-tab/withdrawal/storage failure tests. | Real tag behavior after withdrawal. |
 | TEST-E19 | PARTIAL | Allowlist/sanitized payload and Strict masking source. | Actual GA/Clarity network and referrer verification. |
