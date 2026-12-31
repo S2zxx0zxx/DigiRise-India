@@ -1,0 +1,81 @@
+"""Private synthetic exact-host browser QA; no public provider calls."""
+import asyncio
+from urllib.parse import urlsplit
+from playwright.async_api import async_playwright, expect
+
+LOCAL="http://127.0.0.1:8765"
+HOST="https://www.digiriseindia.tech"
+CHAT="https://tawk.to/chat/6b35861fbd2efd431f4cac7a/1kb4h7rle?layout=modern"
+HELP="https://digiriseindia.tawk.help/"
+
+async def main():
+    async with async_playwright() as p:
+        browser=await p.chromium.launch()
+        for width in (390,1440):
+            ctx=await browser.new_context(viewport={"width":width,"height":900},service_workers="block")
+            requested=[]
+            async def route(request_route):
+                url=request_route.request.url
+                parts=urlsplit(url)
+                if parts.scheme=="https" and parts.netloc=="www.digiriseindia.tech":
+                    # Fetch generated static artifact only; never reach the real canonical domain.
+                    local=LOCAL+parts.path+("?" + parts.query if parts.query else "")
+                    response=await request_route.fetch(url=local,max_redirects=0)
+                    await request_route.fulfill(response=response)
+                elif url in (CHAT,HELP):
+                    requested.append(url)
+                    await request_route.fulfill(content_type="text/html",body="<html><body>Synthetic Tawk support fixture</body></html>")
+                elif parts.netloc=="127.0.0.1:8765":
+                    await request_route.continue_()
+                else:
+                    await request_route.abort()
+            await ctx.route("**/*",route)
+            page=await ctx.new_page()
+            for surface in ("/","/pricing/"):
+                preview_count=len(requested)
+                await page.goto(LOCAL+surface,wait_until="domcontentloaded")
+                await expect(page.get_by_role("button",name="Open DigiRise Assistant")).to_have_count(0)
+                await expect(page.locator("a[href='/privacy/']").first).to_be_visible()
+                assert len(requested)==preview_count
+                await page.goto(HOST+surface,wait_until="domcontentloaded")
+                chat=page.get_by_role("button",name="Open DigiRise Assistant")
+                await expect(chat).to_be_visible()
+                await expect(chat).to_have_text("DigiRise Assistant")
+                count=len(requested)
+                await expect(page.locator("iframe[title='DigiRise chat provided by tawk.to']")).to_have_count(0)
+                assert len(requested)==count
+                await chat.click()
+                dialog=page.get_by_role("dialog",name="DigiRise online support")
+                await expect(dialog.frame_locator("iframe").get_by_text("Synthetic Tawk support fixture")).to_be_visible()
+                assert requested[count:]==[CHAT]
+                await expect(dialog.locator("iframe")).to_have_attribute("referrerpolicy","no-referrer")
+                await expect(dialog.get_by_role("link",name="Help center")).to_have_attribute("href",HELP)
+                await expect(dialog.get_by_role("link",name="Privacy notice")).to_have_attribute("href","/privacy/")
+                await page.keyboard.press("Escape")
+                await expect(dialog).not_to_be_visible()
+                await expect(chat).to_be_focused()
+                await expect(page.locator("iframe[title='DigiRise chat provided by tawk.to']")).to_have_count(0)
+                assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            count=len(requested)
+            await page.goto(HOST+"/leads/",wait_until="domcontentloaded")
+            legacy=page.get_by_role("link",name="Open DigiRise Assistant")
+            await expect(legacy).to_be_visible()
+            await expect(legacy).to_have_text("DigiRise Assistant ↗")
+            await expect(legacy).to_have_attribute("href",CHAT)
+            assert len(requested)==count
+            async with ctx.expect_page() as popup_info:
+                await legacy.click()
+            popup=await popup_info.value
+            await expect(popup.get_by_text("Synthetic Tawk support fixture")).to_be_visible()
+            assert requested[count:]==[CHAT]
+            await popup.close()
+            await page.goto(HOST+"/privacy/",wait_until="domcontentloaded")
+            await expect(page.get_by_role("heading",name="Privacy notice")).to_be_visible()
+            assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            await expect(page.locator("iframe")).to_have_count(0)
+            print(f"PASS narrow support exact-host/preview/privacy {width}px (no real provider traffic)",flush=True)
+            await ctx.close()
+        await browser.close()
+
+if __name__=="__main__":
+    asyncio.run(main())
