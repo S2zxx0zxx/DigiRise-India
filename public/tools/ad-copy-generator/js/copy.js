@@ -75,13 +75,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         const card = document.createElement('div');
         card.className = 'metric-card';
         card.style.cursor = 'pointer';
-        card.innerHTML = `<div class="mc-val" style="font-size: 16px; font-weight: normal; font-family: 'Plus Jakarta Sans', sans-serif;">${text}</div>`;
+        const value = document.createElement("div"); value.className="mc-val"; value.style.cssText="font-size:16px;font-weight:normal;font-family:Plus Jakarta Sans,sans-serif"; value.textContent=text;card.append(value);
         card.title = "Click to copy";
         card.addEventListener('click', () => {
           navigator.clipboard.writeText(text);
-          const original = card.innerHTML;
-          card.innerHTML = `<div class="mc-val good" style="font-size: 16px;">Copied to clipboard!</div>`;
-          setTimeout(() => { card.innerHTML = original; }, 1500);
+          value.textContent="Copied to clipboard!"; value.classList.add("good");
+          setTimeout(()=>{value.textContent=text;value.classList.remove("good");},1500);
         });
         copyList.appendChild(card);
       });
@@ -98,7 +97,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function logTerm(msg) {
     const div = document.createElement('div');
     div.className = 'term-line';
-    div.innerHTML = msg;
+    div.textContent = msg;
     term.appendChild(div);
   }
 });

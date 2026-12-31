@@ -5,10 +5,12 @@ window.DigiRiseWorkbench = {
   engines: window.DigiRiseEngines || {},
   state: {
     activeToolId: null,
-    stream: []
+    stream: [], recent: []
   },
 
   init() {
+    // Legacy raw prompt retention was not consented. New history is memory-only.
+    try { localStorage.removeItem("dr_tools_history"); } catch {}
     this.cacheDOM();
     this.bindEvents();
     this.renderRail();
@@ -36,6 +38,7 @@ window.DigiRiseWorkbench = {
     this.workspace = document.getElementById('workspace');
     this.fanSection = document.querySelector('.hub-fan-section');
     this.heroSection = document.querySelector('.hub-hero');
+    this.commandCard = this.heroSection.querySelector('.command-card');
     
     // Create Stream container if it doesn't exist
     let stream = document.getElementById('workStream');
@@ -64,6 +67,7 @@ window.DigiRiseWorkbench = {
   },
 
   bindEvents() {
+    document.getElementById("suggestTool")?.addEventListener("click",()=>alert("Suggest a tool: digiriseindia@gmail.com"));
     this.cmdSubmit.addEventListener('click', () => this.handleCommand());
     this.cmdInput.addEventListener('keypress', (e) => {
       if (e.key === 'Enter') this.handleCommand();
@@ -100,7 +104,10 @@ window.DigiRiseWorkbench = {
     
     // Show original hub stuff
     this.heroSection.style.display = 'block';
+    if(this.commandCard.parentElement!==this.heroSection)this.heroSection.appendChild(this.commandCard);
     this.fanSection.style.display = 'block';
+    const workspaceHeader=document.querySelector('.workspace-header');if(workspaceHeader)workspaceHeader.style.display='';
+    const tourRow=document.querySelector('.tour-row');if(tourRow)tourRow.style.display='';
     const workspaceContent = document.querySelector('.workspace-content');
     if(workspaceContent) workspaceContent.style.display = 'block';
     
@@ -109,6 +116,9 @@ window.DigiRiseWorkbench = {
 
   loadTool(toolId) {
     this.state.activeToolId = toolId;
+    // Keep the existing command input accessible after a tool is selected.
+    // The stylesheet already supports a fixed command card in active workspace.
+    if(this.commandCard.parentElement!==this.workspace)this.workspace.appendChild(this.commandCard);
     this.heroSection.style.display = 'none';
     this.fanSection.style.display = 'none';
     const workspaceContent = document.querySelector('.workspace-content');
@@ -177,7 +187,7 @@ window.DigiRiseWorkbench = {
       data.tools.forEach((t, i) => {
         // Grid
         const card = document.createElement('a');
-        card.href = t.status !== 'soon' ? `/tools/${t.slug}/` : '#';
+        card.href = t.status !== 'soon' && Object.hasOwn(this.engines,t.slug) ? `/tools/?tool=${encodeURIComponent(t.slug)}` : '#';
         card.className = `tool-card ${t.status === 'soon' ? 'disabled' : ''}`;
         card.innerHTML = `
           <div class="tc-icon">${t.icon}</div>
@@ -198,7 +208,7 @@ window.DigiRiseWorkbench = {
             this.cmdInput.focus();
           });
           fanCard.addEventListener('dblclick', () => {
-            window.location.href = `/tools/${t.slug}/`;
+            if (Object.hasOwn(this.engines,t.slug)) window.location.href = `/tools/?tool=${encodeURIComponent(t.slug)}`;
           });
         }
         fanDeck.appendChild(fanCard);
@@ -249,59 +259,34 @@ window.DigiRiseWorkbench = {
   loadRecent() {
     const list = document.getElementById('recentList');
     if (!list) return;
-    try {
-      const history = JSON.parse(localStorage.getItem('dr_tools_history') || '[]');
-      if (history.length === 0) return;
-      list.innerHTML = '';
-      history.forEach(h => {
-        const item = document.createElement('div');
-        item.className = 'recent-item';
-        const d = new Date(h.timestamp);
-        item.innerHTML = `
-          <div class="ri-details">
-            <div class="ri-title">${h.tool}</div>
-            <div class="ri-query">"${h.inputSummary}"</div>
-            <div class="ri-time">${d.toLocaleDateString()} ${d.toLocaleTimeString()}</div>
-          </div>
-          <button class="tool-btn secondary" onclick="window.location.href='/tools/${h.tool}/'">Run in tab</button>
-          <button class="tool-btn secondary" onclick="document.getElementById('cmdInput').value='${h.inputSummary.replace(/'/g, "\\'")}'; document.getElementById('toolSelect').value='${h.tool}'; document.getElementById('cmdSubmit').click();">Run inline</button>
-        `;
-        list.appendChild(item);
-      });
-    } catch(e) {
-      console.warn("Failed to load recent tools:", e);
+    list.replaceChildren();
+    for (const h of this.state.recent) {
+      if (!Object.hasOwn(this.engines,h.tool)) continue;
+      const item = document.createElement('div');
+      item.className = 'recent-item';
+      const details = document.createElement('div'); details.className = 'ri-details';
+      for (const [className,value] of [['ri-title',h.tool],['ri-query',h.inputSummary],['ri-time',new Date(h.timestamp).toLocaleString()]]) {
+        const element=document.createElement('div'); element.className=className; element.textContent=value; details.appendChild(element);
+      }
+      item.appendChild(details);
+      const run=document.createElement('button');run.className='tool-btn secondary';run.textContent='Run inline';
+      run.addEventListener('click',()=>{this.cmdInput.value=h.inputSummary;this.toolSelect.value=h.tool;this.handleCommand();});
+      item.appendChild(run);list.appendChild(item);
     }
   },
 
   saveToHistory(inputSummary, toolId) {
-    try {
-      let history = JSON.parse(localStorage.getItem('dr_tools_history') || '[]');
-      history.unshift({
-        tool: toolId,
-        inputSummary: inputSummary,
-        timestamp: new Date().toISOString(),
-        resultSummary: 'Run via AI Workbench'
-      });
-      history = history.slice(0, 10);
-      localStorage.setItem('dr_tools_history', JSON.stringify(history));
-    } catch(e) {
-      console.warn("Failed to save tool history:", e);
-    }
+    this.state.recent.unshift({tool:toolId,inputSummary:inputSummary.slice(0,4000),timestamp:new Date().toISOString()});
+    this.state.recent = this.state.recent.slice(0,10);
   },
 
   async handleCommand() {
     let toolId = this.toolSelect.value;
     const inputStr = this.cmdInput.value.trim();
     
-    if (toolId === 'auto' || toolId === 'manual') {
-      if (toolId === 'auto') {
-        toolId = this.detectTool(inputStr);
-      } else {
-        const tId = this.detectTool(inputStr);
-        window.location.href = `/tools/${tId}/?autorun=1&q=` + encodeURIComponent(inputStr);
-        return;
-      }
-    }
+    if (!inputStr || inputStr.length > 4000) return;
+    if (toolId === 'auto') toolId = this.detectTool(inputStr);
+    if (!Object.hasOwn(this.engines,toolId)) return;
 
     const engine = this.engines[toolId];
     if (!engine) return;
@@ -317,7 +302,7 @@ window.DigiRiseWorkbench = {
 
     const userCard = document.createElement('div');
     userCard.className = 'stream-card user-card';
-    userCard.innerHTML = `<div class="card-body">${inputStr}</div>`;
+    const userBody=document.createElement("div"); userBody.className="card-body"; userBody.textContent=inputStr; userCard.appendChild(userBody);
     this.workStream.appendChild(userCard);
     
     this.cmdInput.value = '';
@@ -339,7 +324,7 @@ window.DigiRiseWorkbench = {
       
       engine.renderResult(body, data, ctx);
     } catch (err) {
-      resultCard.querySelector('.card-body').innerHTML = `<div class="term-err" style="color:var(--error,#ff5c5c)">Error: ${err.message}</div>`;
+      const error=document.createElement("div");error.className="term-err";error.textContent="Error: "+String(err.message);resultCard.querySelector(".card-body").replaceChildren(error);
     }
     this.scrollToBottom();
   },

@@ -71,7 +71,7 @@ window.DigiRiseEngines['ad-copy-generator'] = {
     html += `<div style="display:flex; flex-direction:column; gap:10px;">`;
     data.generated.forEach((copy, idx) => {
       html += `
-        <div class="copy-card" onclick="navigator.clipboard.writeText(this.innerText); alert('Copied!')" style="background:rgba(255,255,255,0.04); padding:15px; border-radius:12px; cursor:pointer; font-size:14px; line-height:1.5;">
+        <div class="copy-card" tabindex="0" role="button" style="background:rgba(255,255,255,0.04); padding:15px; border-radius:12px; cursor:pointer; font-size:14px; line-height:1.5;">
           ${copy}
         </div>
       `;
@@ -83,5 +83,6 @@ window.DigiRiseEngines['ad-copy-generator'] = {
     }
     
     container.innerHTML = html;
+    for(const card of container.querySelectorAll(".copy-card")){const copy=()=>navigator.clipboard.writeText(card.textContent.trim()).then(()=>alert("Copied!")).catch(()=>alert("Clipboard unavailable."));card.addEventListener("click",copy);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();copy();}});}
   }
 };

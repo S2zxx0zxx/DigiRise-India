@@ -70,7 +70,12 @@ async def main():
             await page.get_by_role("button",name="Technology",exact=True).click()
             assert await page.get_by_role("button",name="Technology",exact=True).get_attribute("aria-pressed") == "false"
             assert await page.locator(".premium-inquiry-form input[type=email]").count()==1
-            assert "Nothing is sent or stored" in await page.locator(".premium-form-note").inner_text()
+            field = page.locator(".premium-inquiry-form input[type=email]")
+            assert await field.evaluate("(el)=>{const s=getComputedStyle(el);return parseFloat(s.fontSize)>=16&&el.getBoundingClientRect().height>=44}")
+            await field.focus()
+            assert await field.evaluate("(el)=>getComputedStyle(el).outlineStyle==='solid'&&parseFloat(getComputedStyle(el).outlineWidth)>=2")
+            assert await page.locator(".premium-inquiry-form input[type=tel]").get_attribute("placeholder")=="+91 98765 43210"
+            assert "Nothing is sent or stored" in await page.locator(".premium-inquiry-form > .premium-form-note[role=status]").inner_text()
             assert not errors, errors
             assert await page.locator("script[src*='ios26'],link[href*='redesign.css']").count()==0
             assert await page.locator("a[href^='mailto:']").count()>0
@@ -79,6 +84,9 @@ async def main():
             await page.screenshot(path=str(DIR/f"digirise-{width}.png"),full_page=True,animations="disabled")
             reports.append({"width":width,"anchors":len(set(anchors)),"local_links":len(set(local)),"errors":errors,"failures":failures})
             await page.goto(ROOT+"/pricing/",wait_until="networkidle")
+            assert await page.locator("#payment-journey ol > li").count()==4
+            assert "No payment is collected on this page" in await page.locator("#payment-journey").inner_text()
+            assert await page.locator("#payment-journey form,#payment-journey button,#payment-journey a[href^=https]").count()==0
             assert await page.locator(".drp-grid .drp-plan").count()==4
             assert await page.locator(".drp-grid .drp-odyssey-header").count()==4
             assert await page.locator(".drp-grid .drp-odyssey-header").evaluate_all("(nodes)=>new Set(nodes.map(n=>getComputedStyle(n).backgroundImage)).size===4")
@@ -110,7 +118,7 @@ async def main():
             assert await page.locator(".drp-service").count()==10
             await page.locator("#service-search").fill("chatbot")
             assert await page.locator(".drp-service").count()==1
-            await page.get_by_role("button",name="Add Website AI Chatbot",exact=True).click()
+            await page.get_by_role("button",name="Add to cart: Website AI Chatbot",exact=True).click()
             assert "₹25,000" in await page.locator(".drp-quote").inner_text()
             await page.get_by_role("button",name="View cart 1",exact=True).click()
             assert await page.get_by_role("dialog",name="Service cart (1)").is_visible()
@@ -191,12 +199,10 @@ async def main():
         await form.locator('[name="message"]').fill("A local preview only.")
         await form.get_by_role("button",name="Prepare project email").click()
         assert "has not been submitted" in await form.locator("[role=status]").inner_text()
-        draft=await form.get_by_role("link",name="Open email draft").get_attribute("href")
-        assert draft.startswith("mailto:digiriseindia@gmail.com?")
-        payload=parse_qs(urlsplit(draft).query)
-        assert "Technology" in payload["body"][0] and "test@example.invalid" in payload["body"][0]
+        assert await form.get_by_role("button",name="Open email draft").is_visible()
+        assert await form.locator('a[href*="test%40example.invalid"]').count()==0
         await form.locator('[name="message"]').fill("Edited requirements")
-        assert await form.get_by_role("link",name="Open email draft").count()==0
+        assert await form.get_by_role("button",name="Open email draft").count()==0
         assert page.url==ROOT+"/"
         await context.close()
         # Without JS, the new form cannot submit contact data accidentally.

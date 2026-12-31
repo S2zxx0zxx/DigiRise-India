@@ -43,10 +43,11 @@ window.DigiRiseEngines['website-speed-checker'] = {
     // Let's just use the context mode to decide.
     // Standard = Mobile only. Pro = Desktop. Kill = Both?
     // Let's default to mobile for simplicity unless ctx says otherwise.
-    let strategy = 'mobile';
+    const selected = document.querySelector('#workStream .system-card:last-of-type input[name=eng-speed-strat]:checked') || [...document.querySelectorAll('input[name=eng-speed-strat]:checked')].at(-1);
+    const strategy = selected?.value === 'desktop' ? 'desktop' : 'mobile';
     
     const api = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=${strategy}&category=performance&category=accessibility&category=seo`;
-    const res = await fetch(api);
+    const res = await fetch(api,{signal:AbortSignal.timeout(30000)});
     if (!res.ok) throw new Error('Google API Error ' + res.status);
     return await res.json();
   },
@@ -91,7 +92,7 @@ window.DigiRiseEngines['website-speed-checker'] = {
         html += `<div style="display:flex; flex-direction:column; gap:8px;">`;
         opps.forEach(o => {
           html += `<div style="background:rgba(255,255,255,0.02); padding:10px; border-radius:8px; display:flex; justify-content:space-between; font-size:13px;">
-            <span>${o.title}</span> <span style="color:var(--accent)">-${(o.details.overallSavingsMs/1000).toFixed(1)}s</span>
+            <span>${String(o.title??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}</span> <span style="color:var(--accent)">-${(o.details.overallSavingsMs/1000).toFixed(1)}s</span>
           </div>`;
         });
         html += `</div>`;

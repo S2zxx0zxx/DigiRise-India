@@ -16,7 +16,6 @@ const SHELL_ASSETS = [
   '/?source=pwa',
   '/index.html',
   '/offline.html',
-  '/share.html',
   '/manifest.json',
   '/tools/',
   '/tools/website-speed-checker/',
@@ -46,7 +45,6 @@ self.addEventListener('install', (event) => {
       caches.open(BUCKETS.static).then(cache => cache.addAll(STATIC_ASSETS))
     ])
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -75,16 +73,21 @@ self.addEventListener('activate', (event) => {
 async function trimCache(cacheName, maxItems) {
   const cache = await caches.open(cacheName);
   const keys = await cache.keys();
-  if (keys.length > maxItems) {
-    await cache.delete(keys[0]);
-    trimCache(cacheName, maxItems);
-  }
+  for (const key of keys.slice(0, Math.max(0, keys.length - maxItems))) await cache.delete(key);
 }
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+  const sameOrigin = url.origin === self.location.origin;
+  // Never cache share payloads, personally identifying queries, private routes,
+  // authenticated requests or arbitrary external URLs. The fixed PWA launch
+  // query is the sole public navigation exception.
+  if (event.request.headers.has('authorization')) return;
+  if (sameOrigin && (/^\/(api|leads|admin|partner|guest|checkout|payment|project|documents)(?:\/|$)/i.test(url.pathname) || url.pathname === '/share.html')) return;
+  if (sameOrigin && url.search && !(url.pathname === '/' && url.search === '?source=pwa')) return;
+  if (!sameOrigin && !['https://fonts.googleapis.com','https://fonts.gstatic.com'].includes(url.origin)) return;
 
   // 1. BYPASS for Video Range requests (fixes video seeking)
   if (event.request.headers.has('range') || url.pathname.endsWith('.mp4') || url.pathname.endsWith('.webm')) {
@@ -141,11 +144,11 @@ self.addEventListener('fetch', (event) => {
       caches.match(event.request).then(cached => {
         const networkFetch = fetch(event.request).then(res => {
           if (res.ok) {
-            caches.open(targetBucket).then(cache => cache.put(event.request, res.clone()));
+            caches.open(targetBucket).then(async cache => { await cache.put(event.request, res.clone()); await trimCache(targetBucket, targetBucket === BUCKETS.blog ? 80 : 300); });
           }
           return res;
         }).catch(err => console.warn('Fetch failed', err));
-        return cached || networkFetch;
+        return cached || networkFetch.then(res => res || new Response('Unavailable offline', {status:503}));
       })
     );
     return;
@@ -161,7 +164,7 @@ self.addEventListener('fetch', (event) => {
             clearTimeout(timeoutId);
             if (res.ok) {
               const resClone = res.clone();
-              caches.open(BUCKETS.shell).then(cache => cache.put(event.request, resClone));
+              caches.open(BUCKETS.shell).then(async cache => { await cache.put(event.request, resClone); await trimCache(BUCKETS.shell, 80); });
             }
             resolve(res);
           })

@@ -1,0 +1,55 @@
+# NON-DEPLOYABLE TEMPLATE: copy into isolated staging configuration only after account/plan/DB verification.
+name = "digirise-intake-candidate"
+main = "src/index.mjs"
+compatibility_date = "2026-12-17"
+workers_dev = false
+preview_urls = false
+
+[vars]
+INTAKE_ENABLED = "false"
+OUTBOX_ENABLED = "false"
+HUBSPOT_ENABLED = "false"
+HUBSPOT_MODE = "deal" # Explicit contact_only is partial staging only; never a deal acknowledgement.
+HUBSPOT_NOTICE_VERIFIED = "false"
+# Required before enabling: exact approved UTC cutoff, unique property, pipeline/stage
+# IDs and stage label, daily job cap, and separately bound HUBSPOT_ACCESS_TOKEN secret.
+SHEETS_ENABLED = "false"
+BREVO_ENABLED = "false"
+BREVO_FOUNDER_ALERT_ENABLED = "false"
+BREVO_CUSTOMER_ACK_ENABLED = "false"
+DR_PORTAL_PROJECTION_ENABLED = "false"
+CALENDLY_WEBHOOK_ENABLED = "false"
+TALLY_WEBHOOK_ENABLED = "false"
+FOLLOWUP_PLAN_ENABLED = "false"
+FOLLOWUP_EGRESS_ENABLED = "false"
+FOLLOWUP_STOP_FEED_VERIFIED = "false"
+FOLLOWUP_TEMPLATE_VERIFIED = "false"
+FOLLOWUP_STOP_RELAY_ENABLED = "false"
+BREVO_STOP_WEBHOOK_ENABLED = "false"
+BREVO_REPLY_WEBHOOK_ENABLED = "false"
+ALLOWED_ORIGINS = ""
+# One-owner private staging QA is false by default; never activate normal flags for QA.
+QA_OWNER_ENABLED = "false"
+# Separate owner-approved, ephemeral settings only: QA_OWNER_ORIGIN (loopback), QA_OWNER_HOST (candidate workers.dev only),
+# QA_OWNER_START/QA_OWNER_END (canonical UTC, <=15m), secret_text QA_OWNER_SECRET
+# (>=32 random bytes base64url), secret_text QA_OWNER_EMAIL. Never put real values here.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "REPLACE_WITH_VERIFIED_ISOLATED_D1"
+database_id = "REPLACE_WITH_VERIFIED_ISOLATED_ID"
+migrations_dir = "migrations"
+
+# No production routes, cron or real provider bindings by default.
+# Configure structured log redaction and verify data handling in approved environment first.
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = false
+[observability.traces]
+enabled = false
+
+# Privacy review relay, never a public DSAR portal. Explicit legal/policy approval required.
+# PRIVACY_REVIEW_ENABLED = "false"
+# Secret binding DR_PRIVACY_REVIEW_SECRET must be distinct; do not configure until owner verification.

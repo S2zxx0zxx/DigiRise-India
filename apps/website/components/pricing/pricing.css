@@ -223,7 +223,72 @@
 .drp .drp-plan .drp-odyssey-header .drp-select,.drp .drp-plan:not(.drp-max):not([data-selected=true]) .drp-odyssey-header .drp-select{border-radius:999px;background:#ffffffa6;color:#171521!important;border:1px solid #ffffffb3;margin:0;box-shadow:0 1px 2px #1715210a;min-width:0}
 .drp .drp-plan .drp-odyssey-header .drp-select:hover{background:#fff}
 .drp .drp-plan .drp-odyssey-header .drp-select[aria-pressed=true]{background:#ffffffd9;border-color:#ffffff}
-.drp .drp-plan .drp-odyssey-header[data-palette=max] .drp-select{background:#211b2c;color:#fff!important;border-color:#211b2c}
-.drp .drp-plan .drp-odyssey-header[data-palette=max] .drp-select:hover{background:#393145}
+.drp .drp-plan.drp-max .drp-odyssey-header[data-palette=max] .drp-select{background-color:#fff6de!important;background-image:none!important;color:#211b2c!important;border-color:#211b2c}
+.drp .drp-plan.drp-max .drp-odyssey-header[data-palette=max] .drp-select:hover{background-color:#ffebaf!important}
 @media(max-width:360px){.drp .drp-odyssey-header{margin-inline:-12px;padding:12px}}
 @media(prefers-reduced-motion:reduce){.drp .drp-odyssey-header .drp-select{transition:none}}
+
+/* Secure guest quote, using the existing drawer and pricing design. */
+.guest-request-form{display:grid;gap:12px;padding:12px 0;max-width:100%;min-width:0}
+.guest-request-form fieldset{border:0;padding:0;min-width:0;display:grid;gap:10px}
+.guest-request-form label{display:grid;font-size:.9rem;gap:5px}
+.guest-request-form input:not([type=checkbox]),.guest-request-form textarea{width:100%;box-sizing:border-box;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;padding:10px;font:inherit}
+.guest-quote-dialog .guest-request-form{padding:16px;max-height:80dvh;overflow:auto}
+.guest-request-form input:disabled,.guest-request-form textarea:disabled{opacity:.8}
+
+.drp-final .dr-communication{max-width:550px;color:inherit}
+
+/* Public quote-first payment journey; no payment controls or provider branding. */
+.drp .drp-payment-journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0;margin:0 0 16px;list-style:none}
+.drp .drp-payment-journey li{min-width:0;display:grid;align-content:start;gap:8px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
+.drp .drp-payment-journey h3{font-weight:650;font-size:18px;line-height:1.25}.drp .drp-payment-journey p{font-size:13px;color:var(--muted);line-height:1.65}
+.drp #payment-journey a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.drp .drp-payment-journey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.drp .drp-payment-journey{grid-template-columns:minmax(0,1fr)}.drp .drp-payment-journey li{padding:16px}}
+
+/* Intake drawers: one vertical scroll owner, including consent and feedback on short viewports. */
+.drp .store-drawer{overflow-y:auto;overscroll-behavior:contain}
+.drp .store-drawer-header{position:sticky;top:0;background:white;z-index:2;flex-shrink:0}
+.drp .store-drawer-items{flex:1 0 auto;overflow:visible;min-height:auto}
+.drp .store-drawer-footer{flex-shrink:0}
+.drp .guest-quote-dialog .guest-request-form{max-height:none;overflow:visible;flex-shrink:0;padding:22px;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+.guest-request-form input:not([type=checkbox]),.guest-request-form textarea{min-height:46px;font-size:16px}
+.guest-request-form .guest-helper{font-size:12px;line-height:1.5;opacity:.9}
+.guest-contact-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.guest-request-form .intake-context{display:grid;gap:5px;border:1px solid #cfc9da;border-radius:12px;padding:12px;overflow-wrap:anywhere}
+.guest-request-form .intake-kicker{font-family:inherit;font-weight:700;font-size:11px;letter-spacing:.08em}
+.guest-request-form label small{font-size:12px;font-weight:400}
+.guest-request-form .intake-count{margin-top:-6px}
+.guest-request-form .intake-result{padding:14px;border:1px solid #a8bfa9;border-radius:12px;background:#f4f8f4;color:#243727;display:grid;gap:8px;overflow-wrap:anywhere}
+.guest-request-form .intake-error{padding:12px;border:1px solid #b35656;border-radius:10px;overflow-wrap:anywhere}
+.guest-request-form .guest-security-wrap{display:grid;gap:6px}
+.guest-request-form button:disabled{cursor:not-allowed;opacity:.65}
+
+/* First-party lead forms only, matching established pricing surfaces. */
+.drp .guest-request-form{--form-surface:#fcfbfe;--form-line:#8a809b;--form-ink:#211b32;--form-muted:#5d5969;--form-accent:#7250b7;gap:14px}
+.drp .guest-request-form fieldset{gap:14px}
+.drp .guest-request-form label{font-size:14px;line-height:1.45}
+.drp .guest-request-form input:not([type=checkbox]),.drp .guest-request-form textarea{
+ display:block;margin-top:5px;min-width:0;min-height:48px;border:1px solid var(--form-line);border-radius:11px;background:var(--form-surface);color:var(--form-ink);padding:12px;line-height:1.5;
+}
+.drp .guest-request-form input::placeholder,.drp .guest-request-form textarea::placeholder{color:var(--form-muted);opacity:1}
+.drp .guest-request-form input:focus,.drp .guest-request-form textarea:focus,.drp .guest-request-form button:focus-visible,.drp .guest-request-form .intake-result:focus,.drp .guest-request-form .intake-error:focus{
+ outline:2px solid var(--form-accent);outline-offset:3px
+}
+.drp .guest-request-form .intake-context{background:#f4f0fa;border-color:#b7a8d2;color:#211b32;padding:14px}
+.drp .guest-request-form .intake-context p{font-size:15px;font-weight:650;line-height:1.45}
+.drp .guest-request-form .guest-consent{min-height:48px;padding:10px;border:1px solid var(--form-line);border-radius:10px}
+.drp .guest-request-form .guest-consent span{display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.drp .guest-request-form .guest-consent input[type=checkbox]{appearance:auto;width:18px!important;height:18px!important;min-height:18px;padding:0;margin:2px 0 0;flex:0 0 18px;accent-color:var(--form-accent)}
+.drp .guest-request-form .intake-error{background:#fdf2f2;color:#7e2727;border-color:#b35656}
+.drp .guest-request-form .intake-result strong{font-size:16px;font-weight:700}
+.drp .guest-request-form .drp-button{justify-content:center;min-height:48px;border-radius:12px}
+.drp .guest-request-form .drp-button:disabled{opacity:1;background:#e9e5ef;color:#514b60!important;border-color:#8a809b}
+.drp .guest-request-form .drp-secondary{color:#211b32!important}
+.drp-final .guest-request-form{--form-surface:#211e30;--form-line:#a29ab4;--form-ink:#f7f5fc;--form-muted:#e0d9ea;--form-accent:#e5d8ff;color-scheme:dark}
+.drp-final .guest-request-form .intake-context{background:#211e30;color:#f7f5fc;border-color:#a29ab4}
+.drp-final .guest-request-form .drp-button.drp-secondary{background:transparent;color:#f7f5fc!important;border-color:#a29ab4}
+.drp-final .guest-request-form .drp-button:hover:not(:disabled){background:#e5d8ff;color:#231a3b!important;border-color:#e5d8ff}
+.drp-final .guest-request-form .drp-button:disabled{background:#494255;color:#e5dfee!important;border-color:#a29ab4}
+.drp-final .guest-request-form .intake-result p{color:#243727}
+.drp-final .guest-request-form .intake-error{color:#7e2727}

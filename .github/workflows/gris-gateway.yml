@@ -1,0 +1,39 @@
+name: GRIS gateway candidate
+on:
+  pull_request:
+    paths:
+      - 'apps/gateway/**'
+      - 'apps/website/lib/pricing.json'
+      - 'integrations/google-apps-script/**'
+      - '.github/workflows/gris-gateway.yml'
+permissions:
+  contents: read
+jobs:
+  local-runtime:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/gateway/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:runtime
+      - run: node --test ../../integrations/google-apps-script/*.test.mjs
+      - run: npm audit --omit=dev --audit-level=high
+
+      - name: Produce reproducible staging Worker bundle
+        env:
+          SOURCE_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/build-candidate.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digirise-gris-gateway-candidate
+          path: apps/gateway/dist/
+          retention-days: 7
+          if-no-files-found: error

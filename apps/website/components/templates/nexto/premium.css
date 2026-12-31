@@ -192,3 +192,81 @@
 
 /* Preserve the full owner-supplied project composition, including its header and mobile preview. */
 .premium-portfolio-media{aspect-ratio:460/339}.premium-portfolio-media .premium-case-art{object-fit:contain;transform:none}.premium-portfolio-media:hover .premium-case-art{transform:none}
+
+/* Native guest intake: preserve existing Nexto layout. */
+.premium-inquiry-form .guest-fields{border:0;padding:0;margin:0;min-width:0;display:grid;gap:inherit}
+.guest-security-check{max-width:100%;overflow:auto}
+.guest-consent input[type="checkbox"]{width:auto!important;height:auto!important;margin-right:8px;accent-color:#767676}
+.premium-inquiry-form .guest-consent span{display:flex;align-items:center;font-size:inherit}
+
+/* Public contact options reuse existing typography and content flow. Provider frame never mounts before opt-in. */
+.dr-communication{display:grid;gap:4px;min-width:0;width:100%;max-width:100%}
+.dr-communication-link{display:block;width:fit-content;max-width:100%;min-height:44px;box-sizing:border-box;padding:10px 0;color:inherit;background:none;border:0;cursor:pointer;font:inherit;font-size:14px;text-align:left;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}
+.dr-communication-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.dr-communication-frame{display:block;background:#fff;border:1px solid #8b8b8b;border-radius:12px;width:100%;max-width:100%;height:min(540px,65vh);min-height:260px;box-sizing:border-box}
+.dr-communication .dr-communication-note{margin:4px 0 8px;font-size:13px;line-height:1.5;color:inherit}
+.dr-communication [hidden]{display:none!important}
+.dr-communication .guest-request-form{display:grid;gap:12px;padding:10px 0;max-width:100%;min-width:0}
+.dr-communication .guest-request-form fieldset{border:0;padding:0;min-width:0;display:grid;gap:8px}
+.dr-communication .guest-request-form label{display:grid;font-size:.9rem;gap:5px}
+.dr-communication .guest-request-form input:not([type=checkbox]),.dr-communication .guest-request-form textarea{width:100%;box-sizing:border-box;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;padding:10px;font:inherit}
+.dr-communication .guest-request-form p{font-size:14px;margin:4px 0}
+.premium-contact-copy .dr-communication .guest-request-form .drp-button{padding:12px;border:1px solid currentColor;background:none;color:inherit;border-radius:12px;min-height:44px;cursor:pointer}
+.dr-communication-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Premium inquiry: preserve existing typography and color family while making status/next steps legible. */
+.premium-inquiry-form .intake-kicker{font-size:11px;font-weight:700;letter-spacing:.09em;color:#e5d8ff}
+.premium-inquiry-form .premium-intake-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:12px;line-height:1.4}
+.premium-inquiry-form .premium-intake-steps span{padding:8px;border:1px solid #ffffff30;border-radius:8px;background:#ffffff0b}
+.premium-inquiry-form .guest-helper{font-size:12px;color:#e0d9ea;line-height:1.5}
+.premium-inquiry-form .guest-security-wrap{display:grid;gap:6px}
+.premium-inquiry-form .intake-result{border:1px solid #a2cfb0;background:#b0f4c51a;border-radius:12px;display:grid;gap:8px;padding:14px;color:#f4fff7;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+.premium-inquiry-form .intake-error{border:1px solid #e9a097;border-radius:10px;padding:12px;color:#fff0ef;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.premium-inquiry-form .intake-count{margin-top:-8px}
+@media(max-width:420px){.premium-inquiry-form .premium-intake-steps{grid-template-columns:1fr;gap:4px}.premium-inquiry-form .premium-intake-steps span{padding:6px 9px}}
+/* Consultation shares the existing form component even when pricing CSS is not loaded. */
+.dr-communication .guest-request-form input:not([type=checkbox]),.dr-communication .guest-request-form textarea{min-height:46px;font-size:16px}
+.dr-communication .guest-contact-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.dr-communication .guest-request-form label small{font-weight:400;font-size:12px}
+.dr-communication .guest-request-form .intake-context,.dr-communication .guest-request-form .intake-result,.dr-communication .guest-request-form .intake-error{border:1px solid currentColor;border-radius:12px;padding:12px;display:grid;gap:6px;overflow-wrap:anywhere}
+.dr-communication .guest-request-form .intake-result{background:#89ad8a16}
+.dr-communication .guest-request-form .intake-error{background:#da817016}
+.dr-communication .guest-request-form .intake-kicker{font-size:11px;font-weight:700;letter-spacing:.08em}
+.dr-communication .guest-request-form .guest-helper{font-size:12px;line-height:1.5}
+.dr-communication .guest-request-form .intake-count{margin-top:-8px}
+
+.guest-security-wrap[hidden]{display:none!important}
+
+/* Form-only styling: keep the established dark contact palette. */
+.premium-inquiry-form,.premium-contact-copy .guest-request-form{
+ color-scheme:dark;--form-surface:#211e30;--form-line:#a29ab4;--form-ink:#f7f5fc;--form-muted:#e0d9ea;--form-accent:#e5d8ff;
+}
+.premium-inquiry-form h3{line-height:1.15;font-size:clamp(24px,2.4vw,32px);margin:6px 0;letter-spacing:-.035em}
+.premium-inquiry-form .premium-intake-steps{gap:8px}
+.premium-inquiry-form .premium-intake-steps span{padding:10px;color:var(--form-ink);border-color:#ffffff55}
+.premium-inquiry-form label,.premium-inquiry-form legend{font-size:14px;line-height:1.45}
+.premium-inquiry-form input:not([type=checkbox]),.premium-inquiry-form textarea,
+.premium-contact-copy .guest-request-form input:not([type=checkbox]),.premium-contact-copy .guest-request-form textarea{
+ background:var(--form-surface);border:1px solid var(--form-line);color:var(--form-ink);border-radius:11px;min-height:48px;padding:12px;line-height:1.5;
+}
+.premium-inquiry-form input::placeholder,.premium-inquiry-form textarea::placeholder,
+.premium-contact-copy .guest-request-form input::placeholder,.premium-contact-copy .guest-request-form textarea::placeholder{color:#c9c2d6;opacity:1}
+.premium-inquiry-form input:focus,.premium-inquiry-form textarea:focus,.premium-inquiry-form button:focus-visible,
+.premium-contact-copy .guest-request-form input:focus,.premium-contact-copy .guest-request-form textarea:focus,.premium-contact-copy .guest-request-form button:focus-visible,
+.premium-inquiry-form .intake-result:focus,.premium-inquiry-form .intake-error:focus{
+ outline:2px solid var(--form-accent);outline-offset:3px
+}
+.premium-inquiry-form .guest-consent,.premium-contact-copy .guest-request-form .guest-consent{padding:10px;border:1px solid #ffffff55;border-radius:10px;min-height:48px}
+.premium-inquiry-form .guest-consent span,.premium-contact-copy .guest-request-form .guest-consent span{display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.premium-inquiry-form .guest-consent input[type=checkbox],.premium-contact-copy .guest-request-form .guest-consent input[type=checkbox]{
+ appearance:auto;width:18px!important;height:18px!important;min-height:18px;padding:0;margin:2px 0 0;flex:0 0 18px;accent-color:var(--form-accent)
+}
+.premium-chips button:not(:disabled):hover{border-color:var(--form-accent)}
+.premium-inquiry-form .premium-submit:disabled,.premium-inquiry-form .premium-draft-link:disabled{opacity:1;background:#494255!important;color:#e5dfee!important;border-color:#a29ab4}
+.premium-inquiry-form .intake-result strong,.premium-contact-copy .guest-request-form .intake-result strong{font-size:16px;font-weight:700}
+.premium-contact-copy .dr-communication .guest-request-form .drp-button{display:flex;align-items:center;justify-content:center;background:var(--form-accent);color:#231a3b;border:1px solid var(--form-accent);font-weight:650;min-height:48px}
+.premium-contact-copy .dr-communication .guest-request-form .drp-button.drp-secondary{background:transparent;color:var(--form-ink);border-color:var(--form-line)}
+.premium-contact-copy .dr-communication .guest-request-form .drp-button:disabled{background:#494255;color:#e5dfee;border-color:#a29ab4;cursor:not-allowed}
+.premium-contact-copy .dr-communication .guest-request-form p{margin:0;max-width:none}
+.premium-contact-copy .guest-request-form .guest-helper,.premium-contact-copy .guest-request-form .drp-fine{color:var(--form-muted)}
+@media(max-width:420px){.premium-inquiry-form .premium-intake-steps span{padding:7px 10px}}

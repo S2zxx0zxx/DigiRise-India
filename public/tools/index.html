@@ -51,7 +51,7 @@
       </div>
       <div class="cmd-controls-row">
         <div class="cmd-left">
-          <button class="cmd-pill icon-only" title="More options" aria-label="More Options" onclick="alert('Suggest a tool: digiriseindia@gmail.com\nRepo: Private')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+          <button class="cmd-pill icon-only" title="More options" aria-label="More Options" id="suggestTool"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
           
           <select class="cmd-pill cmd-select" id="toolSelect" title="Select Tool">
             <option value="auto" selected>Tool: Auto ▾</option>
@@ -68,9 +68,9 @@
           
           <select class="cmd-pill cmd-select" id="modeSelect" title="Select Mode">
             <option value="standard" selected>Mode: Standard ▾</option>
-            <option value="pro">Pro · 5×</option>
-            <option value="max">Max · 20×</option>
-            <option value="kill">Kill · 100×</option>
+            <option value="pro">More details</option>
+            <option value="max">Extended output</option>
+            <option value="kill">Maximum variants</option>
           </select>
 
           <button class="cmd-pill icon-only" id="rawViewToggle" title="Toggle Raw Results" aria-label="Toggle Raw Results"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></button>
@@ -78,10 +78,10 @@
         
         <div class="cmd-right">
           <select class="cmd-pill cmd-select" id="agentSelect" title="Select Agent">
-            <option value="opus-48" selected>Agent: Claude Opus 4.8 ▾</option>
-            <option value="digirise-easy">DigiRise AI · Easy Task</option>
-            <option value="digirise-pro">DigiRise AI · Pro</option>
-            <option value="satzz-max">Satzzxzxx AI · Max</option>
+            <option value="opus-48" selected>Local tools: detailed ▾</option>
+            <option value="digirise-easy">Local tools · quick</option>
+            <option value="digirise-pro">Local tools · advanced</option>
+            <option value="satzz-max">Local tools · extended</option>
             <option value="manual">Manual</option>
           </select>
           <button class="cmd-submit" id="cmdSubmit" aria-label="Run command">
@@ -180,7 +180,7 @@
 
 <script src="/tools/js/engines/speed.js"></script>
 <script src="/tools/js/engines/budget.js"></script>
-<script src="/tools/js/engines/roi.js"></script>
+<script src="/tools/js/roi-core.js"></script><script src="/tools/js/engines/roi.js"></script>
 <script src="/tools/js/engines/copy.js"></script>
 <script src="/tools/js/engines/meta-tag.js"></script>
 <script src="/tools/js/engines/hashtag.js"></script>
