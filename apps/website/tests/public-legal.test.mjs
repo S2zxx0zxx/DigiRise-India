@@ -42,3 +42,15 @@ test("all homepage/pricing and applicable legacy footer policy links; contextual
  const lead=await readFile("release/leads/index.html","utf8");assert.match(lead,/does not submit data to a server\. <a href="\/privacy\/"/);
  const pricing=await readFile("release/pricing/index.html","utf8");assert.match(pricing,/aria-label="Service and payment policies"/);
 });
+
+test("public terms explicitly apply to the same DigiRise India Android website experience",async()=>{
+ const rendered=renderPublicLegalPack().get("legal/website-terms/index.html");
+ const staged=await readFile("release/legal/website-terms/index.html","utf8");
+ for(const html of [rendered,staged]){
+  assert.match(html,/These terms also apply to the DigiRise India Android app/);
+  assert.match(html,/package tech\.digiriseindia\.app/);
+  assert.match(html,/opens the same public website experience/);
+  assert.match(html,/does not create a customer account, confirm an order or authorize a charge/);
+  assert.match(html,/do not replace existing signed agreements or exclude rights/);
+ }
+});
