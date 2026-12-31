@@ -51,6 +51,25 @@ jobs:
             echo 'Unexpected signing files in unsigned candidate' >&2
             exit 1
           fi
+          # ABH 2.8.0 toggles ManageDataLauncherActivity during every API 25+ launch.
+          # Inspect the actual merged manifest, then require the component in the bundle.
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET, zipfile
+          android = '{http://schemas.android.com/apk/res/android}'
+          component = 'com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity'
+          manifests = list(pathlib.Path('app/build/intermediates/merged_manifests/release').rglob('AndroidManifest.xml'))
+          assert len(manifests) == 1, manifests
+          app = ET.parse(manifests[0]).getroot().find('application')
+          assert app is not None and app.get(android + 'manageSpaceActivity') == component
+          settings = [a for a in app.findall('activity') if a.get(android + 'name') == component]
+          assert len(settings) == 1 and settings[0].get(android + 'exported') == 'false'
+          assert any(m.get(android + 'name') == 'android.support.customtabs.trusted.MANAGE_SPACE_URL'
+                     and m.get(android + 'value') == 'https://www.digiriseindia.tech/'
+                     for m in settings[0].findall('meta-data'))
+          with zipfile.ZipFile('app/build/outputs/bundle/release/app-release.aab') as bundle:
+              assert component.encode() in bundle.read('base/manifest/AndroidManifest.xml')
+          print('ABH launch component verified in merged manifest and bundle')
+          PY
           sha256sum "$bundle"
           wc -c "$bundle"
           echo "Unsigned bundle build and ZIP integrity verified; not upload-ready."
