@@ -6,7 +6,15 @@ export const HELP_URL="https://digiriseindia.tawk.help/";
 export const BOOKING_URL="https://calendly.com/theliquidlounge-co/30min";
 export const SUPPORT_EMAIL="digiriseindia@gmail.com";
 export const PRIVACY_PATH="/privacy/";
-export const PRIVACY_VERSION="DR-PRIVACY-003";
+export const PRIVACY_VERSION="DR-PRIVACY-004";
+export const TALLY_PARTNER_URL="https://tally.so/r/8NGR05";
+export const TALLY_FEEDBACK_URL="https://tally.so/r/Dq5ZlR";
+// Only distinct, opt-in public feedback/partner contexts; no inquiry duplication or prefill.
+export function tallyLinksForPath(path){
+ if(path==="/"||path==="/pricing"||path==="/pricing/")return Object.freeze({kind:"feedback",url:TALLY_FEEDBACK_URL});
+ if(path==="/growth-partner-program"||path==="/growth-partner-program/")return Object.freeze({kind:"partner",url:TALLY_PARTNER_URL});
+ return null;
+}
 export function isCanonicalSupportHost(location){
  return Boolean(location&&location.protocol==="https:"&&location.hostname===PUBLIC_HOST&&(!location.port||location.port==="443"));
 }

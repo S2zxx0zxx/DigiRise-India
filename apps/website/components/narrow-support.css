@@ -35,3 +35,5 @@
 .dr-narrow-booking{display:grid;justify-items:start;gap:6px;max-width:100%;margin:10px 0}.dr-narrow-booking p{margin:0;font-size:12px;line-height:1.45;color:inherit;overflow-wrap:anywhere}.dr-narrow-booking a{white-space:normal}
 
 .dr-public-support .dr-public-legal-footer a{border:0;padding:0;background:transparent;color:inherit;min-height:44px}
+
+.dr-narrow-tally{display:grid;gap:4px;flex-basis:100%;min-width:0;max-width:100%;margin:10px 0}.dr-narrow-tally>a{display:inline-flex;align-items:center;width:fit-content;min-height:44px;font-weight:650;text-decoration:underline;text-underline-offset:3px;color:inherit}.dr-narrow-tally p{font-size:13px;line-height:1.5;margin:0;color:inherit;max-width:65ch;overflow-wrap:anywhere}.dr-narrow-tally p a{color:inherit;text-decoration:underline;text-underline-offset:3px}.dr-narrow-tally a:focus-visible{outline:3px solid #7959df;outline-offset:3px}

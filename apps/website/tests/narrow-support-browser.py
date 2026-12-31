@@ -8,6 +8,8 @@ HOST="https://www.digiriseindia.tech"
 CHAT="https://tawk.to/chat/6b35861fbd2efd431f4cac7a/1kb4h7rle?layout=modern"
 HELP="https://digiriseindia.tawk.help/"
 BOOKING="https://calendly.com/theliquidlounge-co/30min"
+PARTNER="https://tally.so/r/8NGR05"
+FEEDBACK="https://tally.so/r/Dq5ZlR"
 POLICIES={"/legal/":"Legal center","/privacy/":"Privacy notice","/legal/website-terms/":"Website terms","/legal/cookies/":"Cookies & choices","/legal/service-delivery/":"Service terms & delivery","/legal/payments/":"Payments & billing","/legal/refunds/":"Refunds & cancellation","/legal/data-rights/":"Data rights & deletion requests","/legal/accessibility/":"Accessibility & grievances"}
 
 async def main():
@@ -49,6 +51,9 @@ async def main():
                 elif url==BOOKING:
                     requested.append(url)
                     await request_route.fulfill(content_type="text/html",body="<html><body>Synthetic booking fixture</body></html>")
+                elif url in (PARTNER,FEEDBACK):
+                    requested.append(url)
+                    await request_route.fulfill(content_type="text/html",body="<html><body>Synthetic Tally fixture</body></html>")
                 elif parts.netloc=="127.0.0.1:8765":
                     await request_route.continue_()
                 else:
@@ -60,6 +65,7 @@ async def main():
                 await page.goto(LOCAL+surface,wait_until="domcontentloaded")
                 await expect(page.get_by_role("button",name="Open DigiRise Assistant")).to_have_count(0)
                 await expect(page.get_by_role("link",name="Book a complimentary 30-minute consultation")).to_have_count(0)
+                await expect(page.get_by_role("link",name="Share customer feedback on Tally")).to_have_count(0)
                 footer=page.get_by_role("navigation",name="Legal documents")
                 await expect(footer.get_by_role("link")).to_have_count(9)
                 await expect(page.locator("a[href='/privacy/']").first).to_be_visible()
@@ -93,6 +99,16 @@ async def main():
                 await expect(booking_popup.get_by_text("Synthetic booking fixture")).to_be_visible()
                 assert requested[count_booking:]==[BOOKING]
                 await booking_popup.close()
+                feedback=page.get_by_role("link",name="Share customer feedback on Tally")
+                await expect(feedback).to_have_attribute("href",FEEDBACK)
+                await expect(feedback).to_have_attribute("referrerpolicy","no-referrer")
+                before_tally=len(requested)
+                async with ctx.expect_page() as feedback_popup_info:
+                    await feedback.click()
+                feedback_popup=await feedback_popup_info.value
+                await expect(feedback_popup.get_by_text("Synthetic Tally fixture")).to_be_visible()
+                assert requested[before_tally:]==[FEEDBACK]
+                await feedback_popup.close()
                 assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             count=len(requested)
             await page.goto(HOST+"/leads/",wait_until="domcontentloaded")
@@ -116,6 +132,21 @@ async def main():
             await expect(lead_booking.get_by_text("Synthetic booking fixture")).to_be_visible()
             assert requested[before_booking:]==[BOOKING]
             await lead_booking.close()
+            await expect(page.locator("a[href^='https://tally.so/r/']")).to_have_count(0)
+            before_partner=len(requested)
+            await page.goto(LOCAL+"/growth-partner-program/",wait_until="domcontentloaded")
+            await expect(page.get_by_role("link",name="Send a growth partner enquiry on Tally")).to_have_count(0)
+            await page.goto(HOST+"/growth-partner-program/",wait_until="domcontentloaded")
+            partner=page.get_by_role("link",name="Send a growth partner enquiry on Tally")
+            await expect(partner).to_have_attribute("href",PARTNER)
+            await expect(partner).to_have_attribute("referrerpolicy","no-referrer")
+            assert len(requested)==before_partner
+            async with ctx.expect_page() as partner_popup_info:
+                await partner.click()
+            partner_popup=await partner_popup_info.value
+            await expect(partner_popup.get_by_text("Synthetic Tally fixture")).to_be_visible()
+            assert requested[before_partner:]==[PARTNER]
+            await partner_popup.close()
             await page.goto(HOST+"/privacy/",wait_until="domcontentloaded")
             await expect(page.get_by_role("heading",name="Privacy notice")).to_be_visible()
             assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
