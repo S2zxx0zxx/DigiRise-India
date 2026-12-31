@@ -1,0 +1,85 @@
+name: DigiRise Android unsigned candidate
+on:
+  push:
+    branches:
+      - 'feat/digirise-android-twa-001'
+    paths:
+      - 'android/**'
+      - '.github/workflows/digirise-android-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Select preinstalled JDK 17
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x "$JAVA_HOME_17_X64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+      - name: Verify official Gradle wrapper and installed Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
+          grep -Fx 'distributionSha256Sum=ed1a8d686605fd7c23bdf62c7fc7add1c5b23b2bbc3721e661934ef4a4911d7c' gradle/wrapper/gradle-wrapper.properties
+          java -version
+          test -n "${ANDROID_HOME:-}"
+          if [ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" ]; then
+            sdkmanager "platforms;android-36"
+          fi
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+      - name: Build and lint unsigned release only
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon :app:lintRelease :app:bundleRelease
+          bundle=app/build/outputs/bundle/release/app-release.aab
+          test -s "$bundle"
+          unzip -tq "$bundle"
+          if unzip -Z1 "$bundle" | grep -Ei '^META-INF/.*\.(RSA|DSA|EC|SF)$'; then
+            echo 'Unexpected signing files in unsigned candidate' >&2
+            exit 1
+          fi
+          # ABH 2.8.0 toggles ManageDataLauncherActivity during every API 25+ launch.
+          # Inspect the actual merged manifest, then require the component in the bundle.
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET, zipfile
+          android = '{http://schemas.android.com/apk/res/android}'
+          component = 'com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity'
+          manifests = list(pathlib.Path('app/build/intermediates/merged_manifests/release').rglob('AndroidManifest.xml'))
+          assert len(manifests) == 1, manifests
+          app = ET.parse(manifests[0]).getroot().find('application')
+          assert app is not None and app.get(android + 'manageSpaceActivity') == component
+          settings = [a for a in app.findall('activity') if a.get(android + 'name') == component]
+          assert len(settings) == 1 and settings[0].get(android + 'exported') == 'false'
+          assert any(m.get(android + 'name') == 'android.support.customtabs.trusted.MANAGE_SPACE_URL'
+                     and m.get(android + 'value') == 'https://www.digiriseindia.tech/'
+                     for m in settings[0].findall('meta-data'))
+          with zipfile.ZipFile('app/build/outputs/bundle/release/app-release.aab') as bundle:
+              assert component.encode() in bundle.read('base/manifest/AndroidManifest.xml')
+          print('ABH launch component verified in merged manifest and bundle')
+          PY
+          sha256sum "$bundle"
+          wc -c "$bundle"
+          echo "Unsigned bundle build and ZIP integrity verified; not upload-ready."
+      - name: Retain one verified unsigned bundle for authorized transfer
+        if: >-
+          github.event_name == 'push' && github.event.head_commit.message == 'DR-ANDROID-TWA-001: one-time zero-budget unsigned bundle transfer'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DigiRise-Android-UNSIGNED-TRANSFER
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error

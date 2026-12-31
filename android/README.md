@@ -1,0 +1,9 @@
+# DigiRise India Android TWA source candidate
+
+Owner approved package tech.digiriseindia.app, app label DigiRise India and https://www.digiriseindia.tech. Candidate not Play-accepted. Public website is the sole TWA origin; no separate portal app, native analytics/advertising SDK, new payment implementation, or fabricated site association. Existing website owns tools, quote UX and verified chat.
+
+Toolchain: JDK17+; Android SDK36; AGP8.13.0, Gradle8.14.3, Android Browser Helper 2.8.0 (Google Maven release metadata verified). Wrapper JAR SHA-256 7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172 and complete distribution SHA-256 ed1a8d686605fd7c23bdf62c7fc7add1c5b23b2bbc3721e661934ef4a4911d7c match https://gradle.org/release-checksums/. Debug builds deliberately prevented to avoid key generation; release bundle is unsigned. No private key in source or CI. Version code 1 applies to first release only.
+
+To verify an unsigned release candidate, run `./gradlew :app:lintRelease :app:bundleRelease` using Android SDK36 and JDK17+ with adequate resources. Standard public GitHub-hosted runner verifies this command, ZIP integrity and absent signing block, without storing build artifacts. Do not upload unsigned bundles. No Digital Asset Links JSON has been created or deployed. Link confirmed package to actual Play signing SHA-256, not an invented fingerprint. Android App Links and TWA verification are separate acceptance steps. Enable HTTPS app-link filter only after scope and domain association are verified.
+
+Acceptance: physical Android install, back, launch, offline, tool/calculator, accessible form/links, Tawk, external browser and truthful errors; actual DAL proof, signed AAB inspection, Play policy/privacy/Data Safety and developer verification. Do not enable self-service digital payment until payment policy reviewed. New personal accounts may require 12 testers for 14 continuous days. No Play upload or app creation was performed.

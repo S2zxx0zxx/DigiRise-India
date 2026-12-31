@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application android:allowBackup="false" android:usesCleartextTraffic="false"
+      android:icon="@mipmap/ic_launcher" android:label="@string/app_name"
+      android:supportsRtl="true" android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+    <meta-data android:name="asset_statements" android:resource="@string/asset_statements"/>
+    <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+        android:exported="true">
+      <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL"
+          android:value="https://www.digiriseindia.tech/?source=pwa"/>
+      <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/digirise_black"/>
+      <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR_DARK" android:resource="@color/digirise_black"/>
+      <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/digirise_black"/>
+      <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR_DARK" android:resource="@color/digirise_black"/>
+      <meta-data android:name="android.support.customtabs.trusted.SCREEN_ORIENTATION" android:value="portrait"/>
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <!-- Verified App Links deliberately deferred until owner confirms package and Play signing SHA-256. -->
+    </activity>
+    <!-- ABH 2.8.0 toggles this component on every launch on API 25+. -->
+    <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity" android:exported="false">
+      <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="https://www.digiriseindia.tech/"/>
+    </activity>
+    <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" android:exported="false"/>
+  </application>
+</manifest>
