@@ -36,3 +36,35 @@ test("Cloudflare preview indexing guard is preview-only and preserves scoped hea
  assert.throws(()=>previewIndexingHeaders(h,{CF_PAGES:"1"}),/branch missing/);
  assert.equal(previewIndexingHeaders(p,{CF_PAGES:"1",CF_PAGES_BRANCH:"feat/example"}),p);
 });
+
+import {readFileSync,readdirSync} from "node:fs";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
+function publicHtml(dir){
+ const paths=[];
+ for(const entry of readdirSync(dir,{withFileTypes:true})){
+  const path=join(dir,entry.name);
+  if(entry.isDirectory()) paths.push(...publicHtml(path));
+  else if(entry.isFile()&&entry.name.endsWith(".html")) paths.push(path);
+ }
+ return paths;
+}
+test("legacy public routes never claim a named payment gateway before merchant verification",()=>{
+ const root=fileURLToPath(new URL("../../../public/",import.meta.url));
+ const pages=publicHtml(root);
+ let reviewed=0;
+ for(const page of pages){
+  const html=readFileSync(page,"utf8");
+  assert.doesNotMatch(html,/"paymentAccepted"\s*:\s*"[^"]*(?:Razorpay|PayU)\b/i,page);
+  assert.doesNotMatch(html,/(?:UPI, bank transfer, aur Razorpay se payment accept|UPI, bank transfer aur Razorpay accepted)/i,page);
+  if(html.includes("Payment schedule aur available payment methods written proposal mein confirm hote hain.")){
+   reviewed++;
+   const scripts=[...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+   assert.ok(scripts.length,page);
+   for(const script of scripts) assert.doesNotThrow(()=>JSON.parse(script[1]),page);
+  }
+ }
+ assert.equal(reviewed,20,"legacy commercial FAQ inventory");
+ const educational=readFileSync(join(root,"blog/whatsapp-se-online-business-kaise-shuru-karein-2026.html"),"utf8");
+ assert.match(educational,/Razorpay Payment Link/,"third-party editorial example remains intact");
+});
