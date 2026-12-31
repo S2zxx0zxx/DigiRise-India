@@ -1,6 +1,7 @@
 // Server-only provider adapters. No remote operation unless a destination-specific gate,
 // verified deployment settings and explicit quota budget have all been supplied.
 import {keyedHash} from './store.mjs';
+import {NOTICE_VERSION} from './contract.mjs';
 const encoder=new TextEncoder();
 const HUB='https://api.hubapi.com';
 const BREVO='https://api.brevo.com/v3/smtp/email';
@@ -45,20 +46,60 @@ function idOf(row){return typeof row?.id==='string'&&providerIdRx.test(row.id)&&
 function hasContact(row,id){return Array.isArray(row?.associations?.contacts?.results)&&row.associations.contacts.results.some(x=>x?.id===id)}
 // Existing contacts/deals are intentionally not overwritten. HubSpot keeps the sales stage
 // authoritative. The verified unique deal property supplies conflict-safe creation on retries.
-export function hubspotAdapter(config,{fetcher=fetch}={}){
+const hubspotProperty='dr_lead_reference';
+const cleanLabel=value=>typeof value==='string'&&value.length>=1&&value.length<=100&&value.trim()===value&&!/[\u0000-\u001f\u007f]/u.test(value);
+function canonicalTime(value){const time=typeof value==='string'?Date.parse(value):NaN;return Number.isFinite(time)&&new Date(time).toISOString()===value?time:null}
+function validStage(row,config){
+  if(!row||row.id!==config.pipeline||row.archived!==false||!Array.isArray(row.stages))return false;
+  const stage=row.stages.filter(s=>s?.id===config.stage);
+  if(stage.length!==1||stage[0].label!==config.stageLabel||stage[0].archived!==false)return false;
+  const meta=stage[0].metadata,prob=meta?.probability;
+  return typeof prob==='string'&&/^0\.\d+$/.test(prob)&&Number(prob)>0&&Number(prob)<1&&(meta.isClosed===undefined||meta.isClosed==='false'||meta.isClosed===false);
+}
+function validHubspotJob(job){
+  return goodJob(job)&&job.jobId===job.reference.slice(3)+':1:hubspot'&&job.status==='new'&&job.data.noticeVersion===NOTICE_VERSION&&typeof job.data.marketingConsent==='boolean'&&canonicalTime(job.createdAt)!==null;
+}
+// Read the current accepted receipt, lease and immutable notice before each outbound call.
+// Any privacy review for this contact conservatively holds future CRM work for manual
+// reconciliation. An external call already in flight cannot be recalled atomically.
+export async function hubspotPermit(db,job,eligibleFrom,now){
+  if(!validHubspotJob(job)||typeof job.leaseToken!=='string'||!job.leaseToken||canonicalTime(eligibleFrom)===null||job.createdAt<eligibleFrom||canonicalTime(job.createdAt)>now)return false;
+  const row=await db.prepare(`SELECT 1 AS admitted FROM integration_outbox o JOIN leads l ON l.id=o.lead_id JOIN lead_consent c ON c.lead_id=l.id JOIN contacts k ON k.id=l.contact_id
+    WHERE o.id=? AND o.destination='hubspot' AND o.status='leased' AND o.lease_token=? AND o.lease_expires_at>? AND o.entity_version=1 AND l.version=1 AND l.status='new'
+    AND l.public_reference=? AND l.contact_id=? AND l.payload_json=? AND l.created_at=? AND c.notice_version=? AND c.marketing=? AND c.accepted_at=l.created_at AND k.email=?
+    AND NOT EXISTS(SELECT 1 FROM privacy_requests p WHERE p.contact_id=l.contact_id)`).bind(job.jobId,job.leaseToken,now,job.reference,job.contactId,JSON.stringify(job.data),job.createdAt,NOTICE_VERSION,Number(job.data.marketingConsent),job.data.email.toLowerCase()).first();
+  return row?.admitted===1;
+}
+export function hubspotAdapter(config,{fetcher=fetch,permit}={}){
   const prop=config.leadProperty;
   const headers={Authorization:'Bearer '+config.token};
-  const call=(path,options={})=>request(fetcher,HUB+path,{headers,...options});
   return async job=>{
-    if(!goodJob(job)||job.jobId!==job.reference.slice(3)+':1:hubspot'||typeof prop!=='string'||!/^dr_[a-z0-9_]{3,60}$/.test(prop))return failed('permanent');
+    if(!validHubspotJob(job)||prop!==hubspotProperty||!configuredID(config.pipeline)||!configuredID(config.stage)||!cleanLabel(config.stageLabel)||typeof permit!=='function')return failed('permanent');
+    const call=async(path,options={})=>await permit(job)?request(fetcher,HUB+path,{headers,...options}):{status:0,code:'manual_review'};
     // Enforce the actual provider unique-property schema before allowing any creation.
-    let schema=await call('/crm/v3/properties/deals/'+encodeURIComponent(prop));
+    const schema=await call('/crm/v3/properties/deals/'+encodeURIComponent(prop));
     if(schema.status!==200)return httpError(schema);
-    if(schema.value?.name!==prop||schema.value?.hasUniqueValue!==true||schema.value?.type!=='string'||schema.value?.archived===true)return failed('permanent');
+    if(schema.value?.name!==prop||schema.value?.hasUniqueValue!==true||schema.value?.type!=='string'||schema.value?.fieldType!=='text'||schema.value?.archived!==false)return failed('permanent');
     const email=job.data.email.toLowerCase();
+    const dealPath='/crm/v3/objects/deals/'+encodeURIComponent(job.reference)+'?'+new URLSearchParams({idProperty:prop,properties:prop,associations:'contacts'}).toString();
+    let deal=await call(dealPath);
+    const newDeal=deal.status===404;
+    if(!newDeal){
+      if(deal.status!==200)return httpError(deal);
+      if(!idOf(deal.value)||deal.value.properties?.[prop]!==job.reference)return failed('manual_review');
+    }else{
+      // A configured stage ID alone is not evidence that it remains an approved open
+      // inquiry stage. Re-read the exact pipeline and owner-approved label before any POST.
+      const pipeline=await call('/crm/v3/pipelines/deals/'+encodeURIComponent(config.pipeline));
+      if(pipeline.status!==200)return httpError(pipeline);
+      if(!validStage(pipeline.value,config))return failed('manual_review');
+    }
     const contactPath='/crm/v3/objects/contacts/'+encodeURIComponent(email)+'?idProperty=email&properties=email';
     let contact=await call(contactPath);
     if(contact.status===404){
+      // A pre-existing unique deal with a missing/conflicting contact is not permission
+      // to create another contact or associate it. Hold the discrepancy for review.
+      if(!newDeal)return failed('manual_review');
       // No arbitrary update, no marketing enrollment, no free-text inquiry forwarded.
       const [firstname,...rest]=String(job.data.name||'').split(/\s+/).filter(Boolean);
       const created=await call('/crm/v3/objects/contacts',{method:'POST',body:{properties:{email,...(firstname?{firstname}:{}),...(rest.length?{lastname:rest.join(' ')}:{}),...(job.data.phone?{phone:job.data.phone}:{})}}});
@@ -69,17 +110,15 @@ export function hubspotAdapter(config,{fetcher=fetch}={}){
     if(contact.status!==200)return httpError(contact);
     const contactProviderId=idOf(contact.value);
     if(!contactProviderId||contact.value.properties?.email?.toLowerCase()!==email)return failed('manual_review');
-    const dealPath='/crm/v3/objects/deals/'+encodeURIComponent(job.reference)+'?'+new URLSearchParams({idProperty:prop,properties:prop,associations:'contacts'}).toString();
-    let deal=await call(dealPath);
-    if(deal.status===404){
+    if(newDeal){
       const created=await call('/crm/v3/objects/deals',{method:'POST',body:{properties:{dealname:'DigiRise inquiry '+job.reference,pipeline:config.pipeline,dealstage:config.stage,[prop]:job.reference},associations:[{to:{id:contactProviderId},types:[{associationCategory:'HUBSPOT_DEFINED',associationTypeId:3}]}]}});
       if(created.status!==201&&created.status!==409)return httpError(created);
-      deal=await call(dealPath); // no duplicate charge/stage mutation; verify actual association
+      deal=await call(dealPath); // verify authoritative reference and association
       if(deal.status===404)return failed('unavailable');
     }
     if(deal.status!==200)return httpError(deal);
     const dealId=idOf(deal.value);
-    if(!dealId||deal.value.properties?.[prop]!==job.reference||!hasContact(deal.value,contactProviderId))return failed('manual_review');
+    if(!dealId||deal.value.properties?.[prop]!==job.reference||!hasContact(deal.value,contactProviderId)||!await permit(job))return failed('manual_review');
     return {ok:true,reference:'hubspot:deal:'+dealId};
   };
 }
@@ -179,7 +218,12 @@ export function createProviderAdapters(env,{fetcher=fetch,clock=Date.now}={}){
   const adapters={};if(env.OUTBOX_ENABLED!=='true'||!env.DB)return adapters;
   const guard=(provider,cap,adapter)=>async job=>{const blocked=await reserveDaily(env.DB,provider,cap,clock());return blocked||adapter(job)};
   const hubCap=boundedInteger(env.HUBSPOT_DAILY_JOBS,200);
-  if(env.HUBSPOT_ENABLED==='true'&&hubCap&&token(env.HUBSPOT_ACCESS_TOKEN)&&/^dr_[a-z0-9_]{3,60}$/.test(env.HUBSPOT_LEAD_PROPERTY||'')&&configuredID(env.HUBSPOT_PIPELINE_ID)&&configuredID(env.HUBSPOT_NEW_STAGE_ID))adapters.hubspot=guard('hubspot',hubCap,hubspotAdapter({token:env.HUBSPOT_ACCESS_TOKEN,leadProperty:env.HUBSPOT_LEAD_PROPERTY,pipeline:env.HUBSPOT_PIPELINE_ID,stage:env.HUBSPOT_NEW_STAGE_ID},{fetcher}));
+  const hubSince=canonicalTime(env.HUBSPOT_ELIGIBLE_FROM);
+  if(env.HUBSPOT_ENABLED==='true'&&env.HUBSPOT_NOTICE_VERIFIED==='true'&&hubSince!==null&&hubSince<=clock()&&hubCap&&token(env.HUBSPOT_ACCESS_TOKEN)&&env.HUBSPOT_LEAD_PROPERTY===hubspotProperty&&configuredID(env.HUBSPOT_PIPELINE_ID)&&configuredID(env.HUBSPOT_NEW_STAGE_ID)&&cleanLabel(env.HUBSPOT_NEW_STAGE_LABEL)){
+    const permit=job=>hubspotPermit(env.DB,job,env.HUBSPOT_ELIGIBLE_FROM,clock());
+    const send=guard('hubspot',hubCap,hubspotAdapter({token:env.HUBSPOT_ACCESS_TOKEN,leadProperty:env.HUBSPOT_LEAD_PROPERTY,pipeline:env.HUBSPOT_PIPELINE_ID,stage:env.HUBSPOT_NEW_STAGE_ID,stageLabel:env.HUBSPOT_NEW_STAGE_LABEL},{fetcher,permit}));
+    adapters.hubspot=async job=>await permit(job)?send(job):failed('manual_review');
+  }
   const sheetCap=boundedInteger(env.SHEETS_DAILY_JOBS,200);
   if(env.SHEETS_ENABLED==='true'&&sheetCap&&validScriptURL(env.SHEETS_PROJECTION_URL)&&typeof env.SHEETS_PROJECTION_SECRET==='string'&&env.SHEETS_PROJECTION_SECRET.length>=32)adapters.sheets=guard('sheets',sheetCap,sheetsAdapter({endpoint:env.SHEETS_PROJECTION_URL,secret:env.SHEETS_PROJECTION_SECRET},{fetcher,clock}));
   const portalCap=boundedInteger(env.DR_PORTAL_DAILY_JOBS,200);

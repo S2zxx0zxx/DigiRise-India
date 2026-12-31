@@ -5,6 +5,8 @@ import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 import {build} from 'esbuild';
 import {createHmac} from 'node:crypto';
 import {planFollowups} from '../src/followup.mjs';
+import {createProviderAdapters} from '../src/providers.mjs';
+import {sweepOutbox} from '../src/outbox.mjs';
 
 test('actual workerd D1 binding accepts an atomic lead, deduplicates retries and protects rejected records',async(t)=>{
   const {outputFiles}=await build({entryPoints:['src/index.mjs'],bundle:true,platform:'browser',format:'esm',write:false});
@@ -98,6 +100,30 @@ test('actual workerd D1 binding accepts an atomic lead, deduplicates retries and
   assert.deepEqual((await db.prepare('SELECT * FROM leads ORDER BY id').all()).results,prior);
   assert.ok(!JSON.stringify(reviewStatus).includes('opted@example.invalid'));
 
+  // The actual workerd D1 binding is used for the HubSpot admission/lease, with
+  // every CRM HTTP operation intercepted locally (no account, token or customer data).
+  const eligibleFrom=new Date().toISOString(),hubEmail='hubspot-runtime@example.invalid';
+  const hubLead=await submit({...base,email:hubEmail,turnstileToken:'hubspot-fresh-synthetic'},crypto.randomUUID());
+  assert.equal(hubLead.status,201);const hubReference=(await hubLead.json()).reference;
+  let contactCreated=false,dealCreated=false;const crmCalls=[];
+  const miss=()=>Response.json({message:'synthetic absent'},{status:404});
+  const hubEnv={DB:db,OUTBOX_ENABLED:'true',HUBSPOT_ENABLED:'true',HUBSPOT_NOTICE_VERIFIED:'true',HUBSPOT_ELIGIBLE_FROM:eligibleFrom,HUBSPOT_DAILY_JOBS:'2',HUBSPOT_ACCESS_TOKEN:'synthetic-runtime-key-only',HUBSPOT_PIPELINE_ID:'synthetic-pipeline',HUBSPOT_NEW_STAGE_ID:'synthetic-new',HUBSPOT_NEW_STAGE_LABEL:'New Website Inquiry',HUBSPOT_LEAD_PROPERTY:'dr_lead_reference'};
+  const adapters=createProviderAdapters(hubEnv,{fetcher:async(url,init)=>{
+    const u=new URL(url),path=u.pathname;assert.equal(u.origin,'https://api.hubapi.com');crmCalls.push({path,method:init.method});
+    if(path.includes('/properties/'))return Response.json({name:'dr_lead_reference',fieldType:'text',type:'string',hasUniqueValue:true,archived:false});
+    if(path.includes('/pipelines/'))return Response.json({id:'synthetic-pipeline',archived:false,stages:[{id:'synthetic-new',label:'New Website Inquiry',archived:false,metadata:{probability:'0.2',isClosed:'false'}}]});
+    if(init.method==='POST'&&path.endsWith('/contacts')){const b=JSON.parse(init.body).properties;assert.equal(b.email,hubEmail);assert.ok(!Object.hasOwn(b,'marketingConsent'));contactCreated=true;return Response.json({id:'42'},{status:201})}
+    if(init.method==='POST'&&path.endsWith('/deals')){const b=JSON.parse(init.body);assert.equal(b.properties.dr_lead_reference,hubReference);assert.equal(b.associations[0].to.id,'42');dealCreated=true;return Response.json({id:'91'},{status:201})}
+    if(path.includes('/contacts/')){assert.equal(decodeURIComponent(path.split('/').at(-1)),hubEmail);return contactCreated?Response.json({id:'42',archived:false,properties:{email:hubEmail}}):miss()}
+    if(path.includes('/deals/')){assert.equal(decodeURIComponent(path.split('/').at(-1)),hubReference);return dealCreated?Response.json({id:'91',archived:false,properties:{dr_lead_reference:hubReference},associations:{contacts:{results:[{id:'42'}]}}}):miss()}
+    throw Error('unexpected synthetic CRM request');
+  }});
+  // Older queued rows (including privacy reviews) remain historical, not sent.
+  for(let i=0;i<6;i++)await sweepOutbox(db,adapters,Date.now()+1000);
+  const hubResult=await db.prepare("SELECT status,provider_reference FROM integration_outbox WHERE destination='hubspot' AND lead_id=?").bind(hubReference.slice(3)).first();
+  assert.deepEqual(hubResult,{status:'done',provider_reference:'hubspot:deal:91'});assert.equal(crmCalls.filter(x=>x.method==='POST').length,2);
+  assert.equal(await db.prepare("SELECT COUNT(*) n FROM integration_outbox WHERE destination='hubspot' AND status='dead' AND last_outcome='manual_review'").first('n'),4);
+  assert.equal(await sweepOutbox(db,adapters,Date.now()+1000),0);
   assert.equal((await mf.dispatchFetch('https://api.digiriseindia.tech/api/v1/health')).status,200);
 
 });

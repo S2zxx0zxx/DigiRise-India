@@ -9,6 +9,9 @@ preview_urls = false
 INTAKE_ENABLED = "false"
 OUTBOX_ENABLED = "false"
 HUBSPOT_ENABLED = "false"
+HUBSPOT_NOTICE_VERIFIED = "false"
+# Required before enabling: exact approved UTC cutoff, unique property, pipeline/stage
+# IDs and stage label, daily job cap, and separately bound HUBSPOT_ACCESS_TOKEN secret.
 SHEETS_ENABLED = "false"
 BREVO_ENABLED = "false"
 BREVO_FOUNDER_ALERT_ENABLED = "false"
