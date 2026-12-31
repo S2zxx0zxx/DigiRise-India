@@ -27,6 +27,7 @@ export function init(){
   if(!consent.checked||loading||widgetId!==null)return;
   loading=true;verify.disabled=true;
   const render=()=>{try{
+    if(!consent.checked)return;
     widgetId=window.turnstile.render(widget,{sitekey:KEY,action:'lead_intake',callback:v=>{token=v;show('Verification ready. Select Send secure inquiry.');},'expired-callback':()=>{token='';show('Verification expired. Complete the security check again.');},'error-callback':()=>{token='';show('Security verification unavailable. Retry or use the separate email option.','error');}});
   }catch{widgetId=null;show('Security verification unavailable. Use the email option.','error');}finally{loading=false;verify.disabled=widgetId!==null;}};
   if(window.turnstile?.render){render();return;}
@@ -48,7 +49,7 @@ export function init(){
     const result=await response.json().catch(()=>null);
     if((response.status===200||response.status===201)&&receiptValid(result)){
       show('Inquiry accepted. Reference: '+result.reference+'. Our team will review it.','success');
-      form.reset();lastPayload='';requestKey='';
+      if(JSON.stringify({...readPayload(new FormData(form),''),turnstileToken:''})===fingerprint)form.reset();lastPayload='';requestKey='';
     }else if(response.status===409){show('The inquiry may already have changed. Keep your details and contact us if uncertain.','error');}
     else if(response.status===429){show('Too many requests. Please wait and try again. Your details remain in the form.','error');}
     else show('Your inquiry has not been confirmed. Please retry; your details are retained.','error');
