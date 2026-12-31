@@ -4,7 +4,7 @@ android {
   compileSdk 36
   defaultConfig {
     applicationId 'tech.digiriseindia.app' // Owner-approved Android package, 2027-01-01.
-    minSdk 23
+    minSdk 24 // Android Browser Helper 2.8.0 requires API 24.
     targetSdk 36
     versionCode 1 // First-release version code; Play account presently has no apps.
     versionName '1.0.0'
