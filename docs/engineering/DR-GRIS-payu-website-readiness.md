@@ -40,3 +40,5 @@ For the remaining controlled handoff after PayU's review:
 4. Finalize the pending legal, privacy, cancellation/refund and delivery policy decisions above. Approve the actual release, confirm real-provider access, publish only after the independent test and activation gates pass.
 
 This source pre-stage does not imply automatic activation, a provider approval, or an ability to collect online payment now.
+
+The unpublished [customer policy owner-review pack](DR-GRIS-payu-policy-owner-review.md) consolidates the exact remaining legal/contact, commercial/refund, privacy and delivery decisions. The temporary website-stage guard rejects planned policy paths and draft markers; it cannot be bypassed by a build-time activation flag. No policy route is generated until completed content is explicitly verified and approved.
