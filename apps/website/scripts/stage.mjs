@@ -57,7 +57,7 @@ await reconcilePublicIntegrity(target);
 const measurementPages=await stageLegacyMeasurement(target);
 const helpCenter=helpCenterConfig(process.env.NEXT_PUBLIC_DR_KB_VERIFIED,process.env.NEXT_PUBLIC_DR_KB_URL);
 if(process.env.NEXT_PUBLIC_DR_KB_VERIFIED==="1"&&!helpCenter)throw Error("Invalid verified support help center");
-const supportPages=await stageSupport(target,helpCenter,communication.tawk);
+const supportPages=await stageSupport(target,helpCenter,communication.tawk,communication.calendly);
 console.log("Public legacy support staged on",supportPages.length,"eligible HTML files");
 const headersPath=resolve(target,"_headers");
 const currentHeaders=await readFile(headersPath,"utf8");

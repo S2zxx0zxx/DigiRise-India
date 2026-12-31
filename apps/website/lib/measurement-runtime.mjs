@@ -82,7 +82,8 @@ function captureEvents(context){
     const a=e.target instanceof Element?e.target.closest("a[href]"):null;
     if(!(a instanceof HTMLAnchorElement))return;
     const href=a.getAttribute("href")||"";
-    if(href.startsWith("mailto:"))track("dr_email_click",{page});
+    if(page==="lead"&&a.hasAttribute("data-dr-consultation-intent"))track("dr_consultation_intent",{page});
+    else if(href.startsWith("mailto:"))track("dr_email_click",{page});
     else if(href.startsWith("tel:"))track("dr_phone_click",{page});
     else if(/^https:\/\/(wa\.me|api\.whatsapp\.com)(\/|$)/i.test(href))track("dr_whatsapp_click",{page});
     else if(href==="#contact"||href==="/#contact")track("dr_contact_click",{page});

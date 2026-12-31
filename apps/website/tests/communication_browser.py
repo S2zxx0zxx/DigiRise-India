@@ -29,7 +29,11 @@ async def main():
                 await route.fulfill(body="<html><body>Synthetic help center</body></html>",content_type="text/html")
             await context.route("https://synthetic-help.tawk.help/**",mock_kb)
             await context.route("https://wa.me/**",lambda route:route.abort())
-            await context.route("https://calendly.com/**",lambda route:route.abort())
+            async def mock_booking(route):
+                assert route.request.url==BOOKING
+                requested.append(route.request.url)
+                await route.fulfill(body="<html><body>Synthetic booking availability fixture</body></html>",content_type="text/html")
+            await context.route("https://calendly.com/**",mock_booking)
             page=await context.new_page()
             for surface in ["/","/pricing/"]:
                 await page.goto(ROOT+surface,wait_until="domcontentloaded")
@@ -77,7 +81,17 @@ async def main():
                 await expect(support.locator("iframe")).to_have_count(0)
                 await expect(page.get_by_role("link",name="Open DigiRise live chat")).to_have_attribute("href",CHAT)
                 assert len(requested)==count
+                if surface=="/leads/":
+                    await expect(support.get_by_role("link",name="Check consultation availability")).to_have_attribute("href",BOOKING)
+                else:
+                    await expect(support.get_by_role("link",name="Check consultation availability")).to_have_count(0)
                 assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            async with context.expect_page() as booking_info:
+                await support.get_by_role("link",name="Check consultation availability").click()
+            booking_popup=await booking_info.value
+            await expect(booking_popup.get_by_text("Synthetic booking availability fixture")).to_be_visible()
+            assert requested[-1]==BOOKING
+            await booking_popup.close()
             async with context.expect_page() as popup_info:
                 await support.get_by_role("link",name="Help center").click()
             popup=await popup_info.value

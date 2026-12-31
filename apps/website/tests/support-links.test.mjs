@@ -21,3 +21,18 @@ test("legacy support only adds voluntary links on classified public pages, never
   for(const path of ["index.html","pricing/index.html","offline.html","share.html","admin/index.html"])assert.doesNotMatch(await readFile(resolve(root,path),"utf8"),/dr-public-support/);
  }finally{await rm(root,{recursive:true,force:true});}
 });
+test("verified consultation CTA is additive on legacy lead route only, no embedded vendor or private URLs",async()=>{
+ const root=await mkdtemp(resolve(tmpdir(),"dr-consultation-"));
+ try{
+  const paths=["index.html","pricing/index.html","blog/index.html","leads/index.html","tools/index.html","share.html","admin/index.html"];
+  for(const path of paths){const f=resolve(root,path);await mkdir(resolve(f,".."),{recursive:true});await writeFile(f,"<html><head></head><body>original</body></html>");}
+  const booking="https://calendly.com/synthetic-owner/discovery";
+  await assert.rejects(stageSupport(root,null,null,booking+"?email=private"),/Unverified support URL/);
+  assert.deepEqual(await stageSupport(root,null,null),[]);
+  assert.deepEqual(await stageSupport(root,null,null,booking),["/leads/index.html"]);
+  const lead=await readFile(resolve(root,"leads/index.html"),"utf8");
+  assert.match(lead,/data-dr-consultation-intent href="https:\/\/calendly\.com\/synthetic-owner\/discovery" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"/);
+  assert.match(lead,/Checking availability does not book a meeting/);assert.match(lead,/Email support/);assert.doesNotMatch(lead,/<script|<iframe|preconnect/);
+  for(const path of paths.filter(x=>x!=="leads/index.html"))assert.doesNotMatch(await readFile(resolve(root,path),"utf8"),/data-dr-consultation-intent|dr-public-support/);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
