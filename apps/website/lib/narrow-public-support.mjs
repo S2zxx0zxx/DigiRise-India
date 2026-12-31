@@ -6,7 +6,7 @@ export const HELP_URL="https://digiriseindia.tawk.help/";
 export const BOOKING_URL="https://calendly.com/theliquidlounge-co/30min";
 export const SUPPORT_EMAIL="digiriseindia@gmail.com";
 export const PRIVACY_PATH="/privacy/";
-export const PRIVACY_VERSION="DR-PRIVACY-004";
+export const PRIVACY_VERSION="DR-PRIVACY-005";
 export const TALLY_PARTNER_URL="https://tally.so/r/8NGR05";
 export const TALLY_FEEDBACK_URL="https://tally.so/r/Dq5ZlR";
 // Only distinct, opt-in public feedback/partner contexts; no inquiry duplication or prefill.
