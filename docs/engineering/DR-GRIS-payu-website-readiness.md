@@ -27,3 +27,16 @@ The [PayU merchant-account activation guide](https://docs.payu.in/docs/complete-
 | Merchant approval and test acceptance | Domain approval remains pending at PayU; independently verify approval, isolated test keys via protected entry, a reachable test-only callback, signed response and independent Verify Payment reconciliation. No live payment acceptance until separately authorized and verified. |
 
 The separate portal implementation remains responsible for trusted quotes, server-side request hashing and amount validation, authoritative verified payment evidence, refund handling, idempotency and cross-merchant/project separation. No payment form, key/salt, real payment or provider branding was added to the public website in this batch.
+
+## Public commercial funnel prepared (candidate)
+
+The existing pricing page now discloses the four steps from inquiry through written scope, separately confirmed invoice/payment instructions, and verified payment/delivery. Accepted commercial inquiries on the homepage, plan and custom-service quote forms retain the authoritative request reference and offer a user-initiated follow-up **email draft** to the existing published support email. The draft contains only the accepted-shaped request reference and next-step request, no submitted customer fields or amount. It is opened only by the user’s explicit button click; the reference is not inserted into an anchor URL in the DOM or into analytics events. Unaccepted/error/default fallback states do not expose that follow-up. This reference is not authentication, a payable quote, an invoice, or payment proof. No public checkout form, live redirect, new endpoint, PayU script, provider logo, or public activation flag was added.
+
+For the remaining controlled handoff after PayU's review:
+
+1. Record the actual approved DigiRise account/domain and secure, segregated test/live credentials in the server-side environment, never in website build variables.
+2. Confirm the existing authoritative portal quote/invoice/payment-grant configuration, approved exact callback origin, and separate staging Firebase/RTDB and credentials. Verify eligibility, trusted pricing, signed callback, Verify Payment, duplicates/refunds, retry/cancellation and settlement before live admission.
+3. Keep public requests proposal-first. Only an authorized, accepted immutable quote may yield a payment instruction through the verified portal path. Use a real, authorized customer/guest flow; do not reinterpret request references as payment grants or expose transaction fields in analytics. No public payment action while the portal/provider is unverified.
+4. Finalize the pending legal, privacy, cancellation/refund and delivery policy decisions above. Approve the actual release, confirm real-provider access, publish only after the independent test and activation gates pass.
+
+This source pre-stage does not imply automatic activation, a provider approval, or an ability to collect online payment now.

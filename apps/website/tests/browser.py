@@ -79,6 +79,9 @@ async def main():
             await page.screenshot(path=str(DIR/f"digirise-{width}.png"),full_page=True,animations="disabled")
             reports.append({"width":width,"anchors":len(set(anchors)),"local_links":len(set(local)),"errors":errors,"failures":failures})
             await page.goto(ROOT+"/pricing/",wait_until="networkidle")
+            assert await page.locator("#payment-journey ol > li").count()==4
+            assert "No payment is collected on this page" in await page.locator("#payment-journey").inner_text()
+            assert await page.locator("#payment-journey form,#payment-journey button,#payment-journey a[href^=https]").count()==0
             assert await page.locator(".drp-grid .drp-plan").count()==4
             assert await page.locator(".drp-grid .drp-odyssey-header").count()==4
             assert await page.locator(".drp-grid .drp-odyssey-header").evaluate_all("(nodes)=>new Set(nodes.map(n=>getComputedStyle(n).backgroundImage)).size===4")

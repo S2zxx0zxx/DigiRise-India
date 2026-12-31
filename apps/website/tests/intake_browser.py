@@ -49,6 +49,7 @@ async def main(configured):
             await form.locator('[name="name"]').fill("Synthetic Test")
             await form.locator('[name="email"]').fill("test@example.invalid")
             await form.locator('[name="message"]').fill("Synthetic requirements")
+            assert await form.get_by_role("button",name="Prepare a follow-up email").count()==0
             if configured:
                 await form.get_by_text("Synthetic challenge").wait_for()
                 await form.get_by_role("button",name="Send project enquiry").click()
@@ -60,13 +61,22 @@ async def main(configured):
                 assert len(calls)==2 and calls[0][0]==calls[1][0]
                 assert calls[1][1]["marketingConsent"] is False
                 assert await form.get_by_role("button",name="Send project enquiry").is_disabled()
+                assert "not a confirmed order or payment" in await form.get_by_role("status").inner_text()
+                assert await form.get_by_role("button",name="Prepare a follow-up email").is_visible()
+                assert await form.locator('a[href*="'+REFERENCE+'"]').count()==0
             else:
                 await form.get_by_role("button",name="Prepare project email").click()
                 assert "has not been submitted" in await form.get_by_role("status").inner_text()
                 assert (await form.get_by_role("link",name="Open email draft").get_attribute("href")).startswith("mailto:")
                 assert not calls
+                assert await form.get_by_role("button",name="Prepare a follow-up email").count()==0
             assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             await page.goto(ROOT+"/pricing/",wait_until="domcontentloaded")
+            journey=page.locator("#payment-journey")
+            assert await journey.locator("ol > li").count()==4
+            assert "No payment is collected on this page" in await journey.inner_text()
+            assert await journey.locator("form,button,a[href^=https]").count()==0
+            assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             await page.locator("#service-search").fill("Website AI Chatbot")
             await page.get_by_role("button",name="Add to cart: Website AI Chatbot",exact=True).click()
             await page.get_by_role("button",name="View cart 1",exact=True).click()
@@ -83,6 +93,9 @@ async def main(configured):
                 assert calls[-1][1]["kind"]=="cart"
                 assert len(calls[-1][1]["serviceIds"])==1
                 assert "amount" not in calls[-1][1]
+                assert "not a confirmed order or payment" in await guest.get_by_role("status").inner_text()
+                assert await guest.get_by_role("button",name="Prepare a follow-up email").is_visible()
+                assert await guest.locator('a[href*="'+REFERENCE+'"]').count()==0
             else:
                 assert (await quote.get_attribute("href")).startswith("mailto:")
             assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
