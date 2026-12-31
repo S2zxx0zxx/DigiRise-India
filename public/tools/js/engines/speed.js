@@ -7,7 +7,7 @@ window.DigiRiseEngines['website-speed-checker'] = {
   
   renderInput(container, ctx) {
     container.innerHTML = `
-      <div style="color:var(--muted); font-size:14px; margin-bottom:12px;">Enter a URL to audit its Core Web Vitals, performance, and SEO.</div>
+      <div style="color:var(--muted); font-size:14px; margin-bottom:12px;">Enter a public HTTPS URL. Running this check sends that URL to Google PageSpeed Insights; no private query strings or credentials.</div>
       <div style="display:flex; gap:10px; margin-bottom:10px;">
         <input type="url" id="eng-speed-url" class="cmd-input" placeholder="https://example.com" style="flex:1;">
         <button id="eng-speed-btn" class="cmd-submit" style="width:auto; padding:0 20px; border-radius:22px;">Audit</button>
@@ -35,20 +35,21 @@ window.DigiRiseEngines['website-speed-checker'] = {
   },
   
   async run(inputs, ctx) {
-    let url = inputs.q.trim();
-    if (!url) throw new Error("Enter a URL");
-    if (!url.startsWith('http')) url = 'https://' + url;
+    const raw=String(inputs.q||'').trim();
+    const candidate=raw.match(/https:\/\/[^\s]+/i)?.[0]||raw;
+    const url=DigiRiseToolSafety.publicUrl(candidate);
     
     // In workbench, the strategy might be hard to read from the input card since it's already rendered.
     // Let's just use the context mode to decide.
     // Standard = Mobile only. Pro = Desktop. Kill = Both?
     // Let's default to mobile for simplicity unless ctx says otherwise.
-    let strategy = 'mobile';
+    const selected = document.querySelector('#workStream .system-card:last-of-type input[name=eng-speed-strat]:checked') || [...document.querySelectorAll('input[name=eng-speed-strat]:checked')].at(-1);
+    const strategy = selected?.value === 'desktop' ? 'desktop' : 'mobile';
     
     const api = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=${strategy}&category=performance&category=accessibility&category=seo`;
-    const res = await fetch(api);
+    const res = await fetch(api,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)});
     if (!res.ok) throw new Error('Google API Error ' + res.status);
-    return await res.json();
+    const result=await res.json();if(!result.lighthouseResult)throw Error('Google did not return a Lighthouse report. Try again later.');return result;
   },
   
   renderResult(container, data, ctx) {
@@ -91,7 +92,7 @@ window.DigiRiseEngines['website-speed-checker'] = {
         html += `<div style="display:flex; flex-direction:column; gap:8px;">`;
         opps.forEach(o => {
           html += `<div style="background:rgba(255,255,255,0.02); padding:10px; border-radius:8px; display:flex; justify-content:space-between; font-size:13px;">
-            <span>${o.title}</span> <span style="color:var(--accent)">-${(o.details.overallSavingsMs/1000).toFixed(1)}s</span>
+            <span>${String(o.title??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}</span> <span style="color:var(--accent)">-${(o.details.overallSavingsMs/1000).toFixed(1)}s</span>
           </div>`;
         });
         html += `</div>`;

@@ -85,6 +85,9 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+  // Never persist old query-bearing tool URLs or arbitrary external provider requests.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/tools/') && url.search) return;
+  if (url.origin !== self.location.origin && url.origin !== 'https://fonts.googleapis.com' && url.origin !== 'https://fonts.gstatic.com') return;
 
   // 1. BYPASS for Video Range requests (fixes video seeking)
   if (event.request.headers.has('range') || url.pathname.endsWith('.mp4') || url.pathname.endsWith('.webm')) {

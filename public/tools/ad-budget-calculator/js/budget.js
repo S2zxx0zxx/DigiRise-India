@@ -27,13 +27,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.error('Failed to load benchmarks', e);
   }
 
-  const params = new URLSearchParams(window.location.search);
-  if (params.has('budget')) budgetInput.value = params.get('budget');
-  
-  if (params.get('autorun') === '1' && budgetInput.value) {
-    setTimeout(runCalc, 500); // wait for fetch
-  }
-
   runBtn.addEventListener('click', runCalc);
   budgetInput.addEventListener('keypress', (e) => {
     if(e.key === 'Enter') runCalc();
@@ -41,8 +34,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function runCalc() {
     const budget = parseFloat(budgetInput.value);
-    if (!budget || isNaN(budget) || budget <= 0) return alert('Enter a valid budget amount');
-    if (!benchmarks) return alert('Data loading, try again in a moment');
+    if (!Number.isFinite(budget) || budget <= 0 || budget > 1e10) return alert('Enter a valid budget amount');
+    if (!benchmarks) return alert("Assumption data unavailable. Try again later.");
 
     term.classList.add('active');
     resultBlock.classList.remove('active');
@@ -55,6 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const indData = benchmarks.industries.find(i => i.name === industrySelect.value) || benchmarks.industries[0];
       const goalData = benchmarks.goals[goalSelect.value];
 
+      if(!indData||!goalData){logTerm("Assumptions unavailable.");return;}
       // Use average of range
       let avgCpc = (indData.cpc_range[0] + indData.cpc_range[1]) / 2;
       let avgCvr = (indData.cvr_range[0] + indData.cvr_range[1]) / 2;
@@ -67,6 +61,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const conversions = Math.floor(clicks * (avgCvr / 100));
       const cpa = conversions > 0 ? (budget / conversions) : 0;
 
+      document.getElementById('assumptions').textContent='Illustrative only: '+indData.name+', '+goalSelect.value+', CPC ₹'+avgCpc.toFixed(2)+', CVR '+avgCvr.toFixed(2)+'%. No verified benchmark source.';
       logTerm('> CALCULATING CLICKS AND CONVERSIONS...');
 
       clicksVal.textContent = clicks.toLocaleString();
@@ -84,7 +79,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function logTerm(msg) {
     const div = document.createElement('div');
     div.className = 'term-line';
-    div.innerHTML = msg;
+    div.textContent = msg;
     term.appendChild(div);
   }
 });

@@ -2,6 +2,7 @@
 <html lang="en-IN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icon-192.png" type="image/png">
@@ -37,32 +38,32 @@
   <main class="tool-main-content">
     <div class="tool-header-bread">/ TOOLS / ROI CALCULATOR</div>
     <h1 class="tool-title">ROI & ROAS Calculator</h1>
-    <p class="tool-desc">Calculate your Return on Ad Spend, Breakeven CPA, and profitability metrics instantly.</p>
+    <p class="tool-desc">Estimate advertising revenue and ROAS. Break-even CPA requires non-ad costs; results are estimates, not actual profit.</p>
     
     <div class="tool-panel">
       <div class="tool-input-group">
-        <label>Total Ad Spend (₹)</label>
+        <label for="spendInput">Total Ad Spend (₹)</label>
         <input type="number" id="spendInput" class="tool-input-field" placeholder="e.g. 100000" value="">
       </div>
       <div class="tool-input-group">
-        <label>Cost Per Click (₹)</label>
+        <label for="cpcInput">Cost Per Click (₹)</label>
         <input type="number" id="cpcInput" class="tool-input-field" placeholder="e.g. 15" value="15">
       </div>
       <div class="tool-input-group">
-        <label>Conversion Rate (%)</label>
+        <label for="cvrInput">Conversion Rate (%)</label>
         <input type="number" id="cvrInput" class="tool-input-field" placeholder="e.g. 2.5" value="2.5">
       </div>
       <div class="tool-input-group">
-        <label>Average Order Value (₹)</label>
+        <label for="aovInput">Average Order Value (₹)</label>
         <input type="number" id="aovInput" class="tool-input-field" placeholder="e.g. 1500" value="1500">
       </div>
-      <button id="runBtn" class="tool-btn">Calculate ROI</button>
+      <div class="tool-input-group"><label for="unitCostInput">Non-ad cost per order (₹, optional)</label><input type="number" min="0" step="0.01" id="unitCostInput" class="tool-input-field" placeholder="COGS, fees, shipping, other variable costs"></div><p id="roiError" role="alert"></p><button id="runBtn" class="tool-btn">Calculate ROI</button>
     </div>
 
     <div class="tool-terminal" id="terminal"></div>
 
     <div class="result-block" id="resultBlock">
-      <h3 style="margin-bottom:16px;">Profitability Metrics</h3>
+      <h3 style="margin-bottom:16px;">Advertising estimates</h3>
       <div class="metric-grid">
         <div class="metric-card">
           <div class="mc-label">ROAS</div>
@@ -77,7 +78,7 @@
           <div class="mc-val" id="cpaVal">--</div>
         </div>
         <div class="metric-card">
-          <div class="mc-label">Breakeven CPA (Max you can spend)</div>
+          <div class="mc-label">Break-even CPA (requires cost input)</div>
           <div class="mc-val warn" id="breakevenVal">--</div>
         </div>
       </div>
@@ -108,6 +109,6 @@
   </a>
 </nav>
 
-<script src="/tools/roi-calculator/js/roi.js"></script>
+<script src="/tools/js/roi-core.js"></script><script src="/tools/roi-calculator/js/roi.js"></script>
 </body>
 </html>
