@@ -7,6 +7,8 @@ LOCAL="http://127.0.0.1:8765"
 HOST="https://www.digiriseindia.tech"
 CHAT="https://tawk.to/chat/6b35861fbd2efd431f4cac7a/1kb4h7rle?layout=modern"
 HELP="https://digiriseindia.tawk.help/"
+BOOKING="https://calendly.com/theliquidlounge-co/30min"
+POLICIES={"/legal/":"Legal center","/privacy/":"Privacy notice","/legal/website-terms/":"Website terms","/legal/cookies/":"Cookies & choices","/legal/service-delivery/":"Service terms & delivery","/legal/payments/":"Payments & billing","/legal/refunds/":"Refunds & cancellation","/legal/data-rights/":"Data rights & deletion requests","/legal/accessibility/":"Accessibility & grievances"}
 
 async def main():
     async with async_playwright() as p:
@@ -25,6 +27,9 @@ async def main():
                 elif url in (CHAT,HELP):
                     requested.append(url)
                     await request_route.fulfill(content_type="text/html",body="<html><body>Synthetic Tawk support fixture</body></html>")
+                elif url==BOOKING:
+                    requested.append(url)
+                    await request_route.fulfill(content_type="text/html",body="<html><body>Synthetic booking fixture</body></html>")
                 elif parts.netloc=="127.0.0.1:8765":
                     await request_route.continue_()
                 else:
@@ -35,12 +40,19 @@ async def main():
                 preview_count=len(requested)
                 await page.goto(LOCAL+surface,wait_until="domcontentloaded")
                 await expect(page.get_by_role("button",name="Open DigiRise Assistant")).to_have_count(0)
+                await expect(page.get_by_role("link",name="Book a complimentary 30-minute consultation")).to_have_count(0)
+                footer=page.get_by_role("navigation",name="Legal documents")
+                await expect(footer.get_by_role("link")).to_have_count(9)
                 await expect(page.locator("a[href='/privacy/']").first).to_be_visible()
                 assert len(requested)==preview_count
                 await page.goto(HOST+surface,wait_until="domcontentloaded")
                 chat=page.get_by_role("button",name="Open DigiRise Assistant")
                 await expect(chat).to_be_visible()
                 await expect(chat).to_have_text("DigiRise Assistant")
+                booking=page.get_by_role("link",name="Book a complimentary 30-minute consultation")
+                await expect(booking).to_have_attribute("href",BOOKING)
+                await expect(booking).to_have_attribute("referrerpolicy","no-referrer")
+                assert len(requested)==preview_count
                 count=len(requested)
                 await expect(page.locator("iframe[title='DigiRise chat provided by tawk.to']")).to_have_count(0)
                 assert len(requested)==count
@@ -55,6 +67,13 @@ async def main():
                 await expect(dialog).not_to_be_visible()
                 await expect(chat).to_be_focused()
                 await expect(page.locator("iframe[title='DigiRise chat provided by tawk.to']")).to_have_count(0)
+                count_booking=len(requested)
+                async with ctx.expect_page() as booking_popup_info:
+                    await booking.click()
+                booking_popup=await booking_popup_info.value
+                await expect(booking_popup.get_by_text("Synthetic booking fixture")).to_be_visible()
+                assert requested[count_booking:]==[BOOKING]
+                await booking_popup.close()
                 assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             count=len(requested)
             await page.goto(HOST+"/leads/",wait_until="domcontentloaded")
@@ -69,11 +88,30 @@ async def main():
             await expect(popup.get_by_text("Synthetic Tawk support fixture")).to_be_visible()
             assert requested[count:]==[CHAT]
             await popup.close()
+            legacy_booking=page.get_by_role("link",name="Book a complimentary 30-minute consultation on Calendly")
+            await expect(legacy_booking).to_have_attribute("href",BOOKING)
+            before_booking=len(requested)
+            async with ctx.expect_page() as lead_booking_info:
+                await legacy_booking.click()
+            lead_booking=await lead_booking_info.value
+            await expect(lead_booking.get_by_text("Synthetic booking fixture")).to_be_visible()
+            assert requested[before_booking:]==[BOOKING]
+            await lead_booking.close()
             await page.goto(HOST+"/privacy/",wait_until="domcontentloaded")
             await expect(page.get_by_role("heading",name="Privacy notice")).to_be_visible()
             assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             await expect(page.locator("iframe")).to_have_count(0)
-            print(f"PASS narrow support exact-host/preview/privacy {width}px (no real provider traffic)",flush=True)
+            for href,title in POLICIES.items():
+                before_policy=len(requested)
+                await page.goto(HOST+href,wait_until="domcontentloaded")
+                await expect(page.get_by_role("heading",name=title,level=1)).to_be_visible()
+                footer=page.get_by_role("navigation",name="Legal documents")
+                await expect(footer.get_by_role("link")).to_have_count(9)
+                for policy_href,policy_name in POLICIES.items():
+                    await expect(footer.get_by_role("link",name=policy_name,exact=True)).to_have_attribute("href",policy_href)
+                assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                assert len(requested)==before_policy
+            print(f"PASS narrow support/booking, all nine policy routes {width}px (no real provider traffic)",flush=True)
             await ctx.close()
         await browser.close()
 

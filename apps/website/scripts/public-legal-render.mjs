@@ -1,0 +1,32 @@
+import {createHash} from "node:crypto";
+import {effectiveDate,legalBaseCss} from "./narrow-support-privacy.mjs";
+import {publicLegalPages} from "./public-legal-content.mjs";
+import {PUBLIC_LEGAL_LINKS,renderLegalFooterLinks} from "../lib/public-legal-links.mjs";
+export const LEGAL_VERSION="DR-LEGAL-001";
+const base="https://www.digiriseindia.tech";
+const safe=(x)=>String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+const route=(slug)=>slug==="privacy"?"/privacy/":"/legal/"+slug+"/";
+const titles=new Map(PUBLIC_LEGAL_LINKS.map(([name,href])=>[href,name]));
+const css=`.legal-breadcrumb{margin:10px 0;color:var(--muted);font-size:14px}.policy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0}.policy-card{display:grid;align-content:start;gap:8px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:18px;color:var(--ink);text-decoration:none}.policy-card:hover{border-color:var(--accent)}.policy-card h2{margin:0;font-size:clamp(20px,3vw,28px);letter-spacing:-.035em}.policy-card p{margin:0;color:var(--muted)}.policy-card span{color:var(--accent);font-weight:650;margin-top:5px}.policy-columns{display:grid;grid-template-columns:minmax(160px,220px) minmax(0,1fr);gap:18px;margin-top:20px;align-items:start}.policy-toc{position:sticky;top:20px;padding:16px 18px;border:1px solid var(--line);background:var(--card);border-radius:16px}.policy-toc h2{font-size:16px;margin:0 0 10px}.policy-toc ol{padding-left:18px;margin:0}.policy-toc li{margin:7px 0}.policy-toc a{display:inline-block;padding:4px 0;line-height:1.45}.policy-columns article{margin:0;min-width:0}.policy-related{border-top:1px solid var(--line);margin:22px 0 0;padding:16px 0 0}.policy-related a,.policy-provider a{display:inline-block;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;margin:4px 4px 4px 0;max-width:100%;overflow-wrap:anywhere}.policy-contact{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:24px}.policy-contact h2{margin:0 0 8px}.policy-contact p{margin:0}.policy-columns section{scroll-margin-top:16px}.policy-badge{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:650}@media(max-width:700px){.policy-grid,.policy-columns{grid-template-columns:minmax(0,1fr)}.policy-toc{position:static}.policy-card{padding:18px}}`;
+export function renderPublicLegalPack({fontFaces=""}={}){
+ const styles=fontFaces+legalBaseCss+css,styleHash=createHash("sha256").update(styles).digest("base64");
+ const brand='<a class="brand" href="/"><img src="/icon-192.png" width="28" height="28" alt="">DigiRise.</a>';
+ const footer='<footer class="wrap">'+renderLegalFooterLinks()+'<p class="meta">© 2026 DigiRise India · Contact: <a href="mailto:digiriseindia@gmail.com">digiriseindia@gmail.com</a></p></footer>';
+ const doc=(title,description,href,markup)=>`<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-${styleHash}'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><title>${safe(title)} | DigiRise India</title><link rel="canonical" href="${base+href}"><meta name="description" content="${safe(description)}"><style>${styles}</style></head><body><a class="skip" href="#content">Skip to content</a><header><div class="wrap">${brand}</div></header><main id="content" class="wrap">${markup}</main>${footer}</body></html>`;
+ const hero=(title,description,breadcrumb=false)=>`${breadcrumb?'<p class="legal-breadcrumb"><a href="/legal/">Legal center</a> / '+safe(title)+'</p>':""}<div class="hero"><span class="policy-badge">DigiRise India · Legal &amp; policies</span><h1>${safe(title)}</h1><p>${safe(description)}</p><p class="meta">Effective date: ${effectiveDate} · ${LEGAL_VERSION}</p></div>`;
+ const all=[{slug:"privacy",title:"Privacy notice",summary:"Website, inquiry and voluntary support information."},...publicLegalPages];
+ const cards=all.map((p,i)=>`<a class="policy-card" href="${route(p.slug)}"><span class="policy-badge">0${i+1}</span><h2>${safe(p.title)}</h2><p>${safe(p.summary)}</p><span>Read policy <span aria-hidden="true">↗</span></span></a>`).join("");
+ const centerDescription="Understand how DigiRise India’s current website, service inquiries, support and commercial discussions work.";
+ const center=doc("Legal center",centerDescription,"/legal/",hero("Legal center",centerDescription)+'<div class="policy-grid">'+cards+'</div><section class="policy-contact"><h2>Need help?</h2><p>DigiRise India is operated by Satyam Kumar as an individual business. Questions and grievances: <a href="mailto:digiriseindia@gmail.com">digiriseindia@gmail.com</a>.</p></section>');
+ const entries=new Map([["legal/index.html",center]]);
+ for(const page of publicLegalPages){
+  if(titles.get(route(page.slug))!==page.title)throw Error("Public legal title/route drift: "+page.slug);
+  const ids=new Set(page.sections.map(s=>s.id));if(ids.size!==page.sections.length||page.sections.some(s=>!/^[a-z0-9-]+$/.test(s.id)))throw Error("Invalid legal section IDs");
+  const toc='<nav class="policy-toc" aria-label="On this page"><h2>On this page</h2><ol>'+page.sections.map(s=>'<li><a href="#'+s.id+'">'+safe(s.title)+'</a></li>').join("")+'</ol></nav>';
+  const body=page.sections.map(s=>'<section id="'+s.id+'"><h2>'+safe(s.title)+'</h2>'+s.paragraphs.map(p=>'<p>'+safe(p)+'</p>').join("")+'</section>').join("");
+  const providers=page.providers?'<nav class="policy-provider" aria-label="Provider and support links"><h2>Related sources</h2>'+page.providers.map(([label,href])=>'<a href="'+safe(href)+'">'+safe(label)+'</a>').join("")+'</nav>':"";
+  const related='<nav class="policy-related" aria-label="Related policies"><h2>Related policies</h2>'+page.related.map(slug=>{const href=route(slug),label=titles.get(href);if(!label)throw Error("Unrecognized legal link");return '<a href="'+href+'">'+safe(label)+'</a>'}).join("")+'</nav>';
+  entries.set("legal/"+page.slug+"/index.html",doc(page.title,page.description,route(page.slug),hero(page.title,page.description,true)+'<div class="policy-columns">'+toc+'<article>'+body+providers+related+'</article></div>'));
+ }
+ return entries;
+}

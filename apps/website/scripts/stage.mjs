@@ -3,6 +3,8 @@ import {resolve,relative,sep} from "node:path";
 import {createHash} from "node:crypto";
 import {reconcileLegacyPricing} from "./legacy-pricing.mjs";
 import {renderNarrowPrivacy,previewNoindexHeaders} from "./narrow-support-privacy.mjs";
+import {renderPublicLegalPack} from "./public-legal-render.mjs";
+import {PUBLIC_LEGAL_LINKS,renderLegalFooterLinks} from "../lib/public-legal-links.mjs";
 import {isLegacySupportPath} from "../lib/narrow-public-support.mjs";
 const source=resolve("../../public"),target=resolve("release");
 await rm(target,{recursive:true,force:true});await cp(source,target,{recursive:true});
@@ -42,14 +44,23 @@ lead=lead.slice(0,start)+`document.getElementById('auditForm').addEventListener(
   message.className = "form-msg";
   window.location.href = "mailto:digiriseindia@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
 });`+lead.slice(end);
-lead=lead.replace("100% Privacy Guaranteed. No spam, ever.","Review your inquiry before sending it.").replace("Get My Free Audit →","Prepare email inquiry →").replace('<form id="auditForm"', '<p role="note">This form prepares an email in your mail app; it does not submit data to a server.</p><form id="auditForm"');
+lead=lead.replace("100% Privacy Guaranteed. No spam, ever.","Review your inquiry before sending it.").replace("Get My Free Audit →","Prepare email inquiry →").replace('<form id="auditForm"', '<p role="note">This form prepares an email in your mail app; it does not submit data to a server. <a href="/privacy/">Privacy notice</a>.</p><form id="auditForm"');
 await writeFile(leadPath,lead);
 await reconcileLegacyPricing(target);
 // Explicit owner-approved narrow static Privacy + Tawk release; no GRIS provider integration.
 const fontFaces=[];for(const file of (await paths(resolve(target,"_next/static/chunks"))).filter(p=>p.endsWith(".css"))){const css=await readFile(file,"utf8");for(const match of css.matchAll(/@font-face\{font-family:DM Sans;[^}]+\}/g))fontFaces.push(match[0].replaceAll("../media/","/_next/static/media/"));}
 if(!fontFaces.length)throw Error("Missing shared local DM Sans font");
 const privacyHtml=renderNarrowPrivacy({fontFaces:fontFaces.join("\n")});const privacyDir=resolve(target,"privacy");await mkdir(privacyDir,{recursive:false});await writeFile(resolve(privacyDir,"index.html"),privacyHtml,{flag:"wx"});
-const mapBefore=await readFile(sitemapPath,"utf8");if(!mapBefore.includes('</urlset>')||mapBefore.includes('https://www.digiriseindia.tech/privacy/'))throw Error('Reconcile privacy sitemap');await writeFile(sitemapPath,mapBefore.replace('</urlset>','<url><loc>https://www.digiriseindia.tech/privacy/</loc></url>\n</urlset>'));
+const legalPages=renderPublicLegalPack({fontFaces:fontFaces.join("\n")});
+if(legalPages.size+1!==PUBLIC_LEGAL_LINKS.length)throw Error("Public legal route registry mismatch");
+for(const [name,html] of legalPages){
+ if(!/^legal\/(?:[a-z-]+\/)?index\.html$/.test(name)||html.includes("DR-GRIS-UNAPPROVED-POLICY-DRAFT"))throw Error("Invalid public legal document: "+name);
+ const destination=resolve(target,name);await mkdir(resolve(destination,".."),{recursive:true});await writeFile(destination,html,{flag:"wx"});
+}
+const mapBefore=await readFile(sitemapPath,"utf8");
+const legalUrls=PUBLIC_LEGAL_LINKS.map(([,href])=>"https://www.digiriseindia.tech"+href);
+if(!mapBefore.includes("</urlset>")||legalUrls.some(url=>mapBefore.includes("<loc>"+url+"</loc>")))throw Error("Reconcile legal sitemap");
+await writeFile(sitemapPath,mapBefore.replace("</urlset>",legalUrls.map(url=>"<url><loc>"+url+"</loc></url>").join("\n")+"\n</urlset>"));
 await cp(new URL("../lib/narrow-public-support.mjs",import.meta.url),resolve(target,"js/dr-narrow-support-config.mjs"));
 await cp(new URL("../components/narrow-support.css",import.meta.url),resolve(target,"css/dr-narrow-support.css"));
 // Legacy public pages use only opt-in link opening; no third-party script, preload, or iframe.
@@ -58,7 +69,7 @@ for(const file of await paths(target)){
  const route='/'+relative(target,file).split(sep).join('/').replace(/\/index\.html$/,'/');
  if(!isLegacySupportPath(route))continue;
  let html=await readFile(file,'utf8');if(!/<\/head>/i.test(html)||!/<\/body>/i.test(html)||html.includes('data-dr-narrow-support'))throw Error('Legacy support insertion failed: '+route);
- const support='<aside class="dr-public-support" data-dr-narrow-support aria-label="DigiRise support"><div><strong>Need help?</strong><p>Support and feedback are available by email. If you choose Tawk chat, your browser connects to the external support provider; human replies depend on availability.</p></div><nav aria-label="Privacy and email support"><a href="/privacy/">Privacy notice</a><a href="mailto:digiriseindia@gmail.com">Support / feedback email</a></nav></aside>';
+ const support='<aside class="dr-public-support" data-dr-narrow-support aria-label="DigiRise support"><div><strong>Need help?</strong><p>Support and feedback are available by email. If you choose Tawk chat, your browser connects to the external support provider; human replies depend on availability.</p></div><nav aria-label="Email support"><a href="mailto:digiriseindia@gmail.com">Support / feedback email</a></nav>'+renderLegalFooterLinks()+'</aside>';
  html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/css/dr-narrow-support.css"></head>').replace(/<\/body>/i,support+'<script type="module" src="/js/dr-narrow-support.mjs"></script></body>');await writeFile(file,html);
 }
 // Non-main Cloudflare previews must not be indexed; runtime host check independently prevents provider traffic.
@@ -72,8 +83,8 @@ const nextAssets=(await paths(resolve(target,"_next/static"))).filter(p=>/\.(js|
 const premiumAssets=(await paths(resolve(target,"assets/premium"))).filter(p=>p.endsWith(".svg")).map(p=>p.slice(target.length));
 const portfolioAssets=["proj-3.webp","proj-2.webp","proj-lalsweets.webp","proj-5.webp","proj-4.webp"].map(p=>"/assets/projects/"+p);
 for(const path of portfolioAssets)await readFile(resolve(target,"."+path));
-const cacheVersion="22-"+createHash("sha256").update(home).update(pricingHtml).update(privacyHtml).update(await readFile(resolve(target,"js/dr-narrow-support.mjs"))).update(await readFile(resolve(target,"js/dr-narrow-support-config.mjs"))).digest("hex").slice(0,12);
-let worker=original.replace("const SHELL_ASSETS = [","const SHELL_ASSETS = [\n  '/pricing/',\n  '/pricing.html',\n  '/privacy/',").replace("const CACHE_VERSION = 21;","const CACHE_VERSION = "+JSON.stringify(cacheVersion)+";").replace("const STATIC_ASSETS = [","const STATIC_ASSETS = ["+[...nextAssets,...premiumAssets,...portfolioAssets].map(a=>JSON.stringify(a)).join(",")+",");
+const cacheVersion="22-"+createHash("sha256").update(home).update(pricingHtml).update(privacyHtml).update([...legalPages].map(([p,html])=>p+html).join('\n')).update(await readFile(resolve(target,"js/dr-narrow-support.mjs"))).update(await readFile(resolve(target,"js/dr-narrow-support-config.mjs"))).digest("hex").slice(0,12);
+let worker=original.replace("const SHELL_ASSETS = [","const SHELL_ASSETS = [\n  '/pricing/',\n  '/pricing.html',\n  '/privacy/',\n  '/legal/',").replace("const CACHE_VERSION = 21;","const CACHE_VERSION = "+JSON.stringify(cacheVersion)+";").replace("const STATIC_ASSETS = [","const STATIC_ASSETS = ["+[...nextAssets,...premiumAssets,...portfolioAssets].map(a=>JSON.stringify(a)).join(",")+",");
 worker=worker.replace("if (event.request.method !== 'GET') return;","if (event.request.method !== 'GET') return;").replace("const url = new URL(event.request.url);","const url = new URL(event.request.url);\n  if (url.origin === self.location.origin && (url.pathname.startsWith('/api/') || url.pathname.startsWith('/leads/'))) return;").replace(/return cached \|\| networkFetch;/,"return cached || networkFetch.then(res => res || new Response('Unavailable offline', {status:503}));");
 await writeFile(sw,worker);
 console.log("Staged static Nexto homepage with preserved legacy route tree in apps/website/release; no deployment.");
