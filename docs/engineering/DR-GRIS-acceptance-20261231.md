@@ -6,10 +6,10 @@ Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5
 |---|---|---|---|
 | TEST-A01 | CANDIDATE | Existing UI preserved; exact hosted candidate + public preview actual Chrome. | Final production regression. |
 | TEST-A02 | CANDIDATE | Five hosted responsive viewports and actual desktop preview. | Final production/device comparison. |
-| TEST-A03 | PARTIAL | Source event allowlist; actual GTM unpublished base/page-view/generic 22/cart 3 and eight optional DLVs verified. | Actual retained-event GA4/Clarity consent/network traces. |
+| TEST-A03 | PARTIAL | Source event allowlist; actual GTM unpublished base/page-view/generic 22/cart 3, eight optional DLVs and official Clarity tag with exact replay consent gates verified. | Actual retained-event GA4/Clarity consent/network traces. |
 | TEST-A04 | PARTIAL | Source/mock deduplication and optional DLV clearing tested. | Real GTM/GA4 no duplicate events. |
 | TEST-A05 | PARTIAL | Source/browser consent and withdrawal pass; providers uninstalled. | Actual provider consent trace. |
-| TEST-A06 | PARTIAL | Strict Clarity masking, sanitized source and mock checks. | Real network/PII review. |
+| TEST-A06 | PARTIAL | Strict Clarity masking and official unpublished tag gates independently read back; sanitized source and mock checks. | Real network/PII review. |
 | TEST-A07 | CANDIDATE | Service catalog and discovery hosted/browser tests. | Final integrated production release. |
 | TEST-A08 | CANDIDATE | Pinned 60 catalog rates and managed plan arithmetic; actual preview amounts. | Production reconciliation. |
 | TEST-A09 | CANDIDATE | Hosted cart persistence tests. | Production regression. |
@@ -53,7 +53,7 @@ Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5
 | TEST-E17 | CANDIDATE | Source and browser private-cache protections tested. | Actual staging identity/cache inspection. |
 | TEST-E18 | CANDIDATE | Actual hosted synthetic cross-tab/withdrawal/storage failure tests. | Real tag behavior after withdrawal. |
 | TEST-E19 | PARTIAL | Allowlist/sanitized payload and Strict masking source. | Actual GA/Clarity network and referrer verification. |
-| TEST-E20 | PARTIAL | Verified owner Cloudflare Free zone/D1/Worker; Vercel Hobby commercial block. | Compliant canonical public and portal hosting/cutover. |
+| TEST-E20 | PARTIAL | Verified owner Cloudflare Free zone/D1/Worker; Vercel Hobby commercial block; local workerd portal SDK import and 10/10 disabled API probes on exact portal CP011, with byte-identical catalog hash checks. | Compliant canonical hosting/cutover, production-grade portal adapter, actual identity/DB/provider runtime and resource budgets. |
 | TEST-E21 | CANDIDATE | No extra spend; Free Cloudflare/Tawk and no overage readback. | Final all-provider cost caps. |
 | TEST-E22 | BLOCKED | Several accounts configured; real backend providers incomplete. | Full real provider configuration, secrets and integration. |
 | TEST-E23 | BLOCKED | Canonical domain attached pending; DNS mirror, preview healthy. | Verified production canonical DNS/TLS/health. |
