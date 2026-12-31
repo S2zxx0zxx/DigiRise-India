@@ -1,0 +1,60 @@
+# DR-GRIS-DOT-FINAL-001 — acceptance checkpoint
+
+Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5f. This is evidence status, not final acceptance; 21 candidate-verified, 25 partial, 8 blocked (54 total). No mandatory row is marked final production accepted by this snapshot. Candidate means relevant isolated/source/hosted evidence exists; partial means actual behavior or scope remains unverified; blocked means specific provider, owner, legal, migration, or final release dependency prevents completion. Reassess with exact actual results, do not infer success from deployment preview or tests.
+
+| Contract gate | Status | Current evidence | Remaining acceptance |
+|---|---|---|---|
+| TEST-A01 | CANDIDATE | Existing UI preserved; exact hosted candidate + public preview actual Chrome. | Final production regression. |
+| TEST-A02 | CANDIDATE | Five hosted responsive viewports and actual desktop preview. | Final production/device comparison. |
+| TEST-A03 | PARTIAL | 37 route source events; canonical GTM page-view drafts only. | Complete actual retained-event GA4/Clarity traces. |
+| TEST-A04 | PARTIAL | Source/mock deduplication and optional DLV clearing tested. | Real GTM/GA4 no duplicate events. |
+| TEST-A05 | PARTIAL | Source/browser consent and withdrawal pass; providers uninstalled. | Actual provider consent trace. |
+| TEST-A06 | PARTIAL | Strict Clarity masking, sanitized source and mock checks. | Real network/PII review. |
+| TEST-A07 | CANDIDATE | Service catalog and discovery hosted/browser tests. | Final integrated production release. |
+| TEST-A08 | CANDIDATE | Pinned 60 catalog rates and managed plan arithmetic; actual preview amounts. | Production reconciliation. |
+| TEST-A09 | CANDIDATE | Hosted cart persistence tests. | Production regression. |
+| TEST-A10 | PARTIAL | Native form code and synthetic browser; disabled Worker now deployed. | Actual staged Turnstile + durable form submission. |
+| TEST-A11 | PARTIAL | Actual Tawk live message + AI response; floating chat preview and mock browser. | Historical Inbox retrieval, verified WhatsApp actual. |
+| TEST-A12 | PARTIAL | Calendly event/free availability and signed webhook synthetic. | Controlled real create, cancel, reschedule and webhook. |
+| TEST-A13 | PARTIAL | Actual D1 migrations, staged atomic synthetic lead and five destinations; Worker disabled. | Real HTTPS staging intake acceptance. |
+| TEST-A14 | BLOCKED | HubSpot account, existing pipeline metadata; rejected unsafe change. | Valid pipeline, unique lead property, secure token and actual sync. |
+| TEST-A15 | CANDIDATE | Actual D1 unique duplicate rollback; source idempotency verified. | End-to-end provider dedupe. |
+| TEST-A16 | BLOCKED | Brevo Free workspace and empty opt-in list. | Verified sender/template and controlled actual founder alert. |
+| TEST-A17 | BLOCKED | Outbox acknowledgment adapter source. | Verified customer template and actual bounded acknowledgment. |
+| TEST-A18 | PARTIAL | Opt-in stop/suppression source and synthetic callback tests. | Actual provider stop feed and opt-out. |
+| TEST-A19 | CANDIDATE | Portal pinned server quote calculation and hosted emulator tests. | Actual founder review and staged binding. |
+| TEST-A20 | BLOCKED | Isolated checkout source and synthetic capture. | Verified Razorpay test merchant and actual test payment. |
+| TEST-A21 | PARTIAL | Hosted test checkout failure/cancel fixtures. | Real test-mode failure and cancellation. |
+| TEST-A22 | PARTIAL | Signed synthetic duplicate callbacks rejected/deduped. | Actual provider callback replay. |
+| TEST-A23 | CANDIDATE | Hosted synthetic guest access isolation and scoped checkout. | Real staged identities/guest project. |
+| TEST-A24 | PARTIAL | Private draft Docs and secure guest PDF source/fixture. | Real scoped document permission and invoice acceptance. |
+| TEST-A25 | PARTIAL | Turnstile verification code, rejected synthetic token. | Free actual staging widget/secret and real bot rejection. |
+| TEST-A26 | PARTIAL | No source secrets, Worker redaction and no configured secrets. | Secure real secret binding/rotation verification. |
+| TEST-A27 | PARTIAL | Retries, uncertain recovery and error handling mocked. | Actual provider failure/recovery. |
+| TEST-A28 | PARTIAL | Cloudflare Free, D1 free, Brevo/Tawk free verified. | All other actual provider entitlements/load limits. |
+| TEST-A29 | PARTIAL | Apps Script reporting source tests, private workbook binding. | Real validated signed projections and report reconciliation. |
+| TEST-A30 | PARTIAL | Cloudflare public preview deploy, D1 rollback and exact disabled Worker. | Controlled final deployment/rollback. |
+| TEST-E01 | PARTIAL | Static 40 HTML/control inventory, actual representative samples. | Complete every retained runtime action audit. |
+| TEST-E02 | CANDIDATE | Hosted frontend, portal and reproducible verified Worker bundle. | Final exact production artifact. |
+| TEST-E03 | CANDIDATE | Hosted audits and source dependency review. | Final deployment dependency/advisory scan. |
+| TEST-E04 | PARTIAL | PWA/SEO source, canonical GSC verified, preview noindex actual. | Correct production sitemap, redirects and live PWA. |
+| TEST-E05 | CANDIDATE | Hosted emulator unauthenticated denial. | Real secure staging identity. |
+| TEST-E06 | CANDIDATE | Hosted emulator cross-partner authorization denial. | Real isolated staging user verification. |
+| TEST-E07 | CANDIDATE | Hosted emulator founder authorization and quote path. | Actual owner MFA/identity migration acceptance. |
+| TEST-E08 | CANDIDATE | Hosted source/identity revocation tests. | Actual staged provider revoked identity. |
+| TEST-E09 | CANDIDATE | Hosted authorization financial mutation tests. | Actual isolated staged provider identities. |
+| TEST-E10 | PARTIAL | Preserved source records; owner reported production backup and deny rules. | Verified backup/export/identity migration preservation. |
+| TEST-E11 | CANDIDATE | Pinned catalog/tenure shared math and tests. | Final quote reconciliation. |
+| TEST-E12 | CANDIDATE | Synthetic amount/currency mismatch checks. | Actual test merchant mismatch. |
+| TEST-E13 | CANDIDATE | Signed webhook invalid signature source/local tests. | Actual provider signature rejection. |
+| TEST-E14 | PARTIAL | Synthetic settlement/refund/ordering reconciliation. | Verified test-mode provider order/refund reconciliation. |
+| TEST-E15 | PARTIAL | Actual D1 atomic integrity, source queue/retry/quota. | Actual staged provider fault tests. |
+| TEST-E16 | BLOCKED | No actual restore proof. | Encrypted backup and isolated restore rehearsal. |
+| TEST-E17 | CANDIDATE | Source and browser private-cache protections tested. | Actual staging identity/cache inspection. |
+| TEST-E18 | CANDIDATE | Actual hosted synthetic cross-tab/withdrawal/storage failure tests. | Real tag behavior after withdrawal. |
+| TEST-E19 | PARTIAL | Allowlist/sanitized payload and Strict masking source. | Actual GA/Clarity network and referrer verification. |
+| TEST-E20 | PARTIAL | Verified owner Cloudflare Free zone/D1/Worker; Vercel Hobby commercial block. | Compliant canonical public and portal hosting/cutover. |
+| TEST-E21 | CANDIDATE | No extra spend; Free Cloudflare/Tawk and no overage readback. | Final all-provider cost caps. |
+| TEST-E22 | BLOCKED | Several accounts configured; real backend providers incomplete. | Full real provider configuration, secrets and integration. |
+| TEST-E23 | BLOCKED | Canonical domain attached pending; DNS mirror, preview healthy. | Verified production canonical DNS/TLS/health. |
+| TEST-E24 | BLOCKED | Exact public/portal draft PRs and CI evidence. | All required gates then final MAIN merge and rollback proof. |
