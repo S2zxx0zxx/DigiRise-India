@@ -147,7 +147,13 @@ export async function handle(request,env,{fetcher=fetch,logger=console}={}) {
     const ip=ipAddress(request);if(!ip)return error('origin_denied');
     const idempotency=request.headers.get('Idempotency-Key');
     if(!idempotency||!/^[A-Za-z0-9_-]{22,128}$/.test(idempotency))return error('invalid_input');
-    const {data,turnstileToken}=validateLead(await readJson(request));
+    const raw=await readJson(request);
+    // This limited production rollout admits only the fields disclosed by the live audit form.
+    if(env.PUBLIC_AUDIT_ONLY==='true'){
+      const fields=['kind','name','email','message','marketingConsent','noticeVersion','turnstileToken'];
+      if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==fields.length||fields.some(k=>!Object.hasOwn(raw,k))||raw.kind!=='audit'||raw.marketingConsent!==false||typeof raw.message!=='string'||!raw.message.trim())return error('invalid_input');
+    }
+    const {data,turnstileToken}=validateLead(raw);
     const now=Date.now(), db=env.DB, secret=env.INTAKE_HMAC_KEY;
     const [ipKey,requestKey,fingerprint,emailKey,tokenKey]=await Promise.all([
       keyedHash(secret,'intake-ip-window',`${Math.floor(now/300000)}:${ip}`),keyedHash(secret,'request-key',idempotency),keyedHash(secret,'lead-payload',JSON.stringify(data)),keyedHash(secret,'email',data.email),keyedHash(secret,'captcha',turnstileToken),
