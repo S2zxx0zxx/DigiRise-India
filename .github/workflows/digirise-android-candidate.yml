@@ -55,7 +55,8 @@ jobs:
           wc -c "$bundle"
           echo "Unsigned bundle build and ZIP integrity verified; not upload-ready."
       - name: Retain one verified unsigned bundle for authorized transfer
-        if: github.event_name == 'push' && github.event.head_commit.message == 'DR-ANDROID-TWA-001: one-time zero-budget unsigned bundle transfer'
+        if: >-
+          github.event_name == 'push' && github.event.head_commit.message == 'DR-ANDROID-TWA-001: one-time zero-budget unsigned bundle transfer'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: DigiRise-Android-UNSIGNED-TRANSFER
