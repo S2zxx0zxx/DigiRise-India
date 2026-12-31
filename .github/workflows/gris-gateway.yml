@@ -26,3 +26,14 @@ jobs:
       - run: npm run test:runtime
       - run: node --test ../../integrations/google-apps-script/*.test.mjs
       - run: npm audit --omit=dev --audit-level=high
+
+      - name: Produce reproducible staging Worker bundle
+        env:
+          SOURCE_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/build-candidate.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digirise-gris-gateway-candidate
+          path: apps/gateway/dist/
+          retention-days: 7
+          if-no-files-found: error
