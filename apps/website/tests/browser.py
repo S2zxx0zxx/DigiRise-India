@@ -292,6 +292,19 @@ async def main():
         assert await page.evaluate("localStorage.getItem('dr_tools_history')") is None
         await context.close()
         print("PUBLIC_TOOLS_BROWSER_PASS",True)
+        # Shared owner-approved artwork stays visible and compact in both system themes.
+        for mode in ["light","dark"]:
+            for width in [390,1440]:
+                context=await browser.new_context(service_workers="block",viewport={"width":width,"height":900},color_scheme=mode)
+                page=await context.new_page()
+                for route in ["/","/pricing/","/leads/","/privacy/","/blog/","/tools/"]:
+                    await page.goto(ROOT+route,wait_until="domcontentloaded")
+                    logo=page.locator('a img[src^="/assets/brand/logo-"]').first
+                    await logo.wait_for(state="attached")
+                    await logo.evaluate("(el)=>el.decode()")
+                    assert await logo.evaluate("(el)=>el.naturalWidth > 0 && el.getBoundingClientRect().width <= 144"), (mode,width,route)
+                await context.close()
+        print("PUBLIC_BRAND_BROWSER_PASS",True)
         # Reference capture is independent of the candidate. A live-site failure is not a passed visual comparison.
         try:
             for width in [360,390,768,1024,1440]:
