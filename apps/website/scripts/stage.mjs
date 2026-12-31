@@ -34,17 +34,17 @@ let lead=await readFile(leadPath,"utf8");
 const start=lead.indexOf("document.getElementById('auditForm').addEventListener");
 const end=lead.indexOf("</script>",start);
 if(start<0||end<0||!lead.slice(start,end).includes("Simulated POST response"))throw Error("Reconcile legacy lead handler");
-lead=lead.slice(0,start)+`document.getElementById('auditForm').addEventListener('submit', function(e) {
-  e.preventDefault();
-  const fields = new FormData(this);
-  const subject = "DigiRise audit inquiry";
-  const body = Array.from(fields.entries()).map(([name,value]) => name+": "+String(value)).join("\\n");
-  const message = document.getElementById('formMsg');
-  message.textContent = "Your request has not been submitted. Review and send the email in your mail app.";
-  message.className = "form-msg";
-  window.location.href = "mailto:digiriseindia@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
-});`+lead.slice(end);
-lead=lead.replace("100% Privacy Guaranteed. No spam, ever.","Review your inquiry before sending it.").replace("Get My Free Audit →","Prepare email inquiry →").replace('<form id="auditForm"', '<p role="note">This form prepares an email in your mail app; it does not submit data to a server. <a href="/privacy/">Privacy notice</a>.</p><form id="auditForm"');
+const crmEnabled=process.env.CF_PAGES_BRANCH==="main"&&process.env.DR_PUBLIC_CRM_ENABLED==="true";
+lead=lead.slice(0,start)+lead.slice(end);
+lead=lead.replace("100% Privacy Guaranteed. No spam, ever.","Review your inquiry before sending it.")
+.replace("Get My Free Audit →","Prepare email inquiry →")
+.replace('<form id="auditForm"', '<p role="note">You can prepare an inquiry by email; when secure submission is available, choose the secure form instead. <a href="/privacy/">Privacy notice</a>.</p><form method="post" data-dr-crm-enabled="'+crmEnabled+'" id="auditForm"')
+.replace('name="email" placeholder="your@email.com" maxlength="254"','name="email" placeholder="your@email.com" maxlength="180"')
+.replace('<button type="submit" class="btn-submit" id="submitBtn">','<div id="dr-secure-inquiry" hidden><p>Secure submission uses Cloudflare’s verification and stores your inquiry with DigiRise. If the CRM integration is enabled, your name and email may be sent to HubSpot for inquiry follow-up. No marketing, payment or account creation.</p><label><input type="checkbox" id="dr-inquiry-consent"> I have read the <a href="/privacy/">privacy notice</a> and agree to submit this inquiry for review.</label><button type="button" id="dr-verify-inquiry">Start security verification</button><div id="dr-turnstile"></div></div><button type="submit" class="btn-submit" id="submitBtn">')
+.replace('<div id="formMsg" class="form-msg hidden"></div>','<div id="formMsg" class="form-msg hidden" role="status" aria-live="polite"></div><button type="button" id="dr-inquiry-email" hidden>Prepare email instead</button><noscript><p>JavaScript is required for secure submission. <a href="mailto:digiriseindia@gmail.com">Email DigiRise directly</a>.</p></noscript>')
+.replace("</body>",'<script type="module" src="/js/dr-public-crm.mjs"></script></body>')
+.replace("script-src 'self' 'unsafe-inline'; connect-src 'self' https:;","script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; form-action 'none';");
+if(!lead.includes('id="dr-inquiry-consent"')||!lead.includes('dr-public-crm.mjs')||lead.includes('Simulated POST response'))throw Error("Secure inquiry assembly failed");
 await writeFile(leadPath,lead);
 await reconcileLegacyPricing(target);
 // Explicit owner-approved narrow static Privacy + Tawk release; no GRIS provider integration.
@@ -83,7 +83,7 @@ const nextAssets=(await paths(resolve(target,"_next/static"))).filter(p=>/\.(js|
 const premiumAssets=(await paths(resolve(target,"assets/premium"))).filter(p=>p.endsWith(".svg")).map(p=>p.slice(target.length));
 const portfolioAssets=["proj-3.webp","proj-2.webp","proj-lalsweets.webp","proj-5.webp","proj-4.webp"].map(p=>"/assets/projects/"+p);
 for(const path of portfolioAssets)await readFile(resolve(target,"."+path));
-const cacheVersion="22-"+createHash("sha256").update(home).update(pricingHtml).update(privacyHtml).update([...legalPages].map(([p,html])=>p+html).join('\n')).update(await readFile(resolve(target,"js/dr-narrow-support.mjs"))).update(await readFile(resolve(target,"js/dr-narrow-support-config.mjs"))).digest("hex").slice(0,12);
+const cacheVersion="22-"+createHash("sha256").update(home).update(pricingHtml).update(privacyHtml).update([...legalPages].map(([p,html])=>p+html).join('\n')).update(await readFile(resolve(target,"js/dr-narrow-support.mjs"))).update(await readFile(resolve(target,"js/dr-narrow-support-config.mjs"))).update(lead).update(await readFile(resolve(target,"js/dr-public-crm.mjs"))).digest("hex").slice(0,12);
 let worker=original.replace("const SHELL_ASSETS = [","const SHELL_ASSETS = [\n  '/pricing/',\n  '/pricing.html',\n  '/privacy/',\n  '/legal/',").replace("const CACHE_VERSION = 21;","const CACHE_VERSION = "+JSON.stringify(cacheVersion)+";").replace("const STATIC_ASSETS = [","const STATIC_ASSETS = ["+[...nextAssets,...premiumAssets,...portfolioAssets].map(a=>JSON.stringify(a)).join(",")+",");
 worker=worker.replace("if (event.request.method !== 'GET') return;","if (event.request.method !== 'GET') return;").replace("const url = new URL(event.request.url);","const url = new URL(event.request.url);\n  if (url.origin === self.location.origin && (url.pathname.startsWith('/api/') || url.pathname.startsWith('/leads/'))) return;").replace(/return cached \|\| networkFetch;/,"return cached || networkFetch.then(res => res || new Response('Unavailable offline', {status:503}));");
 await writeFile(sw,worker);
