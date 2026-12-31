@@ -17,7 +17,7 @@ test("legacy support only adds voluntary links on classified public pages, never
   assert.deepEqual(await stageSupport(root,null,null),[]);
   const touched=await stageSupport(root,"https://example.tawk.help/","https://tawk.to/chat/0123456789abcdef01234567/widget?layout=modern");
   assert.equal(touched.length,3);
-  for(const path of ["blog/index.html","leads/index.html","tools/index.html"]){const html=await readFile(resolve(root,path),"utf8");assert.match(html,/aria-label="DigiRise support"/);assert.match(html,/https:\/\/example\.tawk\.help\//);assert.match(html,/noopener noreferrer/);assert.doesNotMatch(html,/<script|<iframe|preconnect/);}
+  for(const path of ["blog/index.html","leads/index.html","tools/index.html"]){const html=await readFile(resolve(root,path),"utf8");assert.match(html,/aria-label="DigiRise support"/);assert.match(html,/https:\/\/example\.tawk\.help\//);assert.match(html,/noopener noreferrer/);assert.match(html,/class="dr-public-chat-fab"/);assert.doesNotMatch(html,/<script|<iframe|preconnect/);}
   for(const path of ["index.html","pricing/index.html","offline.html","share.html","admin/index.html"])assert.doesNotMatch(await readFile(resolve(root,path),"utf8"),/dr-public-support/);
  }finally{await rm(root,{recursive:true,force:true});}
 });
