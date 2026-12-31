@@ -172,3 +172,14 @@ test('private owner QA ambiguous CRM response remains visibly pending review and
   const first=await f.submit({}, {fetcher});assert.equal(first.status,201);assert.equal((await first.json()).crm,'pending_review');
   const second=await f.submit({}, {fetcher});assert.equal(second.status,200);assert.equal((await second.json()).crm,'pending_review');assert.equal(attempts,1);
 });
+
+test('public audit-only admission rejects other kinds, marketing and undeclared fields before CAPTCHA or storage',async()=>{
+  const f=fixture();f.env.PUBLIC_AUDIT_ONLY='true';
+  const audit={kind:'audit',name:'Synthetic Person',email:'synthetic@example.invalid',message:'Synthetic business',marketingConsent:false,noticeVersion:'DR-LEADS-001',turnstileToken:'synthetic-token'};
+  for(const input of [{...audit,kind:'project'},{...audit,marketingConsent:true},{...audit,phone:'1234567890'},{...audit,message:' '},{...audit,turnstileToken:undefined},{...audit,noticeVersion:'wrong'}])assert.equal((await f.post(input)).status,400);
+  assert.equal(f.calls(),0);assert.equal(f.db.count('leads'),0);assert.equal(f.db.count('contacts'),0);
+  const id=f.key();assert.equal((await f.post(audit,id)).status,201);assert.equal((await f.post({...audit,turnstileToken:'retry'},id)).status,200);
+  assert.equal(f.calls(),1);assert.equal(f.db.count('leads'),1);assert.equal(f.db.count('integration_outbox'),5);
+  assert.equal(f.db.db.prepare('SELECT marketing FROM lead_consent').get().marketing,0);
+  const generic=fixture();assert.equal((await generic.post()).status,201);
+});
