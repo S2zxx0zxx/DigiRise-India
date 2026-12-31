@@ -70,7 +70,12 @@ async def main():
             await page.get_by_role("button",name="Technology",exact=True).click()
             assert await page.get_by_role("button",name="Technology",exact=True).get_attribute("aria-pressed") == "false"
             assert await page.locator(".premium-inquiry-form input[type=email]").count()==1
-            assert "Nothing is sent or stored" in await page.locator(".premium-form-note").inner_text()
+            field = page.locator(".premium-inquiry-form input[type=email]")
+            assert await field.evaluate("(el)=>{const s=getComputedStyle(el);return parseFloat(s.fontSize)>=16&&el.getBoundingClientRect().height>=44}")
+            await field.focus()
+            assert await field.evaluate("(el)=>getComputedStyle(el).outlineStyle==='solid'&&parseFloat(getComputedStyle(el).outlineWidth)>=2")
+            assert await page.locator(".premium-inquiry-form input[type=tel]").get_attribute("placeholder")=="+91 98765 43210"
+            assert "Nothing is sent or stored" in await page.locator(".premium-inquiry-form > .premium-form-note[role=status]").inner_text()
             assert not errors, errors
             assert await page.locator("script[src*='ios26'],link[href*='redesign.css']").count()==0
             assert await page.locator("a[href^='mailto:']").count()>0
