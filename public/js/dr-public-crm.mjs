@@ -28,7 +28,7 @@ export function init(){
   loading=true;verify.disabled=true;
   const render=()=>{try{
     if(!consent.checked)return;
-    widgetId=window.turnstile.render(widget,{sitekey:KEY,action:'lead_intake',callback:v=>{token=v;if(!busy&&!msg.classList.contains('error')&&!msg.classList.contains('success'))show('Verification ready. Select Send secure inquiry.');},'expired-callback':()=>{token='';show('Verification expired. Complete the security check again.');},'error-callback':()=>{token='';show('Security verification unavailable. Retry or use the separate email option.','error');}});
+    widgetId=window.turnstile.render(widget,{sitekey:KEY,action:'lead_intake',callback:v=>{token=v;if(!busy&&!msg.classList.contains('error')&&!msg.classList.contains('success'))show('Verification ready. Select Send secure inquiry.');},'expired-callback':()=>{token='';if(!busy&&consent.checked&&!msg.classList.contains('success'))show('Verification expired. Complete the security check again.');},'error-callback':()=>{token='';if(!busy&&consent.checked&&!msg.classList.contains('success'))show('Security verification unavailable. Retry or use the separate email option.','error');}});
   }catch{widgetId=null;show('Security verification unavailable. Use the email option.','error');}finally{loading=false;verify.disabled=widgetId!==null;}};
   if(window.turnstile?.render){render();return;}
   const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.defer=true;
