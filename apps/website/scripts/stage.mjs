@@ -6,6 +6,7 @@ import {communicationConfig} from "../lib/communication.mjs";
 import {reconcileLegacyPricing} from "./legacy-pricing.mjs";
 import {stageLegacyMeasurement,releaseFiles} from "./stage-measurement.mjs";
 import {reconcilePublicIntegrity} from "./public-integrity.mjs";
+import {stageCloudflareArticleCanonical} from "./cloudflare-article-canonical.mjs";
 import {helpCenterConfig,tallyFormConfig} from "../lib/support-links.mjs";
 import {stageSupport} from "./stage-support.mjs";
 import {previewIndexingHeaders} from "./preview-indexing.mjs";
@@ -59,6 +60,7 @@ if(intakeConfig){
 const intakeModule="export const intakeConfig="+JSON.stringify(intakeConfig)+";\n";
 await writeFile(resolve(target,"js/dr-intake-config.mjs"),intakeModule);
 await reconcileLegacyPricing(target);
+await stageCloudflareArticleCanonical(target);
 await reconcilePublicIntegrity(target);
 const measurementPages=await stageLegacyMeasurement(target);
 const helpCenter=helpCenterConfig(process.env.NEXT_PUBLIC_DR_KB_VERIFIED,process.env.NEXT_PUBLIC_DR_KB_URL);

@@ -30,3 +30,14 @@ test("native link wiring is present and staged link marker is exact; current def
  for(const path of ["components/templates/nexto/sections/Footer.tsx","components/templates/nexto/sections/InquiryForm.tsx","components/pricing/PricingExperience.tsx","components/intake/GuestRequestForm.tsx"])assert.match(await readFile(new URL("../"+path,import.meta.url),"utf8"),/<PrivacyNoticeLink/);
  const legacy=await readFile(new URL("../../../public/leads/index.html",import.meta.url),"utf8");assert.equal(legacy.split("<!-- DR-LEGAL-PRIVACY-LINK -->").length,2);
 });
+
+test("Cloudflare-current notice is review-only until distinct canonical cutover and TLS evidence is approved",()=>{
+ const a=fixture();a.canonicalHostProvider="cloudflare-pages";a.profile="current-cloudflare-pages-email-inquiry-voluntary-booking";
+ a.pageSha256=createHash("sha256").update(renderCurrentPrivacy({effectiveDate:a.effectiveDate,hostingProvider:"cloudflare-pages"})).digest("hex");
+ const html=renderCurrentPrivacy({review:true,hostingProvider:"cloudflare-pages"}).toString();assert.match(html,/currently delivered by Cloudflare Pages/);assert.match(html,/prospective until canonical cutover/);assert.doesNotMatch(html,/currently delivered by Vercel/);
+ assert.throws(()=>currentPrivacyCandidate({},a,"DR-LEADS-001"));
+ a.evidence={...a.evidence,canonicalCutoverEvidence:"synthetic canonical domain live verification",canonicalRoutesAndTlsEvidence:"synthetic route and certificate evidence"};
+ const bytes=currentPrivacyCandidate({},a,"DR-LEADS-001").bytes.toString();assert.match(bytes,/Cloudflare Pages privacy policy/);
+ assert.throws(()=>currentPrivacyCandidate({origin:"https://fixture.invalid"},a,"DR-LEADS-001"));
+ assert.throws(()=>renderCurrentPrivacy({review:true,hostingProvider:"constructor"}));
+});

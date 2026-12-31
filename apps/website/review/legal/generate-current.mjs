@@ -10,4 +10,6 @@ const root=fileURLToPath(new URL("../../../../public/icon-192.png",import.meta.u
 await copyFile(root,join(dir,"icon-192.png"));await chmod(join(dir,"icon-192.png"),0o600);
 const html=renderCurrentPrivacy({review:true}).toString().replace('src="/icon-192.png"','src="icon-192.png"');
 await writeFile(join(dir,"index.html"),html,{mode:0o600});
+const prospective=renderCurrentPrivacy({review:true,hostingProvider:"cloudflare-pages"}).toString().replace('src="/icon-192.png"','src="icon-192.png"');
+await writeFile(join(dir,"cloudflare-post-cutover-review.html"),prospective,{mode:0o600});
 console.log("Private local current-only notice review; no web server or deployment:",dir);
