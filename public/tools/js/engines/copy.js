@@ -7,7 +7,7 @@ window.DigiRiseEngines['ad-copy-generator'] = {
   
   renderInput(container, ctx) {
     container.innerHTML = `
-      <div style="color:var(--muted); font-size:14px; margin-bottom:12px;">Tell me what to write an ad for.</div>
+      <div style="color:var(--muted); font-size:14px; margin-bottom:12px;">Enter a short brief for rule-based ad-copy templates (not AI). Review all claims and offers before use.</div>
       <div style="font-size:12px; color:#888;">Example: "Write a casual ad for a dentist in Mumbai offering free checkup"</div>
     `;
   },
@@ -15,7 +15,7 @@ window.DigiRiseEngines['ad-copy-generator'] = {
   async run(inputs, ctx) {
     const q = inputs.q.toLowerCase();
     
-    // Dummy parsing
+    // Local keyword matching
     let industry = "business";
     if (q.includes('dentist') || q.includes('dental')) industry = 'dental clinic';
     else if (q.includes('gym') || q.includes('fitness')) industry = 'fitness center';
@@ -31,7 +31,7 @@ window.DigiRiseEngines['ad-copy-generator'] = {
     
     let offer = "exclusive offer";
     if (q.includes('free checkup')) offer = "Free Checkup";
-    if (q.includes('% off')) offer = q.match(/(\d+% off)/)[1];
+    const discount=q.match(/(\d+% off)/);if(discount)offer=discount[1];
     
     // Fetch patterns
     let patterns;
@@ -46,12 +46,12 @@ window.DigiRiseEngines['ad-copy-generator'] = {
       };
     }
     
-    const selectedPatterns = patterns[tone] || patterns['Professional'];
+    const selectedPatterns = (patterns[tone] || patterns['Professional'] || []).filter(x=>typeof x==='string');if(!selectedPatterns.length)throw Error('Template data unavailable.');
     
     let numVariants = 1; // Standard
     if (ctx.mode === 'pro') numVariants = 3;
     if (ctx.mode === 'max') numVariants = 6;
-    if (ctx.mode === 'kill') numVariants = 10;
+    
     
     const shuffled = [...selectedPatterns].sort(() => 0.5 - Math.random());
     const selected = shuffled.slice(0, numVariants);
@@ -65,23 +65,14 @@ window.DigiRiseEngines['ad-copy-generator'] = {
     return { generated, tone };
   },
   
-  renderResult(container, data, ctx) {
-    let html = `<div style="margin-bottom:10px; color:var(--muted); font-size:12px;">Tone: ${data.tone} | Generated: ${data.generated.length}</div>`;
-    
-    html += `<div style="display:flex; flex-direction:column; gap:10px;">`;
-    data.generated.forEach((copy, idx) => {
-      html += `
-        <div class="copy-card" onclick="navigator.clipboard.writeText(this.innerText); alert('Copied!')" style="background:rgba(255,255,255,0.04); padding:15px; border-radius:12px; cursor:pointer; font-size:14px; line-height:1.5;">
-          ${copy}
-        </div>
-      `;
-    });
-    html += `</div>`;
-    
-    if (ctx.isVerbose) {
-      html += `<div style="margin-top:10px; font-size:12px; color:var(--accent);">Pro Tip: A/B test at least 3 variants simultaneously to find the winner.</div>`;
+  renderResult(container,data,ctx){
+    const frag=document.createDocumentFragment();
+    frag.append(DigiRiseToolSafety.text('p','Local templates · '+data.tone+' · '+data.generated.length+' examples'));
+    for(const value of data.generated){
+      const card=DigiRiseToolSafety.text('div',value,'copy-card');card.style.cssText='background:rgba(255,255,255,0.04);padding:15px;border-radius:12px;white-space:pre-wrap;';
+      card.append(DigiRiseToolSafety.copyButton(value,'Copy template'));frag.append(card);
     }
-    
-    container.innerHTML = html;
+    frag.append(DigiRiseToolSafety.text('p','Draft only. Verify factual claims, terms and offers before publishing.'));
+    container.replaceChildren(frag);
   }
 };

@@ -1,57 +1,20 @@
-// tools/js/engines/wa-link.js
-window.DigiRiseEngines = window.DigiRiseEngines || {};
-window.DigiRiseEngines['whatsapp-link'] = {
-  id: 'whatsapp-link',
-  name: 'WA Link Gen',
-  icon: '📱',
-  
-  renderInput(container, ctx) {
-    container.innerHTML = `
-      <div style="color:var(--muted); font-size:14px; margin-bottom:12px;">Format: "Number: +919876543210, Msg: Hello there!"</div>
-    `;
+// Generate a WhatsApp click-to-chat link locally; no remote QR or contact lookup.
+window.DigiRiseEngines=window.DigiRiseEngines||{};
+window.DigiRiseEngines['whatsapp-link']={
+  id:'whatsapp-link',name:'WA Link Gen',icon:'📱',
+  renderInput(container){container.replaceChildren(DigiRiseToolSafety.text('p','Format: Number: +12025550123, Msg: Hello. Use full international digits. The message is optional.'))},
+  async run(inputs){
+    const q=String(inputs.q||'').trim();
+    const match=q.match(/^(?:number\s*:\s*)?\+?([1-9]\d{7,14})(?=$|\s|,)(?:\s*,?\s*(?:msg|message):\s*([\s\S]*))?$/i);
+    if(!match)throw Error('Enter full international digits, optionally followed by Msg: your text.');
+    const number=match[1],message=match[2]||'';
+    if(message.length>2000)throw Error('Keep the optional message under 2,000 characters.');
+    return {link:'https://wa.me/'+number+(message?'?text='+encodeURIComponent(message):'')};
   },
-  
-  async run(inputs, ctx) {
-    const q = inputs.q;
-    
-    // Naive parsing
-    let numMatch = q.match(/(?:\+?\d{10,12})/);
-    let number = numMatch ? numMatch[0].replace(/\D/g, '') : '';
-    if(!number) throw new Error("Could not detect a 10+ digit phone number.");
-    
-    // Extract message
-    let msgMatch = q.match(/(?:msg|message):\s*(.+)/i);
-    let msg = msgMatch ? msgMatch[1] : '';
-    
-    const link = `https://wa.me/${number}?text=${encodeURIComponent(msg)}`;
-    
-    return { number, msg, link };
-  },
-  
-  renderResult(container, data, ctx) {
-    let html = `
-      <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:12px; word-break:break-all; margin-bottom:15px;">
-        <a href="${data.link}" target="_blank" style="color:var(--accent); text-decoration:none; font-weight:600;">${data.link}</a>
-      </div>
-      <div style="display:flex; gap:10px;">
-        <button onclick="navigator.clipboard.writeText('${data.link}'); alert('Copied!')" class="cmd-submit" style="border-radius:8px; padding:0 15px; width:auto; font-size:14px;">Copy Link</button>
-        <button onclick="window.open('${data.link}', '_blank')" class="cmd-submit" style="border-radius:8px; padding:0 15px; width:auto; font-size:14px; background:rgba(255,255,255,0.1); color:#fff;">Test Open</button>
-      </div>
-    `;
-    
-    if (ctx.isVerbose) {
-      // In a real app we would load a qrcode.js bundle here. 
-      // For this implementation without an external lib, we will just use a generic QR API as a fallback if permitted, 
-      // but the prompt said NO API KEYS and prefer bundled. 
-      // We'll simulate the QR code visually.
-      html += `
-        <div style="margin-top:15px; padding:15px; background:#fff; display:inline-block; border-radius:8px;">
-           <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(data.link)}" alt="QR Code" style="display:block;">
-        </div>
-        <div style="font-size:11px; color:var(--muted); margin-top:5px;">QR generated securely.</div>
-      `;
-    }
-    
-    container.innerHTML = html;
+  renderResult(container,data){
+    const url=new URL(data.link);
+    if(url.origin!=='https://wa.me'||url.username||url.password||!/^\/[1-9]\d{7,14}$/.test(url.pathname))throw Error('Invalid WhatsApp link.');
+    const a=DigiRiseToolSafety.text('a',url.href);a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='display:block;overflow-wrap:anywhere;color:var(--accent);';
+    container.replaceChildren(a,DigiRiseToolSafety.copyButton(url.href,'Copy link'),DigiRiseToolSafety.text('p','Generated on this page. Opening the link shares the phone number and optional message with WhatsApp. Nothing is sent automatically. QR generation is not offered because it would require sharing the complete link with another service.'));
   }
 };

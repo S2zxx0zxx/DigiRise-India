@@ -34,31 +34,19 @@ window.DigiRiseEngines['hashtag-generator'] = {
       db["generic"] = ["#trending", "#viral", "#foryou", "#explorepage", "#instagood", "#marketing", "#business", "#growth"];
     }
     
-    let count = 5; // 2026 IG best practice
+    let count = 5; // Local suggestion count
     if (ctx.mode === 'pro') count = 15;
     if (ctx.mode === 'max') count = 30;
     
-    const pool = db[matchedNiche];
+    const pool=(db[matchedNiche]||[]).filter(x=>typeof x==='string');if(!pool.length)throw Error('No local suggestions available.');
     const shuffled = [...pool].sort(() => 0.5 - Math.random());
     const selected = shuffled.slice(0, count);
     
     return { niche: matchedNiche, tags: selected };
   },
   
-  renderResult(container, data, ctx) {
-    const text = data.tags.join(" ");
-    
-    let html = `
-      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Found ${data.tags.length} tags for "${data.niche}"</div>
-      <div class="copy-card" onclick="navigator.clipboard.writeText(this.innerText); alert('Copied!')" style="background:rgba(255,255,255,0.04); padding:15px; border-radius:12px; cursor:pointer; font-size:14px; line-height:1.6; color:var(--accent);">
-        ${text}
-      </div>
-    `;
-    
-    if (ctx.isVerbose) {
-      html += `<div style="margin-top:10px; font-size:12px; color:#aaa;">Best practice: Instagram algorithms in 2026 prefer exactly 3-5 highly relevant hashtags over spamming 30. Use Pro/Max mode if you are optimizing for TikTok or X instead.</div>`;
-    }
-    
-    container.innerHTML = html;
+  renderResult(container,data){
+    const text=data.tags.join(' '),card=DigiRiseToolSafety.text('div',text,'copy-card');card.style.cssText='padding:15px;border-radius:12px;overflow-wrap:anywhere;';
+    container.replaceChildren(DigiRiseToolSafety.text('p',data.tags.length+' local tag suggestions for '+data.niche),card,DigiRiseToolSafety.copyButton(text,'Copy hashtags'),DigiRiseToolSafety.text('p','Suggestions from a static list; popularity and performance are not measured.'));
   }
 };

@@ -256,6 +256,42 @@ async def main():
             checked+=1
         await context.close()
         print("LEGACY_ROUTE_COUNT",checked)
+        # Browser-local tools: no model claims, raw input persistence or raw URL navigation.
+        context=await browser.new_context(service_workers="block",viewport={"width":390,"height":900})
+        page=await context.new_page()
+        await page.goto(ROOT+"/tools/",wait_until="domcontentloaded")
+        await page.locator("#allToolsGrid .tool-card").first.wait_for()
+        assert "Claude Opus" not in await page.locator("body").inner_text()
+        assert "No AI model is connected" in await page.locator("body").inner_text()
+        for tool in ["meta-tag-analyzer","hashtag-generator","whatsapp-link","caption-length"]:
+            assert await page.locator(f'#allToolsGrid a[href="/tools/?tool={tool}"]').count()==1
+        # Legacy browser-local prompt records remain untouched until a visitor chooses to clear them.
+        await page.evaluate("""localStorage.setItem('dr_tools_history', JSON.stringify([{tool:'roi-calculator',inputSummary:'Synthetic historical text'}]))""")
+        await page.locator("#toolSelect").select_option("roi-calculator")
+        assert await page.locator("#cmdInput").is_visible()
+        await page.locator("#cmdInput").fill("Spend 15000, CPC 15, CVR 2.5%, AOV 1500")
+        await page.locator("#cmdSubmit").click()
+        await page.get_by_text("2.50x",exact=True).wait_for()
+        assert "requires non-ad cost" in await page.locator("#workStream").inner_text()
+        await page.locator("#toolSelect").select_option("meta-tag-analyzer")
+        await page.locator("#cmdInput").fill("<head><title>&lt;img src=x&gt;</title><meta name='description' content='Literal text'></head>")
+        await page.locator("#cmdSubmit").click()
+        await page.get_by_text("<img src=x>",exact=True).wait_for()
+        assert await page.locator("#workStream img").count()==0
+        await page.locator("#toolSelect").select_option("whatsapp-link")
+        await page.locator("#cmdInput").fill("Number: +12025550123, Msg: Synthetic browser fixture")
+        await page.locator("#cmdSubmit").click()
+        await page.locator('#workStream a[href^="https://wa.me/12025550123"]').wait_for()
+        assert await page.locator("#workStream img").count()==0
+        assert page.url.rstrip("/")==ROOT+"/tools"
+        assert "Synthetic historical text" in await page.evaluate("localStorage.getItem('dr_tools_history')")
+        await page.get_by_role("button",name="All tools",exact=True).click()
+        await page.get_by_role("button",name="Recent",exact=True).click()
+        assert "Synthetic historical text" not in await page.locator("#recentList").inner_text()
+        await page.get_by_role("button",name="Clear older browser tool history").click()
+        assert await page.evaluate("localStorage.getItem('dr_tools_history')") is None
+        await context.close()
+        print("PUBLIC_TOOLS_BROWSER_PASS",True)
         # Reference capture is independent of the candidate. A live-site failure is not a passed visual comparison.
         try:
             for width in [360,390,768,1024,1440]:

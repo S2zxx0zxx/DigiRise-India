@@ -7,7 +7,7 @@ window.DigiRiseEngines['caption-length'] = {
   
   renderInput(container, ctx) {
     container.innerHTML = `
-      <div style="color:var(--muted); font-size:14px; margin-bottom:12px;">Paste your caption text below to check its length against social limits.</div>
+      <div style="color:var(--muted); font-size:14px; margin-bottom:12px;">Paste your caption text to estimate its length against common platform limits. Actual platform counting rules may differ.</div>
     `;
   },
   
@@ -15,7 +15,7 @@ window.DigiRiseEngines['caption-length'] = {
     const text = inputs.q;
     if (!text.trim()) throw new Error("Please enter some text.");
     
-    const len = text.length;
+    const len = Array.from(text).length;
     const words = text.trim().split(/\s+/).length;
     
     const platforms = [
@@ -51,7 +51,7 @@ window.DigiRiseEngines['caption-length'] = {
           </div>
           <div style="text-align:right;">
             <div style="font-size:14px; font-weight:600;">${badge}</div>
-            ${ctx.isVerbose && isIdeal ? `<div style="font-size:11px; color:var(--accent); margin-top:4px;">✨ Ideal Length</div>` : ''}
+            ${ctx.isVerbose && isIdeal ? `<div style="font-size:11px; color:var(--accent); margin-top:4px;">Within illustrative range</div>` : ''}
           </div>
         </div>
       `;

@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const cache = {};           // {url|strategy : data}
   let currentStrategy = 'mobile';
   let currentUrl = '';
+  let activeRequest; let generation=0;
 
   // Strategy tabs
   document.querySelectorAll('#strategyTabs .tab-btn').forEach(btn => {
@@ -20,18 +21,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Auto-run via ?url=&autorun=1
-  const params = new URLSearchParams(window.location.search);
-  if (params.has('url')) urlInput.value = params.get('url');
-  if (params.get('autorun') === '1' && urlInput.value) runAudit();
-
   runBtn.addEventListener('click', () => runAudit());
   urlInput.addEventListener('keypress', e => { if (e.key === 'Enter') runAudit(); });
 
   async function runAudit(fromTab) {
-    let url = urlInput.value.trim();
-    if (!url) return alert('Enter a URL');
-    if (!url.startsWith('http')) url = 'https://' + url;
+    let url;try{url=DigiRiseToolSafety.publicUrl(urlInput.value);}catch(e){alert(e.message);return;}
+    activeRequest?.abort(); const request=++generation; activeRequest=new AbortController(); const controller=activeRequest;
     currentUrl = url;
 
     const key = url + '|' + currentStrategy;
@@ -47,15 +42,19 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const api = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=${currentStrategy}` +
                     `&category=performance&category=accessibility&category=best-practices&category=seo`;
-        const res = await fetch(api);
+        const timeout=setTimeout(()=>controller.abort(),30000);
+        let res;try{res=await fetch(api,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});}finally{clearTimeout(timeout);}
         if (!res.ok) throw new Error('API ' + res.status);
-        data = await res.json();
+        data=await res.json();if(!data.lighthouseResult)throw Error('Google did not return a Lighthouse report.');
+        if (request!==generation) return;
+        if (Object.keys(cache).length>=20) delete cache[Object.keys(cache)[0]];
         cache[key] = data;
       } catch (err) {
+        if(request!==generation)return;
         const msg = /429|500|quota/i.test(err.message)
           ? 'Google API busy hai — 1 min baad try karo.'
           : err.message + ' — check URL is publicly accessible.';
-        logTerm(`<span class="term-err">> ERROR: ${msg}</span>`);
+        logTerm('> ERROR: '+msg, true);
         return;
       }
     } else {
@@ -64,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     logTerm('> PARSING FULL REPORT...');
     render(data);
-    setTimeout(() => { term.classList.remove('active'); resultBlock.classList.add('active'); }, 700);
+    setTimeout(() => { if(request===generation){term.classList.remove('active'); resultBlock.classList.add('active');} }, 700);
   }
 
   function scoreClass(s) { return s >= 90 ? 'good' : s >= 50 ? 'warn' : 'poor'; }
@@ -122,13 +121,14 @@ document.addEventListener('DOMContentLoaded', () => {
       .filter(x => x.details && x.details.type === 'opportunity' && (x.details.overallSavingsMs||0) > 0)
       .sort((x,y) => y.details.overallSavingsMs - x.details.overallSavingsMs)
       .slice(0, 6);
+    const escape = value => String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
     const oppList = $('oppList'), oppBlock = $('oppBlock');
     if (opps.length) {
       oppList.innerHTML = opps.map(o => {
         const s = o.details.overallSavingsMs;
         const kb = o.details.overallSavingsBytes ? ' · ~' + Math.round(o.details.overallSavingsBytes/1024) + ' KB bachao' : '';
         return `<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:11px 14px;">
-          <span style="font-size:12.5px;font-weight:700;color:#fff;">${o.title}</span>
+          <span style="font-size:12.5px;font-weight:700;color:#fff;">${escape(o.title)}</span>
           <span style="font-size:11px;font-weight:800;color:var(--accent,#f0a825);white-space:nowrap;">~${(s/1000).toFixed(1)} s bachao${kb}</span>
         </div>`;
       }).join('');
@@ -151,10 +151,10 @@ document.addEventListener('DOMContentLoaded', () => {
     logTerm('> REPORT READY ✓');
   }
 
-  function logTerm(msg) {
+  function logTerm(msg,error=false) {
     const div = document.createElement('div');
     div.className = 'term-line';
-    div.innerHTML = msg;
+    div.textContent = msg; if(error)div.classList.add('term-err');
     term.appendChild(div);
   }
 });

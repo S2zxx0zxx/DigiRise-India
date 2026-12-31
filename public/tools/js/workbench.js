@@ -1,374 +1,162 @@
-// tools/js/workbench.js
-// Central controller for the AI Agent Workbench
-
+// Browser-local utility workbench; no remote AI agent or persistent prompt history.
 window.DigiRiseWorkbench = {
   engines: window.DigiRiseEngines || {},
-  state: {
-    activeToolId: null,
-    stream: []
+  standalone: new Set(['website-speed-checker','ad-budget-calculator','roi-calculator','ad-copy-generator']),
+  state: {activeToolId:null, recent:[], generation:0, running:false},
+  init(){
+    this.cacheDOM(); this.bindEvents(); this.renderRail(); this.loadHubUI();
+    const tool=new URLSearchParams(window.location.search).get('tool');
+    // Only a known tool ID can be loaded; no prompt, input or automatic execution from URL.
+    if(tool && Object.hasOwn(this.engines,tool)){this.toolSelect.value=tool;this.loadTool(tool);}
+    else this.showEmptyState();
   },
-
-  init() {
-    this.cacheDOM();
-    this.bindEvents();
-    this.renderRail();
-    this.loadHubUI(); // Replaces hub.js
-    
-    // Parse URL for deep links
-    const params = new URLSearchParams(window.location.search);
-    const toolSlug = params.get('tool') || params.get('q');
-    
-    if (toolSlug && this.engines[toolSlug]) {
-      this.toolSelect.value = toolSlug;
-      this.loadTool(toolSlug);
-    } else {
-      this.showEmptyState();
-    }
+  cacheDOM(){
+    for(const id of ['toolSelect','modeSelect','agentSelect','cmdInput','cmdSubmit'])this[id]=document.getElementById(id);
+    this.workspace=document.getElementById('workspace');
+    this.fanSection=document.querySelector('.hub-fan-section');
+    this.heroSection=document.querySelector('.hub-hero');
+    this.workStream=document.getElementById('workStream')||document.createElement('div');
+    this.workStream.id='workStream';this.workStream.className='work-stream';this.workStream.setAttribute('aria-live','polite');
+    if(!this.workStream.isConnected)this.workspace.append(this.workStream);
+    this.toolRail=document.getElementById('toolRail')||document.createElement('div');
+    this.toolRail.id='toolRail';this.toolRail.className='tool-rail';
+    if(!this.toolRail.isConnected)document.querySelector('.hub-main').insertBefore(this.toolRail,this.workspace);
   },
-
-  cacheDOM() {
-    this.toolSelect = document.getElementById('toolSelect');
-    this.modeSelect = document.getElementById('modeSelect');
-    this.agentSelect = document.getElementById('agentSelect');
-    this.cmdInput = document.getElementById('cmdInput');
-    this.cmdSubmit = document.getElementById('cmdSubmit');
-    
-    this.workspace = document.getElementById('workspace');
-    this.fanSection = document.querySelector('.hub-fan-section');
-    this.heroSection = document.querySelector('.hub-hero');
-    
-    // Create Stream container if it doesn't exist
-    let stream = document.getElementById('workStream');
-    if (!stream) {
-      stream = document.createElement('div');
-      stream.id = 'workStream';
-      stream.className = 'work-stream';
-      
-      // We will place it inside the workspace, but we need to keep the header/tabs.
-      // Wait, the prompt says workspace contains the stream. 
-      // I will just append it to the main content area.
-      this.workspace.appendChild(stream);
-    }
-    this.workStream = stream;
-    
-    // Left Rail
-    let rail = document.getElementById('toolRail');
-    if (!rail) {
-      rail = document.createElement('div');
-      rail.id = 'toolRail';
-      rail.className = 'tool-rail';
-      const main = document.querySelector('.hub-main');
-      main.insertBefore(rail, this.workspace);
-    }
-    this.toolRail = rail;
-  },
-
-  bindEvents() {
-    this.cmdSubmit.addEventListener('click', () => this.handleCommand());
-    this.cmdInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') this.handleCommand();
+  bindEvents(){
+    this.cmdSubmit.addEventListener('click',()=>this.handleCommand());
+    this.cmdInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();this.handleCommand();}});
+    this.toolSelect.addEventListener('change',()=>{
+      if(Object.hasOwn(this.engines,this.toolSelect.value))this.loadTool(this.toolSelect.value);
+      else this.showEmptyState();
     });
-    
-    this.toolSelect.addEventListener('change', () => {
-      const toolId = this.toolSelect.value;
-      if (toolId && toolId !== 'auto' && this.engines[toolId]) {
-        this.loadTool(toolId);
-      } else {
-        this.showEmptyState();
+    document.getElementById('clearRunBtn')?.addEventListener('click',()=>{this.cmdInput.value='';this.state.recent=[];this.showEmptyState();this.toolSelect.value='auto';this.loadRecent();});
+    document.getElementById('whatsNewBtn')?.addEventListener('click',()=>this.showNotice('Free local tools and estimates. No AI models or paid tool modes are connected. Full SEO audit is not available; request an inquiry for review.'));
+    document.getElementById('tourBtn')?.addEventListener('click',()=>this.showNotice('Choose a tool and enter its requested input. Summary or detailed output changes only available local examples and explanation. Public website checks may contact external providers.'));
+  },
+  showNotice(message){
+    const existing=document.getElementById('dr-tool-notice');
+    if(existing){existing.textContent=message;existing.focus();return;}
+    const p=DigiRiseToolSafety.text('p',message,'hub-tool-notice');p.id='dr-tool-notice';p.setAttribute('role','status');p.tabIndex=-1;this.heroSection.append(p);p.focus();
+  },
+  renderRail(){
+    this.toolRail.replaceChildren();
+    const back=DigiRiseToolSafety.text('button','All tools','rail-btn');back.type='button';back.addEventListener('click',()=>{this.toolSelect.value='auto';this.showEmptyState();});this.toolRail.append(back);
+    for(const engine of Object.values(this.engines)){
+      const btn=DigiRiseToolSafety.text('button',engine.icon+' '+engine.name,'rail-btn');btn.type='button';btn.dataset.id=engine.id;
+      btn.addEventListener('click',()=>{this.toolSelect.value=engine.id;this.loadTool(engine.id);this.cmdInput.focus();});this.toolRail.append(btn);
+    }
+  },
+  setHubVisible(value){
+    this.heroSection.style.display='block'; // Keep command input available while a utility is selected.
+    this.fanSection.style.display=value?'block':'none';
+    for(const selector of ['.workspace-content','.workspace-header','.tour-row']){
+      const node=document.querySelector(selector);if(node)node.style.display=value?'':'none';
+    }
+  },
+  clearActive(){
+    this.state.generation++;this.state.running=false;this.cmdSubmit.disabled=false;this.workStream.replaceChildren();
+  },
+  showEmptyState(){
+    this.clearActive();this.state.activeToolId=null;this.workStream.style.display='none';this.setHubVisible(true);this.updateRailSelection(null);
+  },
+  loadTool(toolId){
+    if(!Object.hasOwn(this.engines,toolId))return;
+    this.clearActive();this.state.activeToolId=toolId;this.setHubVisible(false);this.workStream.style.display='flex';this.updateRailSelection(toolId);
+    const engine=this.engines[toolId], card=DigiRiseToolSafety.text('div','','stream-card system-card');
+    const header=DigiRiseToolSafety.text('div',engine.icon+' '+engine.name,'card-header');
+    const body=DigiRiseToolSafety.text('div','','card-body');engine.renderInput(body,this.getContext());
+    card.append(header,body);this.workStream.append(card);
+  },
+  updateRailSelection(toolId){document.querySelectorAll('.rail-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.id===toolId));},
+  getContext(){
+    const mode=['standard','pro','max'].includes(this.modeSelect.value)?this.modeSelect.value:'standard';
+    return {mode,isPro:mode!=='standard',isVerbose:mode!=='standard',isKill:false,isFast:mode==='standard'};
+  },
+  toolHref(id){return this.standalone.has(id)?'/tools/'+id+'/':'/tools/?tool='+encodeURIComponent(id);},
+  async loadHubUI(){
+    const fanDeck=document.getElementById('fanDeck'),grid=document.getElementById('allToolsGrid');
+    try{
+      const r=await fetch('/tools/tools.json',{credentials:'same-origin'});if(!r.ok)throw Error('Tool list unavailable');
+      const data=await r.json();
+      for(const [i,t] of data.tools.entries()){
+        const available=Object.hasOwn(this.engines,t.id);
+        const card=document.createElement(available?'a':'div');card.className='tool-card'+(available?'':' disabled');
+        if(available)card.href=this.toolHref(t.id);else card.setAttribute('aria-disabled','true');
+        const title=DigiRiseToolSafety.text('div',String(t.name)+(available?'':' (not available)'),'tc-title');
+        card.append(DigiRiseToolSafety.text('div',t.icon,'tc-icon'),title,DigiRiseToolSafety.text('div',t.description,'tc-desc'));
+        grid.append(card);
+        const fan=document.createElement(available?'button':'div');fan.className='fan-card '+(['tilt-left-2','tilt-left-1','tilt-center','tilt-right-1','tilt-right-2'][i]||'tilt-right-2')+(available?'':' soon');
+        fan.append(DigiRiseToolSafety.text('div',t.icon,'fc-icon'),DigiRiseToolSafety.text('div',t.name,'fc-label'));
+        if(available){fan.type='button';fan.addEventListener('click',()=>{this.toolSelect.value=t.id;this.loadTool(t.id);this.cmdInput.focus();});}
+        else fan.setAttribute('aria-disabled','true');
+        fanDeck.append(fan);
       }
+    }catch{this.showNotice('The tool list is unavailable. You can still select a tool from the command menu.');}
+    const tabs=document.querySelectorAll('.tab-btn'),panes=document.querySelectorAll('.tab-pane');
+    tabs.forEach(btn=>btn.addEventListener('click',()=>{
+      tabs.forEach(b=>b.classList.toggle('active',b===btn));panes.forEach(p=>p.classList.toggle('active',p.id==='pane-'+btn.dataset.tab));
+      if(btn.dataset.tab==='recent')this.loadRecent();
+      if(btn.dataset.tab==='guides')this.loadGuides();
+    }));
+    document.getElementById('hubSearchInput')?.addEventListener('input',e=>{
+      const q=e.target.value.toLowerCase();for(const card of grid.querySelectorAll('.tool-card'))card.style.display=card.textContent.toLowerCase().includes(q)?'':'none';
     });
+    document.getElementById('viewToggle')?.addEventListener('click',()=>grid.classList.toggle('list-view'));
   },
-
-  renderRail() {
-    this.toolRail.innerHTML = '';
-    Object.values(this.engines).forEach(engine => {
-      const btn = document.createElement('button');
-      btn.className = 'rail-btn';
-      btn.innerHTML = `<span class="rail-icon">${engine.icon}</span> <span class="rail-name">${engine.name}</span>`;
-      btn.dataset.id = engine.id;
-      btn.addEventListener('click', () => {
-        this.toolSelect.value = engine.id;
-        this.loadTool(engine.id);
-      });
-      this.toolRail.appendChild(btn);
-    });
+  loadGuides(){
+    const grid=document.getElementById('guidesGrid');if(!grid||grid.childElementCount)return;
+    const a=DigiRiseToolSafety.text('a','DigiRise articles and tool guides','tool-card');a.href='/blog/';grid.append(a);
   },
-
-  showEmptyState() {
-    this.state.activeToolId = null;
-    this.workStream.style.display = 'none';
-    
-    // Show original hub stuff
-    this.heroSection.style.display = 'block';
-    this.fanSection.style.display = 'block';
-    const workspaceContent = document.querySelector('.workspace-content');
-    if(workspaceContent) workspaceContent.style.display = 'block';
-    
-    this.updateRailSelection(null);
-  },
-
-  loadTool(toolId) {
-    this.state.activeToolId = toolId;
-    this.heroSection.style.display = 'none';
-    this.fanSection.style.display = 'none';
-    const workspaceContent = document.querySelector('.workspace-content');
-    if(workspaceContent) workspaceContent.style.display = 'none';
-    const workspaceHeader = document.querySelector('.workspace-header');
-    if(workspaceHeader) workspaceHeader.style.display = 'none';
-    const tourRow = document.querySelector('.tour-row');
-    if(tourRow) tourRow.style.display = 'none';
-    
-    this.workStream.style.display = 'flex';
-    
-    this.updateRailSelection(toolId);
-    
-    const engine = this.engines[toolId];
-    if (!engine) return;
-
-    // Create a new interaction card for the tool UI
-    const card = document.createElement('div');
-    card.className = 'stream-card system-card';
-    
-    const header = document.createElement('div');
-    header.className = 'card-header';
-    header.innerHTML = `<span class="card-icon">${engine.icon}</span> <strong>${engine.name}</strong> loaded.`;
-    card.appendChild(header);
-    
-    const body = document.createElement('div');
-    body.className = 'card-body';
-    
-    const ctx = this.getContext();
-    engine.renderInput(body, ctx);
-    card.appendChild(body);
-    
-    this.workStream.appendChild(card);
-    this.scrollToBottom();
-  },
-
-  updateRailSelection(toolId) {
-    document.querySelectorAll('.rail-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.id === toolId);
-    });
-  },
-
-  getContext() {
-    const agent = this.agentSelect.value;
-    const mode = this.modeSelect.value;
-    
-    return {
-      agent,
-      mode,
-      isPro: agent.includes('pro') || agent.includes('opus') || agent.includes('max'),
-      isVerbose: agent.includes('max') || agent.includes('opus'),
-      isKill: mode === 'kill',
-      isFast: agent.includes('easy') || mode === 'standard'
-    };
-  },
-
-  async loadHubUI() {
-    const fanDeck = document.getElementById('fanDeck');
-    const allToolsGrid = document.getElementById('allToolsGrid');
-    if (!fanDeck || !allToolsGrid) return;
-    
-    try {
-      const res = await fetch('/tools/tools.json');
-      const data = await res.json();
-      
-      data.tools.forEach((t, i) => {
-        // Grid
-        const card = document.createElement('a');
-        card.href = t.status !== 'soon' ? `/tools/${t.slug}/` : '#';
-        card.className = `tool-card ${t.status === 'soon' ? 'disabled' : ''}`;
-        card.innerHTML = `
-          <div class="tc-icon">${t.icon}</div>
-          <div class="tc-title">${t.name} <span class="status-dot ${t.status}"></span></div>
-          <div class="tc-desc">${t.description}</div>
-        `;
-        allToolsGrid.appendChild(card);
-
-        // Fan Deck
-        const tiltClasses = ['tilt-left-2', 'tilt-left-1', 'tilt-center', 'tilt-right-1', 'tilt-right-2'];
-        const tiltClass = tiltClasses[i] || 'tilt-right-2';
-        const fanCard = document.createElement('div');
-        fanCard.className = `fan-card ${tiltClass} ${t.status === 'soon' ? 'soon' : ''}`;
-        fanCard.innerHTML = `<div class="fc-icon">${t.icon}</div><div class="fc-label">${t.name}</div>`;
-        if (t.status !== 'soon') {
-          fanCard.addEventListener('click', () => {
-            this.toolSelect.value = t.slug;
-            this.cmdInput.focus();
-          });
-          fanCard.addEventListener('dblclick', () => {
-            window.location.href = `/tools/${t.slug}/`;
-          });
-        }
-        fanDeck.appendChild(fanCard);
-      });
-    } catch(e) { console.warn('Tools.json failed to load', e); }
-
-    // Typewriter placeholders
-    const placeholders = ["Check my website speed...", "Plan my ad budget...", "Calculate ROI for 5000 spend...", "Write ad copy for fashion brand..."];
-    let phIdx = 0;
-    setInterval(() => {
-      phIdx = (phIdx + 1) % placeholders.length;
-      if (this.cmdInput) this.cmdInput.placeholder = placeholders[phIdx];
-    }, 3000);
-
-    // Tabs
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    const tabPanes = document.querySelectorAll('.tab-pane');
-    tabBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        tabBtns.forEach(b => b.classList.remove('active'));
-        tabPanes.forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        const pane = document.getElementById('pane-' + btn.dataset.tab);
-        if (pane) pane.classList.add('active');
-        if (btn.dataset.tab === 'recent') this.loadRecent();
-      });
-    });
-
-    // Search
-    const searchInput = document.getElementById('hubSearchInput');
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        const q = e.target.value.toLowerCase();
-        const cards = allToolsGrid.querySelectorAll('.tool-card');
-        cards.forEach(c => {
-          c.style.display = c.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
-        });
-      });
+  loadRecent(){
+    const list=document.getElementById('recentList');if(!list)return;list.replaceChildren();
+    if(!this.state.recent.length)list.append(DigiRiseToolSafety.text('div','Recent tool names are kept only for this visit. Inputs are not saved.','empty-state'));
+    for(const id of this.state.recent){
+      if(!Object.hasOwn(this.engines,id))continue;
+      const item=DigiRiseToolSafety.text('div','','recent-item'),details=DigiRiseToolSafety.text('div',this.engines[id].name,'ri-details');
+      const run=DigiRiseToolSafety.text('button','Open tool','tool-btn secondary');run.type='button';run.addEventListener('click',()=>{this.toolSelect.value=id;this.loadTool(id);this.cmdInput.focus();});item.append(details,run);list.append(item);
     }
-
-    // View toggle
-    const viewToggle = document.getElementById('viewToggle');
-    if (viewToggle) {
-      viewToggle.addEventListener('click', () => allToolsGrid.classList.toggle('list-view'));
+    // Prior releases stored raw prompts. Do not read or silently erase them; offer an exact-key user action only.
+    const clear=DigiRiseToolSafety.text('button','Clear older browser tool history','tool-btn secondary');clear.type='button';
+    clear.addEventListener('click',()=>{try{localStorage.removeItem('dr_tools_history');clear.textContent='Older tool history cleared';}catch{clear.textContent='Browser storage unavailable';}});list.append(clear);
+  },
+  async handleCommand(){
+    if(this.state.running)return;
+    const input=this.cmdInput.value.trim();
+    let id=this.toolSelect.value;
+    if(id==='auto')id=this.detectTool(input);
+    if(!Object.hasOwn(this.engines,id)){this.showNotice('Choose a tool and enter its input.');return;}
+    if(this.agentSelect.value==='manual'&&this.standalone.has(id)){window.location.assign(this.toolHref(id));return;}
+    if(this.state.activeToolId!==id){this.toolSelect.value=id;this.loadTool(id);}
+    if(!input){this.showNotice('Enter the input requested by the selected tool.');return;}
+    if(input.length>12000){this.showNotice('Input is too long. Keep it under 12,000 characters.');return;}
+    this.state.recent=[id,...this.state.recent.filter(x=>x!==id)].slice(0,8);
+    const engine=this.engines[id], generation=this.state.generation;
+    const result=DigiRiseToolSafety.text('div','','stream-card agent-card');
+    const header=DigiRiseToolSafety.text('div',engine.icon+' '+engine.name,'card-header');
+    const body=DigiRiseToolSafety.text('div','Processing…','card-body');result.append(header,body);
+    this.workStream.append(result);
+    this.state.running=true;this.cmdSubmit.disabled=true;
+    try{
+      const context=this.getContext(), data=await engine.run({q:input},context);
+      if(generation!==this.state.generation)return;
+      body.replaceChildren();engine.renderResult(body,data,context);
+    }catch(err){
+      if(generation===this.state.generation)body.replaceChildren(DigiRiseToolSafety.text('div','Error: '+String(err?.message||'Tool unavailable'),'term-err'));
+    }finally{
+      if(generation===this.state.generation){this.state.running=false;this.cmdSubmit.disabled=false;result.scrollIntoView({block:'nearest'});}
     }
   },
-
-  loadRecent() {
-    const list = document.getElementById('recentList');
-    if (!list) return;
-    try {
-      const history = JSON.parse(localStorage.getItem('dr_tools_history') || '[]');
-      if (history.length === 0) return;
-      list.innerHTML = '';
-      history.forEach(h => {
-        const item = document.createElement('div');
-        item.className = 'recent-item';
-        const d = new Date(h.timestamp);
-        item.innerHTML = `
-          <div class="ri-details">
-            <div class="ri-title">${h.tool}</div>
-            <div class="ri-query">"${h.inputSummary}"</div>
-            <div class="ri-time">${d.toLocaleDateString()} ${d.toLocaleTimeString()}</div>
-          </div>
-          <button class="tool-btn secondary" onclick="window.location.href='/tools/${h.tool}/'">Run in tab</button>
-          <button class="tool-btn secondary" onclick="document.getElementById('cmdInput').value='${h.inputSummary.replace(/'/g, "\\'")}'; document.getElementById('toolSelect').value='${h.tool}'; document.getElementById('cmdSubmit').click();">Run inline</button>
-        `;
-        list.appendChild(item);
-      });
-    } catch(e) {
-      console.warn("Failed to load recent tools:", e);
-    }
-  },
-
-  saveToHistory(inputSummary, toolId) {
-    try {
-      let history = JSON.parse(localStorage.getItem('dr_tools_history') || '[]');
-      history.unshift({
-        tool: toolId,
-        inputSummary: inputSummary,
-        timestamp: new Date().toISOString(),
-        resultSummary: 'Run via AI Workbench'
-      });
-      history = history.slice(0, 10);
-      localStorage.setItem('dr_tools_history', JSON.stringify(history));
-    } catch(e) {
-      console.warn("Failed to save tool history:", e);
-    }
-  },
-
-  async handleCommand() {
-    let toolId = this.toolSelect.value;
-    const inputStr = this.cmdInput.value.trim();
-    
-    if (toolId === 'auto' || toolId === 'manual') {
-      if (toolId === 'auto') {
-        toolId = this.detectTool(inputStr);
-      } else {
-        const tId = this.detectTool(inputStr);
-        window.location.href = `/tools/${tId}/?autorun=1&q=` + encodeURIComponent(inputStr);
-        return;
-      }
-    }
-
-    const engine = this.engines[toolId];
-    if (!engine) return;
-    
-    this.saveToHistory(inputStr, toolId);
-
-    if (this.state.activeToolId !== toolId) {
-      this.toolSelect.value = toolId;
-      this.loadTool(toolId);
-    }
-
-    if (!inputStr) return; // Need input to run
-
-    const userCard = document.createElement('div');
-    userCard.className = 'stream-card user-card';
-    userCard.innerHTML = `<div class="card-body">${inputStr}</div>`;
-    this.workStream.appendChild(userCard);
-    
-    this.cmdInput.value = '';
-    this.scrollToBottom();
-
-    const resultCard = document.createElement('div');
-    resultCard.className = 'stream-card agent-card';
-    resultCard.innerHTML = `<div class="card-header"><span class="card-icon">⚙️</span> <strong>Running ${engine.name}...</strong></div><div class="card-body"><div class="spinner">Processing...</div></div>`;
-    this.workStream.appendChild(resultCard);
-    this.scrollToBottom();
-
-    try {
-      const ctx = this.getContext();
-      const data = await engine.run({ q: inputStr }, ctx);
-      
-      resultCard.querySelector('.card-header').innerHTML = `<span class="card-icon">${engine.icon}</span> <strong>${engine.name}</strong>`;
-      const body = resultCard.querySelector('.card-body');
-      body.innerHTML = '';
-      
-      engine.renderResult(body, data, ctx);
-    } catch (err) {
-      resultCard.querySelector('.card-body').innerHTML = `<div class="term-err" style="color:var(--error,#ff5c5c)">Error: ${err.message}</div>`;
-    }
-    this.scrollToBottom();
-  },
-
-  detectTool(query) {
-    query = query.toLowerCase();
-    if (query.match(/speed|lighthouse|core web vitals|slow/)) return 'website-speed-checker';
-    if (query.match(/budget|spend|cost/)) return 'ad-budget-calculator';
-    if (query.match(/roi|roas|return/)) return 'roi-calculator';
-    if (query.match(/copy|ad text|write/)) return 'ad-copy-generator';
-    if (query.match(/meta|title|seo|og|twitter/)) return 'meta-tag-analyzer';
-    if (query.match(/hash|tag/)) return 'hashtag-generator';
-    if (query.match(/wa|whatsapp|wa.me/)) return 'whatsapp-link';
-    if (query.match(/caption|length/)) return 'caption-length';
-    
-    return 'website-speed-checker';
-  },
-
-  scrollToBottom() {
-    // Only scroll the stream if it's visible
-    if(this.workStream && this.workStream.style.display !== 'none') {
-        this.workStream.scrollTop = this.workStream.scrollHeight;
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-    }
+  detectTool(query){
+    const q=query.toLowerCase();
+    if(/roi|roas|return/.test(q))return 'roi-calculator';
+    if(/whatsapp|wa\.me|(?:number|phone)\s*:/.test(q))return 'whatsapp-link';
+    if(/caption|length/.test(q))return 'caption-length';
+    if(/hashtag/.test(q))return 'hashtag-generator';
+    if(/copy|ad text|write/.test(q))return 'ad-copy-generator';
+    if(/meta|title|og:|seo/.test(q))return 'meta-tag-analyzer';
+    if(/budget|spend|cost/.test(q))return 'ad-budget-calculator';
+    if(/speed|lighthouse|core web vitals|slow|^https?:\/\//.test(q))return 'website-speed-checker';
+    return null; // Never route an unknown private prompt to a network tool.
   }
 };
-
-document.addEventListener('DOMContentLoaded', () => {
-  if (window.DigiRiseWorkbench) {
-    window.DigiRiseWorkbench.init();
-  }
-});
+document.addEventListener('DOMContentLoaded',()=>window.DigiRiseWorkbench.init());

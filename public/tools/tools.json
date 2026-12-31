@@ -4,90 +4,89 @@
       "id": "website-speed-checker",
       "slug": "website-speed-checker",
       "name": "Speed Checker",
-      "description": "Analyze website performance and core web vitals in real-time.",
+      "description": "Request a public website report from Google PageSpeed Insights when available.",
       "status": "live",
       "icon": "⚡",
-      "modes": ["Standard", "Pro", "Max", "Kill"],
-      "guides": ["website-cost-india-2025"]
+      "guides": [
+        "website-cost-india-2025"
+      ]
     },
     {
       "id": "ad-budget-calculator",
       "slug": "ad-budget-calculator",
       "name": "Ad Budget Calculator",
-      "description": "Project your ROI and budget based on real India market CPC/CVR.",
+      "description": "Illustrative ad budget estimates using bundled CPC and conversion assumptions.",
       "status": "live",
       "icon": "💰",
-      "modes": ["Standard", "Pro", "Max", "Kill"],
-      "guides": ["meta-ads-kaise-chalayein-2026"]
+      "guides": [
+        "meta-ads-kaise-chalayein-2026"
+      ]
     },
     {
       "id": "roi-calculator",
       "slug": "roi-calculator",
       "name": "ROI Calculator",
-      "description": "Calculate breakeven CPA and profitability.",
+      "description": "Estimate advertising revenue and ROAS; break-even requires non-ad costs.",
       "status": "live",
       "icon": "📈",
-      "modes": ["Standard", "Pro", "Max", "Kill"],
-      "guides": ["digital-marketing-agency-vs-khud-2026"]
+      "guides": [
+        "digital-marketing-agency-vs-khud-2026"
+      ]
     },
     {
       "id": "ad-copy-generator",
       "slug": "ad-copy-generator",
       "name": "Ad Copy Gen",
-      "description": "Generate high-converting ad copy templates.",
+      "description": "Fill local ad-copy templates; review all claims and offers.",
       "status": "live",
       "icon": "📝",
-      "modes": ["Standard", "Pro", "Max", "Kill"],
-      "guides": ["canva-se-professional-posts-2026"]
+      "guides": [
+        "canva-se-professional-posts-2026"
+      ]
     },
     {
       "id": "meta-tag-analyzer",
       "slug": "meta-tag-analyzer",
       "name": "Meta Tag Analyzer",
-      "description": "Analyze SEO meta tags and preview Google SERP.",
+      "description": "Read public page or pasted HTML metadata; approximate preview, not a full SEO audit.",
       "status": "live",
       "icon": "🔍",
-      "modes": ["Standard", "Pro", "Max", "Kill"],
       "guides": []
     },
     {
       "id": "hashtag-generator",
       "slug": "hashtag-generator",
       "name": "Hashtag Generator",
-      "description": "Generate curated hashtags based on your niche.",
+      "description": "Suggest hashtags from static niche lists; no measured popularity or reach.",
       "status": "live",
       "icon": "#️⃣",
-      "modes": ["Standard", "Pro", "Max", "Kill"],
       "guides": []
     },
     {
       "id": "whatsapp-link",
       "slug": "whatsapp-link",
       "name": "WhatsApp Link",
-      "description": "Generate a custom wa.me link with prefilled message.",
+      "description": "Build a wa.me link locally with an optional message.",
       "status": "live",
       "icon": "📱",
-      "modes": ["Standard", "Pro", "Max", "Kill"],
       "guides": []
     },
     {
       "id": "caption-length",
       "slug": "caption-length",
       "name": "Caption Checker",
-      "description": "Check if your caption fits social media limits.",
+      "description": "Estimate caption length against common platform limits.",
       "status": "live",
       "icon": "✍️",
-      "modes": ["Standard", "Pro", "Max", "Kill"],
       "guides": []
     },
     {
       "id": "seo-audit-generator",
       "slug": "seo-audit-generator",
       "name": "SEO Audit",
-      "description": "Comprehensive technical SEO analysis for Indian small businesses.",
-      "status": "soon",
+      "description": "Full technical SEO audit is not available in the tool hub. Request a separate inquiry.",
+      "status": "unavailable",
       "icon": "🚀",
-      "modes": ["Standard"],
       "guides": []
     }
   ]

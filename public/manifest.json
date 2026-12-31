@@ -48,9 +48,9 @@
   ],
   "shortcuts": [
     {
-      "name": "Free Audit",
+      "name": "Audit inquiry",
       "short_name": "Audit",
-      "description": "Get free digital audit worth ₹3,499",
+      "description": "Request an audit review; scope and timing confirmed separately",
       "url": "/?shortcut=audit#audit",
       "icons": [
         {

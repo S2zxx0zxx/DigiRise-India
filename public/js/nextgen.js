@@ -423,7 +423,7 @@
      11 · WHATSAPP WIDGET (preset chips)
      ─────────────────────────────────────────── */
   function initWaWidget() {
-    var WA = 'mailto:digiriseindia@gmail.com?text=';
+    var WA = 'mailto:digiriseindia@gmail.com?subject=DigiRise%20inquiry&body=';
     var widget = document.createElement('div');
     widget.className = 'ng-wa-widget';
     widget.innerHTML =
@@ -431,19 +431,19 @@
         '<div class="ng-wa-head">' +
           '<div class="ng-wa-avatar">DR</div>' +
           '<div><div class="ng-wa-head-name">DigiRise India</div>' +
-          '<div class="ng-wa-head-status">Usually replies in 10 min</div></div>' +
+          '<div class="ng-wa-head-status">Reply depends on availability</div></div>' +
         '</div>' +
         '<div class="ng-wa-body">' +
           '<div class="ng-wa-msg">Namaste! 👋 Business grow karna hai? Ek option choose karo:</div>' +
           '<div class="ng-wa-chips">' +
-            '<button class="ng-wa-chip" data-msg="Hi! Free Digital Audit (worth ₹3,499) chahiye mere business ke liye.">🎁 Free Audit chahiye</button>' +
+            '<button class="ng-wa-chip" data-msg="Hi! I would like to discuss an audit review for my business.">Audit inquiry</button>' +
             '<button class="ng-wa-chip" data-msg="Hi! Website banwani hai — pricing bata do please.">💻 Website banwani hai</button>' +
             '<button class="ng-wa-chip" data-msg="Hi! Meta/Google Ads chalwane hain — details do.">📈 Ads chalwane hain</button>' +
             '<button class="ng-wa-chip" data-msg="Hi! DigiRise ke packages ke baare mein baat karni hai.">💬 Kuch aur puchna hai</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
-      '<button class="ng-wa-fab" id="ngWaFab" aria-label="Chat on WhatsApp">' +
+      '<button class="ng-wa-fab" id="ngWaFab" aria-label="Prepare an inquiry by email" title="Prepare an inquiry by email">' +
         '<svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>' +
       '</button>';
     document.body.appendChild(widget);
@@ -473,12 +473,12 @@
     var overlay = document.createElement('div');
     overlay.className = 'ng-exit-overlay';
     overlay.innerHTML =
-      '<div class="ng-exit-modal" role="dialog" aria-modal="true" aria-label="Free audit offer">' +
+      '<div class="ng-exit-modal" role="dialog" aria-modal="true" aria-label="Audit inquiry">' +
         '<button class="ng-exit-close" aria-label="Close">✕</button>' +
         '<span class="ng-exit-emoji">👋</span>' +
-        '<h3>Ruko! Kuch free le jao</h3>' +
-        '<p>Jaane se pehle apna <strong>FREE Digital Audit (worth ₹3,499)</strong> claim kar lo — tumhare business ki website, Google presence aur social media ka full checkup. Bilkul free, no strings.</p>' +
-        '<a href="mailto:digiriseindia@gmail.com?subject=Hi!%20Free%20Digital%20Audit%20claim%20karna%20hai%20(exit%20offer)" target="_blank" rel="noopener" class="btn-primary">🎁 Free Audit Claim Karo</a>' +
+        '<h3>Discuss your next step</h3>' +
+        '<p>Request an audit review of your digital presence. Scope, timing and any charges will be discussed first; no report is confirmed by opening an email draft.</p>' +
+        '<a href="mailto:digiriseindia@gmail.com?subject=DigiRise%20audit%20inquiry" target="_blank" rel="noopener" class="btn-primary">Request an audit review</a>' +
       '</div>';
     document.body.appendChild(overlay);
 

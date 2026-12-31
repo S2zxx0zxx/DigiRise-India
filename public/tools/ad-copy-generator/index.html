@@ -2,6 +2,7 @@
 <html lang="en-IN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icon-192.png" type="image/png">
@@ -37,20 +38,20 @@
   <main class="tool-main-content">
     <div class="tool-header-bread">/ TOOLS / AD COPY GENERATOR</div>
     <h1 class="tool-title">Meta Ads Copy Generator</h1>
-    <p class="tool-desc">Generate high-converting Hindi/English ad copy templates instantly based on your industry and offer.</p>
+    <p class="tool-desc">Fill static Hindi/English ad copy templates based on your industry and offer. No AI model is connected. Review all claims and offers before publishing.</p>
     
     <div class="tool-panel">
       <div class="tool-input-group">
         <label>Your Industry (e.g. Real Estate, Sweets)</label>
-        <input type="text" id="industryInput" class="tool-input-field" placeholder="e.g. Sweets and Food" value="">
+        <input type="text" id="industryInput" maxlength="140" class="tool-input-field" placeholder="e.g. Sweets and Food" value="">
       </div>
       <div class="tool-input-group">
         <label>City (e.g. Kolkata)</label>
-        <input type="text" id="cityInput" class="tool-input-field" placeholder="e.g. Kolkata" value="Kolkata">
+        <input type="text" id="cityInput" maxlength="100" class="tool-input-field" placeholder="e.g. Kolkata" value="Kolkata">
       </div>
       <div class="tool-input-group">
         <label>Offer / Value Prop</label>
-        <input type="text" id="offerInput" class="tool-input-field" placeholder="e.g. 20% off on first order" value="">
+        <input type="text" id="offerInput" maxlength="240" class="tool-input-field" placeholder="e.g. 20% off on first order" value="">
       </div>
       <div class="tool-input-group">
         <label>Tone</label>

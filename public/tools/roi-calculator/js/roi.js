@@ -3,6 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const cpcInput = document.getElementById('cpcInput');
   const cvrInput = document.getElementById('cvrInput');
   const aovInput = document.getElementById('aovInput');
+  const unitCostInput=document.getElementById("unitCostInput");
+  const error=document.getElementById("roiError");
   const runBtn = document.getElementById('runBtn');
   
   const term = document.getElementById('terminal');
@@ -13,27 +15,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const cpaVal = document.getElementById('cpaVal');
   const breakevenVal = document.getElementById('breakevenVal');
 
-  const params = new URLSearchParams(window.location.search);
-  if (params.has('spend')) spendInput.value = params.get('spend');
-  
-  if (params.get('autorun') === '1' && spendInput.value) {
-    runCalc();
-  }
-
   runBtn.addEventListener('click', runCalc);
-  [spendInput, cpcInput, cvrInput, aovInput].forEach(el => {
+  [spendInput, cpcInput, cvrInput, aovInput, unitCostInput].forEach(el => {
     el.addEventListener('keypress', (e) => {
       if(e.key === 'Enter') runCalc();
     });
   });
 
   function runCalc() {
-    const spend = parseFloat(spendInput.value);
-    const cpc = parseFloat(cpcInput.value);
-    const cvr = parseFloat(cvrInput.value);
-    const aov = parseFloat(aovInput.value);
-
-    if (!spend || !cpc || !cvr || !aov) return alert('Please fill all fields');
+    let output;
+    error.textContent="";
+    try{output=DigiRiseRoi.calculate({spend:spendInput.value,cpc:cpcInput.value,cvr:cvrInput.value,aov:aovInput.value,unitCost:unitCostInput.value});}
+    catch(e){resultBlock.classList.remove("active");error.textContent=e.message;return;}
+    const {spend,cpc,cvr,revenue,roas,cpa,breakeven}=output;
 
     term.classList.add('active');
     resultBlock.classList.remove('active');
@@ -43,21 +37,14 @@ document.addEventListener('DOMContentLoaded', () => {
     logTerm(`> SPEND: ₹${spend} | CPC: ₹${cpc} | CVR: ${cvr}%`);
     
     setTimeout(() => {
-      const clicks = spend / cpc;
-      const conversions = clicks * (cvr / 100);
-      const revenue = conversions * aov;
-      const roas = revenue / spend;
-      const cpa = spend / conversions;
-      const breakeven = aov;
-
-      logTerm('> COMPUTING PROFITABILITY MATRIX...');
+      logTerm('> CALCULATING ADVERTISING ESTIMATES...');
 
       roasVal.textContent = roas.toFixed(2) + 'x';
       roasVal.className = 'mc-val ' + (roas >= 3 ? 'good' : roas >= 1.5 ? 'warn' : 'poor');
       
       revenueVal.textContent = '₹' + Math.floor(revenue).toLocaleString();
       cpaVal.textContent = '₹' + Math.floor(cpa).toLocaleString();
-      breakevenVal.textContent = '₹' + Math.floor(breakeven).toLocaleString();
+      breakevenVal.textContent = breakeven===null ? 'Enter non-ad costs' : breakeven<=0 ? 'No positive break-even CPA' : '₹'+breakeven.toFixed(2);
 
       setTimeout(() => {
         term.classList.remove('active');
@@ -69,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function logTerm(msg) {
     const div = document.createElement('div');
     div.className = 'term-line';
-    div.innerHTML = msg;
+    div.textContent = msg;
     term.appendChild(div);
   }
 });

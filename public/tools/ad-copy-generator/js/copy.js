@@ -18,26 +18,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.error('Failed to load copy patterns', e);
   }
 
-  const params = new URLSearchParams(window.location.search);
-  if (params.has('brief')) {
-    industryInput.value = params.get('brief');
-  }
-  if (params.has('mode')) {
-    const validModes = ["professional", "hinglish-casual", "urgent"];
-    const mode = params.get('mode').toLowerCase();
-    if (validModes.includes(mode)) {
-      const opt = toneSelect.querySelector(`option[value="${mode}" i]`);
-      if (opt) toneSelect.value = opt.value;
-      else if (mode === 'hinglish-casual') toneSelect.value = 'Hinglish-casual';
-      else if (mode === 'urgent') toneSelect.value = 'Urgent';
-      else toneSelect.value = 'Professional';
-    }
-  }
-  
-  if (params.get('autorun') === '1' && industryInput.value) {
-    setTimeout(runGen, 500);
-  }
-
   runBtn.addEventListener('click', runGen);
   [industryInput, cityInput, offerInput].forEach(el => {
     el.addEventListener('keypress', (e) => {
@@ -51,7 +31,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const offer = offerInput.value.trim() || 'exclusive offer';
     const tone = toneSelect.value;
 
-    if (!patterns) return alert('Data loading, try again in a moment');
+    if (!patterns) return alert('Local templates unavailable. Try again later.');
 
     term.classList.add('active');
     resultBlock.classList.remove('active');
@@ -62,26 +42,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     logTerm(`> TONE: ${tone} | LOC: ${city}`);
     
     setTimeout(() => {
-      const selectedPatterns = patterns[tone] || patterns['Professional'];
+      const selectedPatterns=(patterns[tone]||patterns['Professional']||[]).filter(x=>typeof x==='string');if(!selectedPatterns.length){logTerm('Template data unavailable.');return;}
       
       const shuffled = [...selectedPatterns].sort(() => 0.5 - Math.random());
       const selected = shuffled.slice(0, 3);
 
       selected.forEach(p => {
-        let text = p.replace(/{industry}/g, industry)
-                    .replace(/{city}/g, city)
-                    .replace(/{offer}/g, offer);
+        let text = p.replace(/{industry}/g,()=>industry)
+                    .replace(/{city}/g,()=>city)
+                    .replace(/{offer}/g,()=>offer);
         
         const card = document.createElement('div');
         card.className = 'metric-card';
         card.style.cursor = 'pointer';
-        card.innerHTML = `<div class="mc-val" style="font-size: 16px; font-weight: normal; font-family: 'Plus Jakarta Sans', sans-serif;">${text}</div>`;
+        const value = document.createElement("div"); value.className="mc-val"; value.style.cssText="font-size:16px;font-weight:normal;font-family:Plus Jakarta Sans,sans-serif"; value.textContent=text;card.append(value);
         card.title = "Click to copy";
         card.addEventListener('click', () => {
-          navigator.clipboard.writeText(text);
-          const original = card.innerHTML;
-          card.innerHTML = `<div class="mc-val good" style="font-size: 16px;">Copied to clipboard!</div>`;
-          setTimeout(() => { card.innerHTML = original; }, 1500);
+          navigator.clipboard.writeText(text).then(()=>{value.textContent='Copied to clipboard!';value.classList.add('good');setTimeout(()=>{value.textContent=text;value.classList.remove('good');},1500);}).catch(()=>{value.textContent=text;});
         });
         copyList.appendChild(card);
       });
@@ -98,7 +75,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function logTerm(msg) {
     const div = document.createElement('div');
     div.className = 'term-line';
-    div.innerHTML = msg;
+    div.textContent = msg;
     term.appendChild(div);
   }
 });

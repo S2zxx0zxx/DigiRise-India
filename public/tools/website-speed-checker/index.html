@@ -2,6 +2,7 @@
 <html lang="en-IN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://www.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icon-192.png" type="image/png">
@@ -37,7 +38,7 @@
   <main class="tool-main-content">
     <div class="tool-header-bread">/ TOOLS / SPEED CHECKER</div>
     <h1 class="tool-title">Website Speed Checker</h1>
-    <p class="tool-desc">Analyze your website's performance using Google's official Core Web Vitals API. Real metrics, real insights.</p>
+    <p class="tool-desc">Request a public website report from Google PageSpeed Insights. Lab results and field metrics, when available; no report is guaranteed. The URL is sent to Google when you run a check. Use public HTTPS URLs without private query strings or credentials.</p>
     
     <div class="tool-panel">
       <div class="tool-input-group">
@@ -96,7 +97,7 @@
       </div>
 
       <div id="auditCta" style="display:none;background:linear-gradient(135deg,rgba(240,168,37,0.14),rgba(240,168,37,0.05));border:1px solid rgba(240,168,37,0.4);border-radius:16px;padding:16px 18px;font-size:13px;font-weight:700;color:#fff;">
-        ⚡ Score kam aa raha hai? <a href="mailto:digiriseindia@gmail.com?subject=Free%20Website%20Audit%20chahiye%20(Speed%20Checker%20se%20aaya)" style="color:var(--accent,#f0a825);text-decoration:underline;">Free Website Audit lo (worth ₹3,499) →</a>
+        ⚡ Score kam aa raha hai? <a href="/leads/" style="color:var(--accent,#f0a825);text-decoration:underline;">Request a website audit inquiry →</a>
       </div>
     </div>
     </div>
@@ -126,6 +127,7 @@
   </a>
 </nav>
 
+<script src="/tools/js/tool-safety.js"></script>
 <script src="/tools/website-speed-checker/js/speed.js"></script>
 </body>
 </html>

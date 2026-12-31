@@ -2,6 +2,7 @@ import {cp,rm,readdir,readFile,writeFile,mkdir} from "node:fs/promises";
 import {resolve,relative,sep} from "node:path";
 import {createHash} from "node:crypto";
 import {reconcileLegacyPricing} from "./legacy-pricing.mjs";
+import {stageLegacyAuditPromotions} from "./legacy-audit-promotions.mjs";
 import {renderNarrowPrivacy,previewNoindexHeaders} from "./narrow-support-privacy.mjs";
 import {renderPublicLegalPack} from "./public-legal-render.mjs";
 import {PUBLIC_LEGAL_LINKS,renderLegalFooterLinks} from "../lib/public-legal-links.mjs";
@@ -47,6 +48,7 @@ lead=lead.replace("100% Privacy Guaranteed. No spam, ever.","Review your inquiry
 if(!lead.includes('id="dr-inquiry-consent"')||!lead.includes('dr-public-crm.mjs')||lead.includes('Simulated POST response'))throw Error("Secure inquiry assembly failed");
 await writeFile(leadPath,lead);
 await reconcileLegacyPricing(target);
+const legacyAuditDigest=await stageLegacyAuditPromotions(target);
 // Explicit owner-approved narrow static Privacy + Tawk release; no GRIS provider integration.
 const fontFaces=[];for(const file of (await paths(resolve(target,"_next/static/chunks"))).filter(p=>p.endsWith(".css"))){const css=await readFile(file,"utf8");for(const match of css.matchAll(/@font-face\{font-family:DM Sans;[^}]+\}/g))fontFaces.push(match[0].replaceAll("../media/","/_next/static/media/"));}
 if(!fontFaces.length)throw Error("Missing shared local DM Sans font");
@@ -83,7 +85,8 @@ const nextAssets=(await paths(resolve(target,"_next/static"))).filter(p=>/\.(js|
 const premiumAssets=(await paths(resolve(target,"assets/premium"))).filter(p=>p.endsWith(".svg")).map(p=>p.slice(target.length));
 const portfolioAssets=["proj-3.webp","proj-2.webp","proj-lalsweets.webp","proj-5.webp","proj-4.webp"].map(p=>"/assets/projects/"+p);
 for(const path of portfolioAssets)await readFile(resolve(target,"."+path));
-const cacheVersion="22-"+createHash("sha256").update(home).update(pricingHtml).update(privacyHtml).update([...legalPages].map(([p,html])=>p+html).join('\n')).update(await readFile(resolve(target,"js/dr-narrow-support.mjs"))).update(await readFile(resolve(target,"js/dr-narrow-support-config.mjs"))).update(lead).update(await readFile(resolve(target,"js/dr-public-crm.mjs"))).digest("hex").slice(0,12);
+const toolDigest=createHash("sha256");for(const file of (await paths(resolve(target,"tools"))).sort()){toolDigest.update(relative(target,file).split(sep).join("/")).update("\0").update(await readFile(file));}
+const cacheVersion="22-"+createHash("sha256").update(toolDigest.digest("hex")).update(legacyAuditDigest).update(original).update(home).update(pricingHtml).update(privacyHtml).update([...legalPages].map(([p,html])=>p+html).join('\n')).update(await readFile(resolve(target,"js/dr-narrow-support.mjs"))).update(await readFile(resolve(target,"js/dr-narrow-support-config.mjs"))).update(lead).update(await readFile(resolve(target,"js/dr-public-crm.mjs"))).digest("hex").slice(0,12);
 let worker=original.replace("const SHELL_ASSETS = [","const SHELL_ASSETS = [\n  '/pricing/',\n  '/pricing.html',\n  '/privacy/',\n  '/legal/',").replace("const CACHE_VERSION = 21;","const CACHE_VERSION = "+JSON.stringify(cacheVersion)+";").replace("const STATIC_ASSETS = [","const STATIC_ASSETS = ["+[...nextAssets,...premiumAssets,...portfolioAssets].map(a=>JSON.stringify(a)).join(",")+",");
 worker=worker.replace("if (event.request.method !== 'GET') return;","if (event.request.method !== 'GET') return;").replace("const url = new URL(event.request.url);","const url = new URL(event.request.url);\n  if (url.origin === self.location.origin && (url.pathname.startsWith('/api/') || url.pathname.startsWith('/leads/'))) return;").replace(/return cached \|\| networkFetch;/,"return cached || networkFetch.then(res => res || new Response('Unavailable offline', {status:503}));");
 await writeFile(sw,worker);
