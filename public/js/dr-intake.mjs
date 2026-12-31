@@ -16,10 +16,25 @@ export function normalizeIntake(fields){
   for(const [key,max] of [['company',160],['budget',100],['message',1500],['phone',32],['website',500],['planId',40]]){
     const value=clean(fields[key],max);if(value)result[key]=value;
   }
+  if(result.phone&&!/^\+?[0-9 ()-]{5,32}$/.test(result.phone))throw new Error('Enter a valid phone number or leave it blank.');
   if(fields.wings?.length)result.wings=[...new Set(fields.wings)].sort();
   if(fields.serviceIds?.length)result.serviceIds=[...new Set(fields.serviceIds)].sort();
   if([1,3,6,12].includes(fields.tenure))result.tenure=fields.tenure;
   return result;
+}
+// Build a draft only in response to an explicit user action; never place entered details in an href or tracking payload.
+export function prepareIntakeEmail(base,fields){
+  const url=new URL(base);
+  if(url.protocol!=='mailto:'||url.pathname!=='digiriseindia@gmail.com'||url.hash||[...url.searchParams.keys()].some(k=>!['subject','body'].includes(k))||url.searchParams.getAll('subject').length!==1||url.searchParams.getAll('body').length>1)throw new Error('The email draft is unavailable.');
+  const data=normalizeIntake(fields),subject=url.searchParams.get('subject'),context=url.searchParams.get('body')||'';
+  if(!subject||/[\r\n]/.test(subject))throw new Error('The email draft is unavailable.');
+  const lines=[context,'Name: '+data.name,'Email: '+data.email];
+  if(data.company)lines.push('Business: '+data.company);
+  if(data.phone)lines.push('Phone: '+data.phone);
+  if(data.wings?.length)lines.push('Interested in: '+data.wings.join(', '));
+  if(data.budget)lines.push('Budget: '+data.budget);
+  if(data.message)lines.push('Requirements: '+data.message);
+  return 'mailto:digiriseindia@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(lines.filter(Boolean).join('\n'));
 }
 export function createIntakeSession({makeKey=()=>globalThis.crypto.randomUUID().replaceAll('-',''),fetchImpl=(...args)=>fetch(...args)}={}){
   const attempts=new Map();let busy=false;

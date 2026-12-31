@@ -54,7 +54,7 @@ return <Card render={<article/>} className={"drp-plan drp-"+plan.id} data-select
 export default function PricingExperience(){
 const [months,setMonths]=useState(1);
 const [request,setRequest]=useState<QuoteRequest|null>(null);
-function openRequest(event:MouseEvent<HTMLAnchorElement>,next:QuoteRequest){if(intakeConfig){event.preventDefault();setRequest(next)}}
+function openRequest(event:MouseEvent<HTMLAnchorElement>,next:QuoteRequest){if(intakeConfig){event.preventDefault();setRequest({...next,opener:event.currentTarget})}}
 function openPlan(event:MouseEvent<HTMLAnchorElement>,plan:Plan){track("dr_quote_intent",{page:"pricing",id:plan.id,months});openRequest(event,{context:{kind:"plan",planId:plan.id,tenure:months},emailHref:planInquiry(plan,months),summary:plan.name+" · "+months+" month(s). Estimate only; taxes and external costs separate."})}
 const [selectedId,setSelectedId]=useState("growth");
 const [allocationId,setAllocationId]=useState("growth");

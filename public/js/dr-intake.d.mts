@@ -4,6 +4,7 @@ export type IntakeFields={kind:'project'|'contact'|'audit'|'plan'|'cart'|'quotat
 export type Accepted={reference:string;status:'accepted'};
 export function validIntakeConfig(origin?:string,siteKey?:string):IntakeConfig|null;
 export function normalizeIntake(fields:IntakeFields):IntakeFields&{noticeVersion:string};
+export function prepareIntakeEmail(base:string,fields:IntakeFields):string;
 export function createIntakeSession(options?:{makeKey?:()=>string;fetchImpl?:typeof fetch}):{submit(config:IntakeConfig|null,payload:IntakeFields,token:string):Promise<Accepted>};
 export const sharedIntakeSession:ReturnType<typeof createIntakeSession>;
 export type Widget={render(container:HTMLElement,options:Record<string,unknown>):string;reset(id:string):void;remove(id:string):void};

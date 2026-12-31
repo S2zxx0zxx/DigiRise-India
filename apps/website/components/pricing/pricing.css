@@ -245,3 +245,21 @@
 .drp #payment-journey a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:900px){.drp .drp-payment-journey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){.drp .drp-payment-journey{grid-template-columns:minmax(0,1fr)}.drp .drp-payment-journey li{padding:16px}}
+
+/* Intake drawers: one vertical scroll owner, including consent and feedback on short viewports. */
+.drp .store-drawer{overflow-y:auto;overscroll-behavior:contain}
+.drp .store-drawer-header{position:sticky;top:0;background:white;z-index:2;flex-shrink:0}
+.drp .store-drawer-items{flex:1 0 auto;overflow:visible;min-height:auto}
+.drp .store-drawer-footer{flex-shrink:0}
+.drp .guest-quote-dialog .guest-request-form{max-height:none;overflow:visible;flex-shrink:0;padding:22px;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+.guest-request-form input:not([type=checkbox]),.guest-request-form textarea{min-height:46px;font-size:16px}
+.guest-request-form .guest-helper{font-size:12px;line-height:1.5;opacity:.9}
+.guest-contact-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.guest-request-form .intake-context{display:grid;gap:5px;border:1px solid #cfc9da;border-radius:12px;padding:12px;overflow-wrap:anywhere}
+.guest-request-form .intake-kicker{font-family:inherit;font-weight:700;font-size:11px;letter-spacing:.08em}
+.guest-request-form label small{font-size:12px;font-weight:400}
+.guest-request-form .intake-count{margin-top:-6px}
+.guest-request-form .intake-result{padding:14px;border:1px solid #a8bfa9;border-radius:12px;background:#f4f8f4;color:#243727;display:grid;gap:8px;overflow-wrap:anywhere}
+.guest-request-form .intake-error{padding:12px;border:1px solid #b35656;border-radius:10px;overflow-wrap:anywhere}
+.guest-request-form .guest-security-wrap{display:grid;gap:6px}
+.guest-request-form button:disabled{cursor:not-allowed;opacity:.65}

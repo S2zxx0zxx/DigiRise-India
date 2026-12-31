@@ -194,12 +194,10 @@ async def main():
         await form.locator('[name="message"]').fill("A local preview only.")
         await form.get_by_role("button",name="Prepare project email").click()
         assert "has not been submitted" in await form.locator("[role=status]").inner_text()
-        draft=await form.get_by_role("link",name="Open email draft").get_attribute("href")
-        assert draft.startswith("mailto:digiriseindia@gmail.com?")
-        payload=parse_qs(urlsplit(draft).query)
-        assert "Technology" in payload["body"][0] and "test@example.invalid" in payload["body"][0]
+        assert await form.get_by_role("button",name="Open email draft").is_visible()
+        assert await form.locator('a[href*="test%40example.invalid"]').count()==0
         await form.locator('[name="message"]').fill("Edited requirements")
-        assert await form.get_by_role("link",name="Open email draft").count()==0
+        assert await form.get_by_role("button",name="Open email draft").count()==0
         assert page.url==ROOT+"/"
         await context.close()
         # Without JS, the new form cannot submit contact data accidentally.
