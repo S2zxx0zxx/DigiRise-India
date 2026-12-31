@@ -9,6 +9,7 @@ preview_urls = false
 INTAKE_ENABLED = "false"
 OUTBOX_ENABLED = "false"
 HUBSPOT_ENABLED = "false"
+HUBSPOT_MODE = "deal" # Explicit contact_only is partial staging only; never a deal acknowledgement.
 HUBSPOT_NOTICE_VERIFIED = "false"
 # Required before enabling: exact approved UTC cutoff, unique property, pipeline/stage
 # IDs and stage label, daily job cap, and separately bound HUBSPOT_ACCESS_TOKEN secret.

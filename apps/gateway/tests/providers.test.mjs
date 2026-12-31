@@ -109,6 +109,43 @@ test('approved new inquiry remains legitimate without marketing opt-in and retur
   assert.deepEqual(await a.hubspot(job('hubspot')),{ok:true,reference:'hubspot:deal:91'});assert.deepEqual(await a.hubspot(job('hubspot')),{ok:true,reference:'hubspot:deal:91'});assert.equal(posts,2);
   assert.equal((await a.hubspot(job('hubspot'))).code,'quota');assert.equal(posts,2);
 });
+test('explicit contact-only mode works without deal stage, no marketing or deal egress, retries are read-only',async()=>{
+  const f=hubspotFixture(),env={...f.env,HUBSPOT_MODE:'contact_only',HUBSPOT_PIPELINE_ID:'',HUBSPOT_NEW_STAGE_ID:'',HUBSPOT_NEW_STAGE_LABEL:'',HUBSPOT_LEAD_PROPERTY:''};
+  assert.deepEqual(createProviderAdapters({...env,HUBSPOT_MODE:'unknown'},{clock:f.clock}),{});
+  assert.deepEqual(createProviderAdapters({...env,HUBSPOT_ENABLED:'false'},{clock:f.clock}),{});
+  assert.deepEqual(createProviderAdapters({...env,HUBSPOT_NOTICE_VERIFIED:'false'},{clock:f.clock}),{});
+  let created=false,posts=0;
+  const adapter=createProviderAdapters(env,{clock:f.clock,fetcher:async(url,init)=>{
+    assert.ok(new URL(url).pathname.startsWith('/crm/v3/objects/contacts'));
+    if(init.method==='POST'){posts++;const properties=JSON.parse(init.body).properties;assert.equal(properties.email,base.data.email);assert.ok(Object.keys(properties).every(k=>['email','firstname','lastname','phone'].includes(k)));created=true;return Response.json({id:'42'},{status:201})}
+    assert.equal(init.method,'GET');return created?contact():missing();
+  }});
+  assert.equal(adapter.hubspot.contactOnly,true);
+  const expected={ok:true,partial:'contact_only',reference:'hubspot:contact:42'};
+  assert.deepEqual(await adapter.hubspot(job('hubspot')),expected);assert.deepEqual(await adapter.hubspot(job('hubspot')),expected);assert.equal(posts,1);
+});
+test('contact-only mismatched identity and privacy recheck hold without mutating existing records',async()=>{
+  for(const variant of ['identity','privacy']){
+    const f=hubspotFixture(),calls=[];
+    const a=createProviderAdapters({...f.env,HUBSPOT_MODE:'contact_only'},{clock:f.clock,fetcher:async(url,init)=>{
+      calls.push(init.method);if(variant==='privacy'){f.review();return missing()}
+      return Response.json({id:'42',archived:false,properties:{email:'different@example.invalid'}});
+    }});
+    assert.deepEqual(await a.hubspot(job('hubspot')),{ok:false,code:'manual_review'});assert.deepEqual(calls,['GET']);
+  }
+});
+test('deal upgrade verifies the exact prior contact identity before any deal or contact write',async()=>{
+  for(const variant of ['missing','mismatch']){
+    const f=hubspotFixture(),calls=[];
+    const a=createProviderAdapters(f.env,{clock:f.clock,fetcher:async(url,init)=>{
+      calls.push(init.method);const path=new URL(url).pathname;
+      if(path.includes('/properties/'))return schema();if(path.includes('/pipelines/'))return pipeline();if(path.includes('/deals/'))return missing();
+      if(path.includes('/contacts/'))return variant==='missing'?missing():Response.json({id:'999',archived:false,properties:{email:base.data.email}});
+      throw Error('unexpected');
+    }});
+    assert.deepEqual(await a.hubspot({...job('hubspot'),providerReference:'hubspot:contact:42'}),{ok:false,code:'manual_review'});assert.ok(calls.every(m=>m==='GET'));
+  }
+});
 const sheetConfig={endpoint:'https://script.google.com/macros/s/synthetic-test-deployment/exec',secret:'synthetic-secret-that-is-not-real-012345'};
 test('Sheets signs explicit minimal payload and follows only unauthenticated vetted ContentService redirect',async()=>{
   const clock=()=>1_800_000_000_000;let calls=0;

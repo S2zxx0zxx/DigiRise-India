@@ -70,6 +70,29 @@ export async function hubspotPermit(db,job,eligibleFrom,now){
     AND NOT EXISTS(SELECT 1 FROM privacy_requests p WHERE p.contact_id=l.contact_id)`).bind(job.jobId,job.leaseToken,now,job.reference,job.contactId,JSON.stringify(job.data),job.createdAt,NOTICE_VERSION,Number(job.data.marketingConsent),job.data.email.toLowerCase()).first();
   return row?.admitted===1;
 }
+// Contact-only is an explicitly selected partial projection, never a deal ACK.
+export function hubspotContactAdapter(config,{fetcher=fetch,permit}={}){
+  const headers={Authorization:'Bearer '+config.token};
+  return async job=>{
+    if(!validHubspotJob(job)||typeof permit!=='function')return failed('permanent');
+    const call=async(path,options={})=>await permit(job)?request(fetcher,HUB+path,{headers,...options}):{status:0,code:'manual_review'};
+    const email=job.data.email.toLowerCase();
+    const contactPath='/crm/v3/objects/contacts/'+encodeURIComponent(email)+'?idProperty=email&properties=email';
+    let contact=await call(contactPath);
+    if(contact.status===404){
+      // Minimal identity only. Do not update an existing contact or enroll it.
+      const [firstname,...rest]=String(job.data.name||'').split(/\s+/).filter(Boolean);
+      const created=await call('/crm/v3/objects/contacts',{method:'POST',body:{properties:{email,...(firstname?{firstname}:{}),...(rest.length?{lastname:rest.join(' ')}:{}),...(job.data.phone?{phone:job.data.phone}:{})}}});
+      if(created.status!==201&&created.status!==409)return httpError(created);
+      contact=await call(contactPath);
+      if(contact.status===404)return failed('unavailable');
+    }
+    if(contact.status!==200)return httpError(contact);
+    const id=idOf(contact.value);
+    if(!id||contact.value.properties?.email?.toLowerCase()!==email||!await permit(job))return failed('manual_review');
+    return {ok:true,partial:'contact_only',reference:'hubspot:contact:'+id};
+  };
+}
 export function hubspotAdapter(config,{fetcher=fetch,permit}={}){
   const prop=config.leadProperty;
   const headers={Authorization:'Bearer '+config.token};
@@ -84,6 +107,7 @@ export function hubspotAdapter(config,{fetcher=fetch,permit}={}){
     const dealPath='/crm/v3/objects/deals/'+encodeURIComponent(job.reference)+'?'+new URLSearchParams({idProperty:prop,properties:prop,associations:'contacts'}).toString();
     let deal=await call(dealPath);
     const newDeal=deal.status===404;
+    const previousContact=typeof job.providerReference==='string'&&/^hubspot:contact:[0-9]{1,32}$/.test(job.providerReference)?job.providerReference.slice(16):null;
     if(!newDeal){
       if(deal.status!==200)return httpError(deal);
       if(!idOf(deal.value)||deal.value.properties?.[prop]!==job.reference)return failed('manual_review');
@@ -99,7 +123,7 @@ export function hubspotAdapter(config,{fetcher=fetch,permit}={}){
     if(contact.status===404){
       // A pre-existing unique deal with a missing/conflicting contact is not permission
       // to create another contact or associate it. Hold the discrepancy for review.
-      if(!newDeal)return failed('manual_review');
+      if(!newDeal||previousContact)return failed('manual_review');
       // No arbitrary update, no marketing enrollment, no free-text inquiry forwarded.
       const [firstname,...rest]=String(job.data.name||'').split(/\s+/).filter(Boolean);
       const created=await call('/crm/v3/objects/contacts',{method:'POST',body:{properties:{email,...(firstname?{firstname}:{}),...(rest.length?{lastname:rest.join(' ')}:{}),...(job.data.phone?{phone:job.data.phone}:{})}}});
@@ -109,7 +133,7 @@ export function hubspotAdapter(config,{fetcher=fetch,permit}={}){
     }
     if(contact.status!==200)return httpError(contact);
     const contactProviderId=idOf(contact.value);
-    if(!contactProviderId||contact.value.properties?.email?.toLowerCase()!==email)return failed('manual_review');
+    if(!contactProviderId||contact.value.properties?.email?.toLowerCase()!==email||(previousContact&&previousContact!==contactProviderId))return failed('manual_review');
     if(newDeal){
       const created=await call('/crm/v3/objects/deals',{method:'POST',body:{properties:{dealname:'DigiRise inquiry '+job.reference,pipeline:config.pipeline,dealstage:config.stage,[prop]:job.reference},associations:[{to:{id:contactProviderId},types:[{associationCategory:'HUBSPOT_DEFINED',associationTypeId:3}]}]}});
       if(created.status!==201&&created.status!==409)return httpError(created);
@@ -219,10 +243,18 @@ export function createProviderAdapters(env,{fetcher=fetch,clock=Date.now}={}){
   const guard=(provider,cap,adapter)=>async job=>{const blocked=await reserveDaily(env.DB,provider,cap,clock());return blocked||adapter(job)};
   const hubCap=boundedInteger(env.HUBSPOT_DAILY_JOBS,200);
   const hubSince=canonicalTime(env.HUBSPOT_ELIGIBLE_FROM);
-  if(env.HUBSPOT_ENABLED==='true'&&env.HUBSPOT_NOTICE_VERIFIED==='true'&&hubSince!==null&&hubSince<=clock()&&hubCap&&token(env.HUBSPOT_ACCESS_TOKEN)&&env.HUBSPOT_LEAD_PROPERTY===hubspotProperty&&configuredID(env.HUBSPOT_PIPELINE_ID)&&configuredID(env.HUBSPOT_NEW_STAGE_ID)&&cleanLabel(env.HUBSPOT_NEW_STAGE_LABEL)){
+  if(env.HUBSPOT_ENABLED==='true'&&env.HUBSPOT_NOTICE_VERIFIED==='true'&&hubSince!==null&&hubSince<=clock()&&hubCap&&token(env.HUBSPOT_ACCESS_TOKEN)){
     const permit=job=>hubspotPermit(env.DB,job,env.HUBSPOT_ELIGIBLE_FROM,clock());
-    const send=guard('hubspot',hubCap,hubspotAdapter({token:env.HUBSPOT_ACCESS_TOKEN,leadProperty:env.HUBSPOT_LEAD_PROPERTY,pipeline:env.HUBSPOT_PIPELINE_ID,stage:env.HUBSPOT_NEW_STAGE_ID,stageLabel:env.HUBSPOT_NEW_STAGE_LABEL},{fetcher,permit}));
-    adapters.hubspot=async job=>await permit(job)?send(job):failed('manual_review');
+    const contactOnly=env.HUBSPOT_MODE==='contact_only';
+    const dealMode=env.HUBSPOT_MODE===undefined||env.HUBSPOT_MODE==='deal';
+    const adapter=contactOnly?hubspotContactAdapter({token:env.HUBSPOT_ACCESS_TOKEN},{fetcher,permit}):
+      dealMode&&env.HUBSPOT_LEAD_PROPERTY===hubspotProperty&&configuredID(env.HUBSPOT_PIPELINE_ID)&&configuredID(env.HUBSPOT_NEW_STAGE_ID)&&cleanLabel(env.HUBSPOT_NEW_STAGE_LABEL)?
+      hubspotAdapter({token:env.HUBSPOT_ACCESS_TOKEN,leadProperty:env.HUBSPOT_LEAD_PROPERTY,pipeline:env.HUBSPOT_PIPELINE_ID,stage:env.HUBSPOT_NEW_STAGE_ID,stageLabel:env.HUBSPOT_NEW_STAGE_LABEL},{fetcher,permit}):null;
+    if(adapter){
+      const send=guard('hubspot',hubCap,adapter);
+      adapters.hubspot=async job=>await permit(job)?send(job):failed('manual_review');
+      if(contactOnly)adapters.hubspot.contactOnly=true;
+    }
   }
   const sheetCap=boundedInteger(env.SHEETS_DAILY_JOBS,200);
   if(env.SHEETS_ENABLED==='true'&&sheetCap&&validScriptURL(env.SHEETS_PROJECTION_URL)&&typeof env.SHEETS_PROJECTION_SECRET==='string'&&env.SHEETS_PROJECTION_SECRET.length>=32)adapters.sheets=guard('sheets',sheetCap,sheetsAdapter({endpoint:env.SHEETS_PROJECTION_URL,secret:env.SHEETS_PROJECTION_SECRET},{fetcher,clock}));

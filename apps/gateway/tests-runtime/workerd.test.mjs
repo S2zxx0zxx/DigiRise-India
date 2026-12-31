@@ -108,7 +108,7 @@ test('actual workerd D1 binding accepts an atomic lead, deduplicates retries and
   let contactCreated=false,dealCreated=false;const crmCalls=[];
   const miss=()=>Response.json({message:'synthetic absent'},{status:404});
   const hubEnv={DB:db,OUTBOX_ENABLED:'true',HUBSPOT_ENABLED:'true',HUBSPOT_NOTICE_VERIFIED:'true',HUBSPOT_ELIGIBLE_FROM:eligibleFrom,HUBSPOT_DAILY_JOBS:'2',HUBSPOT_ACCESS_TOKEN:'synthetic-runtime-key-only',HUBSPOT_PIPELINE_ID:'synthetic-pipeline',HUBSPOT_NEW_STAGE_ID:'synthetic-new',HUBSPOT_NEW_STAGE_LABEL:'New Website Inquiry',HUBSPOT_LEAD_PROPERTY:'dr_lead_reference'};
-  const adapters=createProviderAdapters(hubEnv,{fetcher:async(url,init)=>{
+  const mockCrm=async(url,init)=>{
     const u=new URL(url),path=u.pathname;assert.equal(u.origin,'https://api.hubapi.com');crmCalls.push({path,method:init.method});
     if(path.includes('/properties/'))return Response.json({name:'dr_lead_reference',fieldType:'text',type:'string',hasUniqueValue:true,archived:false});
     if(path.includes('/pipelines/'))return Response.json({id:'synthetic-pipeline',archived:false,stages:[{id:'synthetic-new',label:'New Website Inquiry',archived:false,metadata:{probability:'0.2',isClosed:'false'}}]});
@@ -117,7 +117,15 @@ test('actual workerd D1 binding accepts an atomic lead, deduplicates retries and
     if(path.includes('/contacts/')){assert.equal(decodeURIComponent(path.split('/').at(-1)),hubEmail);return contactCreated?Response.json({id:'42',archived:false,properties:{email:hubEmail}}):miss()}
     if(path.includes('/deals/')){assert.equal(decodeURIComponent(path.split('/').at(-1)),hubReference);return dealCreated?Response.json({id:'91',archived:false,properties:{dr_lead_reference:hubReference},associations:{contacts:{results:[{id:'42'}]}}}):miss()}
     throw Error('unexpected synthetic CRM request');
-  }});
+  };
+  const contactAdapters=createProviderAdapters({...hubEnv,HUBSPOT_MODE:'contact_only',HUBSPOT_NEW_STAGE_ID:'',HUBSPOT_NEW_STAGE_LABEL:''},{fetcher:mockCrm});
+  // Older queued/held rows go to manual review; only the fresh accepted lead is projected.
+  for(let i=0;i<6;i++)await sweepOutbox(db,contactAdapters,Date.now()+1000);
+  const partial=await db.prepare("SELECT status,last_outcome,provider_reference,completed_at,attempt_count FROM integration_outbox WHERE destination='hubspot' AND lead_id=?").bind(hubReference.slice(3)).first();
+  assert.deepEqual(partial,{status:'pending',last_outcome:'contact_only',provider_reference:'hubspot:contact:42',completed_at:null,attempt_count:1});
+  assert.equal(crmCalls.filter(x=>x.method==='POST').length,1);assert.ok(crmCalls.every(x=>x.path.includes('/contacts')));
+  assert.equal(await sweepOutbox(db,contactAdapters,Date.now()+1000),0);
+  const adapters=createProviderAdapters(hubEnv,{fetcher:mockCrm});
   // Older queued rows (including privacy reviews) remain historical, not sent.
   for(let i=0;i<6;i++)await sweepOutbox(db,adapters,Date.now()+1000);
   const hubResult=await db.prepare("SELECT status,provider_reference FROM integration_outbox WHERE destination='hubspot' AND lead_id=?").bind(hubReference.slice(3)).first();
