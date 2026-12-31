@@ -13,7 +13,7 @@ Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5
 | TEST-A07 | CANDIDATE | Service catalog and discovery hosted/browser tests. | Final integrated production release. |
 | TEST-A08 | CANDIDATE | Pinned 60 catalog rates and managed plan arithmetic; actual preview amounts. | Production reconciliation. |
 | TEST-A09 | CANDIDATE | Hosted cart persistence tests. | Production regression. |
-| TEST-A10 | PARTIAL | Native form code and synthetic browser; disabled Worker now deployed. | Actual staged Turnstile + durable form submission. |
+| TEST-A10 | PARTIAL | Native form code and synthetic browser; isolated Worker, actual Free Turnstile widget and two secret bindings verified; controlled rejection, no genuine token. | Actual genuine Turnstile token and durable HTTPS staging form submission. |
 | TEST-A11 | PARTIAL | Actual Tawk preview message, AI response and closed historical transcript verified; floating chat home/pricing browser passed. | Verified WhatsApp actual and production chat acceptance. |
 | TEST-A12 | PARTIAL | Calendly event/free availability and signed webhook synthetic. | Controlled real create, cancel, reschedule and webhook. |
 | TEST-A13 | PARTIAL | Actual D1 migrations, staged atomic synthetic lead and five destinations; Worker disabled. | Real HTTPS staging intake acceptance. |
@@ -28,8 +28,8 @@ Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5
 | TEST-A22 | PARTIAL | Signed synthetic duplicate callbacks rejected/deduped. | Actual provider callback replay. |
 | TEST-A23 | CANDIDATE | Hosted synthetic guest access isolation and scoped checkout. | Real staged identities/guest project. |
 | TEST-A24 | PARTIAL | Private draft Docs and secure guest PDF source/fixture. | Real scoped document permission and invoice acceptance. |
-| TEST-A25 | PARTIAL | Turnstile verification code, rejected synthetic token. | Free actual staging widget/secret and real bot rejection. |
-| TEST-A26 | PARTIAL | No source secrets, Worker redaction and no configured secrets. | Secure real secret binding/rotation verification. |
+| TEST-A25 | PARTIAL | Turnstile source, exact staging widget and secret bindings verified; one actual HTTP403 without recognizable error; no token from managed test. | Actual genuine token success, replay rejection and provider error classification. |
+| TEST-A26 | PARTIAL | No source secrets; Worker redaction; Turnstile and independent staging HMAC secret bindings read back; no secret values exposed. | Actual bound-secret runtime validation and rotation rehearsal. |
 | TEST-A27 | PARTIAL | Retries, uncertain recovery and error handling mocked. | Actual provider failure/recovery. |
 | TEST-A28 | PARTIAL | Cloudflare Free, D1 free, Brevo/Tawk free verified. | All other actual provider entitlements/load limits. |
 | TEST-A29 | PARTIAL | Apps Script reporting source tests, private workbook binding. | Real validated signed projections and report reconciliation. |
@@ -53,7 +53,7 @@ Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5
 | TEST-E17 | CANDIDATE | Source and browser private-cache protections tested. | Actual staging identity/cache inspection. |
 | TEST-E18 | CANDIDATE | Actual hosted synthetic cross-tab/withdrawal/storage failure tests. | Real tag behavior after withdrawal. |
 | TEST-E19 | PARTIAL | Allowlist/sanitized payload and Strict masking source. | GA4 DebugView inspected canonical URL and direct referrer class; remaining full real provider PII/network and Clarity receipt. |
-| TEST-E20 | PARTIAL | Verified owner Cloudflare Free zone/D1/Worker; Vercel Hobby commercial block; local workerd portal SDK import and 10/10 disabled API probes on exact portal CP011, with byte-identical catalog hash checks. | Compliant canonical hosting/cutover, production-grade portal adapter, actual identity/DB/provider runtime and resource budgets. |
+| TEST-E20 | PARTIAL | Verified owner Cloudflare Free zone/D1/Worker; Vercel Hobby commercial block; local workerd portal SDK import and 10/10 disabled API probes; additive transport candidate added to portal PR #3, 108/108 Node tests and 10/10 workerd on CP017, with byte-identical catalog hash checks. | Compliant canonical hosting/cutover, production-grade portal adapter, actual identity/DB/provider runtime and resource budgets. |
 | TEST-E21 | CANDIDATE | No extra spend; Free Cloudflare/Tawk and no overage readback. | Final all-provider cost caps. |
 | TEST-E22 | BLOCKED | Several accounts configured; real backend providers incomplete. | Full real provider configuration, secrets and integration. |
 | TEST-E23 | BLOCKED | Canonical domain attached pending; DNS mirror, preview healthy. | Verified production canonical DNS/TLS/health. |
