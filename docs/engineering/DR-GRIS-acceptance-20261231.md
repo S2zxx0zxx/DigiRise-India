@@ -15,7 +15,7 @@ Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5
 | TEST-A09 | CANDIDATE | Hosted cart persistence tests. | Production regression. |
 | TEST-A10 | PARTIAL | Native form code and synthetic browser; isolated Worker, actual Free Turnstile widget and two secret bindings verified; controlled rejection, no genuine token. | Actual genuine Turnstile token and durable HTTPS staging form submission. |
 | TEST-A11 | PARTIAL | Actual Tawk preview message, AI response and closed historical transcript verified; floating chat home/pricing browser passed. | Verified WhatsApp actual and production chat acceptance. |
-| TEST-A12 | PARTIAL | Calendly event/free availability and signed webhook synthetic. | Controlled real create, cancel, reschedule and webhook. |
+| TEST-A12 | PARTIAL | Calendly existing free consultation, provider-confirmed booking settings/optional preparation question, public booking page, cancellation guidance and canonical confirmation link; direct CTA preview flag configured; signed webhook synthetic. | Controlled real create, cancel, reschedule and webhook. |
 | TEST-A13 | PARTIAL | Actual D1 migrations, staged atomic synthetic lead and five destinations; Worker disabled. | Real HTTPS staging intake acceptance. |
 | TEST-A14 | BLOCKED | HubSpot account, existing pipeline metadata; rejected unsafe change. | Valid pipeline, unique lead property, secure token and actual sync. |
 | TEST-A15 | CANDIDATE | Actual D1 unique duplicate rollback; source idempotency verified. | End-to-end provider dedupe. |
