@@ -17,13 +17,13 @@ Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5
 | TEST-A11 | PARTIAL | Actual Tawk preview message, AI response and closed historical transcript verified; floating chat home/pricing browser passed. | Verified WhatsApp actual and production chat acceptance. |
 | TEST-A12 | PARTIAL | Calendly existing free consultation, provider-confirmed booking settings/optional preparation question, public booking page, cancellation guidance and canonical confirmation link; actual Home/Pricing/Leads voluntary CTA and lead click verified; account-wide automatic Notetaker joining disabled and read back; restricted token approved but not generated; signed webhook synthetic. | Controlled real create, cancel, reschedule and webhook. |
 | TEST-A13 | PARTIAL | Actual D1 migrations, staged atomic synthetic lead and five destinations; Worker disabled. | Real HTTPS staging intake acceptance. |
-| TEST-A14 | BLOCKED | HubSpot account, existing pipeline metadata; rejected unsafe change. | Valid pipeline, unique lead property, secure token and actual sync. |
+| TEST-A14 | BLOCKED | HubSpot exact account and unique dr_lead_reference created/checked, no records; existing pipeline style read-only, prior unsafe update denied. | Valid approved pipeline/stage mapping, secure scoped token and actual sync. |
 | TEST-A15 | CANDIDATE | Actual D1 unique duplicate rollback; source idempotency verified. | End-to-end provider dedupe. |
 | TEST-A16 | BLOCKED | Brevo Free workspace and empty opt-in list. | Verified sender/template and controlled actual founder alert. |
 | TEST-A17 | BLOCKED | Outbox acknowledgment adapter source. | Verified customer template and actual bounded acknowledgment. |
 | TEST-A18 | PARTIAL | Opt-in stop/suppression source and synthetic callback tests. | Actual provider stop feed and opt-out. |
 | TEST-A19 | CANDIDATE | Portal pinned server quote calculation and hosted emulator tests. | Actual founder review and staged binding. |
-| TEST-A20 | BLOCKED | Isolated checkout source and synthetic capture. | Verified Razorpay test merchant and actual test payment. |
+| TEST-A20 | BLOCKED | Isolated checkout source and synthetic capture; actual owner-selected Razorpay merchant signed in, Test Mode confirmed; no live activation. | Secure staging merchant test credential, actual test payment/webhook and identity/cutover gates. |
 | TEST-A21 | PARTIAL | Hosted test checkout failure/cancel fixtures. | Real test-mode failure and cancellation. |
 | TEST-A22 | PARTIAL | Signed synthetic duplicate callbacks rejected/deduped. | Actual provider callback replay. |
 | TEST-A23 | CANDIDATE | Hosted synthetic guest access isolation and scoped checkout. | Real staged identities/guest project. |
@@ -53,7 +53,7 @@ Owner contract SHA256 d4b2e6547a0f92e3bfd5ebba2b8c9f19285acb71799deb5c67f363a9b5
 | TEST-E17 | CANDIDATE | Source and browser private-cache protections tested. | Actual staging identity/cache inspection. |
 | TEST-E18 | CANDIDATE | Actual hosted synthetic cross-tab/withdrawal/storage failure tests. | Real tag behavior after withdrawal. |
 | TEST-E19 | PARTIAL | Allowlist/sanitized payload and Strict masking source. | GA4 DebugView inspected canonical URL/direct referrer class; Clarity actual localhost blog recording masked, no private/form data; full real provider network and URL privacy scope pending. |
-| TEST-E20 | PARTIAL | Verified owner Cloudflare Free zone/D1/Worker; Vercel Hobby commercial block; local workerd portal SDK import and 10/10 disabled API probes; additive transport candidate added to portal PR #3, 108/108 Node tests and 10/10 workerd on CP017, with byte-identical catalog hash checks. | Compliant canonical hosting/cutover, production-grade portal adapter, actual identity/DB/provider runtime and resource budgets. |
+| TEST-E20 | PARTIAL | Verified owner Cloudflare Free zone/D1/Worker; Vercel Hobby commercial block; local workerd portal SDK import and 10/10 disabled API probes; additive transport candidate added to portal PR #3, 108/108 Node tests and 10/10 workerd on CP017, with byte-identical catalog hash checks. | Actual disabled Free portal Worker uploaded/readback exact, no routes/secrets; compliant canonical hosting/cutover, enabled identity/DB/provider runtime and resource budgets pending. |
 | TEST-E21 | CANDIDATE | No extra spend; Free Cloudflare/Tawk and no overage readback. | Final all-provider cost caps. |
 | TEST-E22 | BLOCKED | Several accounts configured; real backend providers incomplete. | Full real provider configuration, secrets and integration. |
 | TEST-E23 | BLOCKED | Canonical domain attached pending; DNS mirror, preview healthy. | Verified production canonical DNS/TLS/health. |
