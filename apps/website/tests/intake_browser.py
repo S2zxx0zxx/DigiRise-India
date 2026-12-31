@@ -112,10 +112,19 @@ async def main(configured):
             assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             if configured:
                 await page.keyboard.press("Escape")
+                # A native dialog closes asynchronously; wait for the real focus
+                # restoration before trying to focus outside the former modal.
+                await cart.wait_for(state="hidden")
+                await page.locator(".store-drawer:not(.guest-quote-dialog) .guest-request-form").wait_for(state="detached",timeout=3000)
+                cart_opener=page.get_by_role("button",name="View cart 1",exact=True)
+                await page.wait_for_function("(el)=>document.activeElement===el",arg=await cart_opener.element_handle(),timeout=3000)
                 opener=page.get_by_role("link",name="Request a proposal",exact=True)
                 await opener.focus()
+                assert await opener.evaluate("el=>document.activeElement===el")
                 await page.keyboard.press("Enter")
                 proposal=page.get_by_role("dialog",name="Request a proposal")
+                # React opens the native dialog in its post-commit effect.
+                await proposal.wait_for(state="visible",timeout=3000)
                 assert await proposal.is_visible()
                 await proposal.locator('[name="name"]').fill("Synthetic plan")
                 await proposal.locator('[name="email"]').fill("plan@example.invalid")
