@@ -8,3 +8,13 @@ export function validHelpCenter(raw){
  }catch{return null;}
 }
 export function helpCenterConfig(flag,url){return flag==="1"?validHelpCenter(url):null;}
+
+// Keep optional Tally forms independent of primary website intake. Published status,
+// ownership, eligibility and displayed privacy notice must be verified before enabling.
+const tallyForms=Object.freeze({partner:"https://tally.so/r/8NGR05",feedback:"https://tally.so/r/Dq5ZlR"});
+export function validTallyForm(raw,kind){
+ return Object.hasOwn(tallyForms,kind)&&raw===tallyForms[kind]?raw:null;
+}
+export function tallyFormConfig(verified,approved,url,kind){
+ return verified==="1"&&approved==="1"?validTallyForm(url,kind):null;
+}

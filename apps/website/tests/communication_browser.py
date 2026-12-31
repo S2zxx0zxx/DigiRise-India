@@ -11,6 +11,8 @@ CHAT="https://tawk.to/chat/0123456789abcdef01234567/default?layout=modern"
 KB="https://synthetic-help.tawk.help/"
 BOOKING="https://calendly.com/synthetic-owner/discovery"
 WA="https://wa.me/12025550123"
+PARTNER="https://tally.so/r/8NGR05"
+FEEDBACK="https://tally.so/r/Dq5ZlR"
 
 async def main():
     async with async_playwright() as p:
@@ -34,6 +36,11 @@ async def main():
                 requested.append(route.request.url)
                 await route.fulfill(body="<html><body>Synthetic booking availability fixture</body></html>",content_type="text/html")
             await context.route("https://calendly.com/**",mock_booking)
+            async def mock_tally(route):
+                assert route.request.url in [PARTNER,FEEDBACK]
+                requested.append(route.request.url)
+                await route.fulfill(body="<html><body>Synthetic Tally form fixture</body></html>",content_type="text/html")
+            await context.route("https://tally.so/**",mock_tally)
             page=await context.new_page()
             for surface in ["/","/pricing/"]:
                 await page.goto(ROOT+surface,wait_until="domcontentloaded")
@@ -44,6 +51,7 @@ async def main():
                 await expect(support.get_by_role("link",name="Help center")).to_have_attribute("href",KB)
                 await expect(support.get_by_role("link",name="Open live chat")).to_have_attribute("href",CHAT)
                 await expect(support.locator("iframe")).to_have_count(0)
+                await expect(support.get_by_role("link",name="Share customer feedback on Tally")).to_have_attribute("href",FEEDBACK)
                 assert len(requested)==count
                 await expect(page.locator("iframe[title='DigiRise chat provided by tawk.to']")).to_have_count(0)
                 await expect(group.get_by_role("link",name="Message on WhatsApp")).to_have_attribute("href",__import__('re').compile("^"+WA+r"\?text="))
@@ -98,6 +106,33 @@ async def main():
             await expect(popup.get_by_text("Synthetic help center")).to_be_visible()
             assert requested[-1]==KB
             await popup.close()
+            count=len(requested)
+            await page.goto(ROOT+"/growth-partner-program/",wait_until="domcontentloaded")
+            support=page.get_by_role("complementary",name="DigiRise support")
+            partner=support.get_by_role("link",name="Growth partner enquiry on Tally")
+            await expect(partner).to_have_attribute("href",PARTNER)
+            await expect(partner).to_have_attribute("referrerpolicy","no-referrer")
+            await expect(partner).to_be_visible()
+            assert len(requested)==count
+            await partner.focus()
+            await expect(partner).to_be_focused()
+            async with context.expect_page() as form_info:
+                await page.keyboard.press("Enter")
+            form_popup=await form_info.value
+            await expect(form_popup.get_by_text("Synthetic Tally form fixture")).to_be_visible()
+            assert requested[count:]==[PARTNER]
+            await form_popup.close()
+            assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            await page.goto(ROOT+"/leads/",wait_until="domcontentloaded")
+            feedback=page.get_by_role("link",name="Share customer feedback on Tally")
+            await expect(feedback).to_have_attribute("href",FEEDBACK)
+            count=len(requested)
+            async with context.expect_page() as form_info:
+                await feedback.click()
+            form_popup=await form_info.value
+            await expect(form_popup.get_by_text("Synthetic Tally form fixture")).to_be_visible()
+            assert requested[count:]==[FEEDBACK]
+            await form_popup.close()
             await page.goto(ROOT+"/share.html",wait_until="domcontentloaded")
             await expect(page.get_by_role("complementary",name="DigiRise support")).to_have_count(0)
             print(f"PASS local synthetic contact interactions {width}px (no real provider traffic)",flush=True)

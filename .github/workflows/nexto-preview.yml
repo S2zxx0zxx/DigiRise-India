@@ -85,6 +85,13 @@ jobs:
       NEXT_PUBLIC_DR_WHATSAPP_NUMBER: '12025550123'
       NEXT_PUBLIC_DR_CALENDLY_VERIFIED: '1'
       NEXT_PUBLIC_DR_CALENDLY_EVENT_URL: https://calendly.com/synthetic-owner/discovery
+      # Exact form addresses are fixture-only; browser intercepts all Tally requests.
+      NEXT_PUBLIC_DR_TALLY_PARTNER_VERIFIED: '1'
+      NEXT_PUBLIC_DR_TALLY_PARTNER_APPROVED: '1'
+      NEXT_PUBLIC_DR_TALLY_PARTNER_URL: https://tally.so/r/8NGR05
+      NEXT_PUBLIC_DR_TALLY_FEEDBACK_VERIFIED: '1'
+      NEXT_PUBLIC_DR_TALLY_FEEDBACK_APPROVED: '1'
+      NEXT_PUBLIC_DR_TALLY_FEEDBACK_URL: https://tally.so/r/Dq5ZlR
     defaults:
       run:
         working-directory: apps/website
