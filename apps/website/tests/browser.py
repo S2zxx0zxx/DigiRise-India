@@ -292,6 +292,14 @@ async def main():
         assert await page.evaluate("localStorage.getItem('dr_tools_history')") is None
         await context.close()
         print("PUBLIC_TOOLS_BROWSER_PASS",True)
+        # Android Digital Asset Links must be a direct JSON response, never an HTML redirect.
+        direct=await browser.new_context(service_workers="block")
+        dal=await direct.request.get(ROOT+"/.well-known/assetlinks.json",max_redirects=0)
+        assert dal.status==200
+        assert dal.headers["content-type"].split(";")[0]=="application/json", dal.headers
+        assert await dal.json()==[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"tech.digiriseindia.app","sha256_cert_fingerprints":["9A:04:C6:FB:90:A8:83:37:1B:73:89:56:E8:E8:74:B7:86:81:1D:69:DC:8A:E2:4F:3C:64:E2:58:FF:7C:2B:4D"]}}]
+        await direct.close()
+        print("ANDROID_DAL_DIRECT_JSON_PASS",True)
         # Shared owner-approved artwork stays visible and compact in both system themes.
         for mode in ["light","dark"]:
             for width in [390,1440]:
